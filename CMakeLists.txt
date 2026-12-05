@@ -76,7 +76,7 @@ add_library(wxl-wrathclassicapi SHARED ${WXL_WCA_SRC})
 set_target_properties(wxl-wrathclassicapi PROPERTIES OUTPUT_NAME "wxl-wrathclassicapi" PREFIX "")
 
 # Pull in the shared core: WrathClassicAPI's src/*.cpp (minus its LichLoader entry unit), the
-# generated embedded-addon header, tinycbor, the core include dirs and the version define.
+# generated embedded-addon header, the core include dirs and the version define.
 wrathclassicapi_add_core(wxl-wrathclassicapi)
 
 target_include_directories(wxl-wrathclassicapi PRIVATE
