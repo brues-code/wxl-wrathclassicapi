@@ -1,9 +1,9 @@
-<!-- Synced from https://github.com/brues-code/WrathClassicAPI/blob/v1.9.1/docs/API.md by the WrathClassicAPI release workflow. Edit it there, not here. -->
+<!-- Synced from https://github.com/brues-code/WrathClassicAPI/blob/main/docs/API.md by the WrathClassicAPI release workflow. Edit it there, not here. -->
 
 # WrathClassicAPI — Lua Reference
 
 Per-function reference for the Lua surface WrathClassicAPI adds to the
-3.3.5a Lua environment. See the [project README](https://github.com/brues-code/WrathClassicAPI/blob/v1.9.1/README.md) for
+3.3.5a Lua environment. See the [project README](https://github.com/brues-code/WrathClassicAPI#readme) for
 build / install instructions and a high-level summary; this file
 documents shape, semantics, and edge cases per call.
 
@@ -24,11 +24,17 @@ Conventions:
 ## Contents
 
 - [AddOns](#addons)
-  - [`C_AddOns.GetAddOnLocalTable(addOnName)`](#c_addonsgetaddonlocaltableaddonname)
+  - [`C_AddOns.GetAddOnLocalTable(name)`](#c_addonsgetaddonlocaltablename)
   - [`C_AddOns.IsAddOnLoaded(name)`](#c_addonsisaddonloadedname)
   - [`C_AddOns.GetAddOnOptionalDependencies(name)`](#c_addonsgetaddonoptionaldependenciesname)
+- [Camera](#camera)
+  - [Field of view (`cameraFov`)](#field-of-view-camerafov)
+  - [Indirect visibility (`cameraIndirectVisibility`)](#indirect-visibility-cameraindirectvisibility)
 - [Chat Bubbles](#chat-bubbles)
   - [`C_ChatBubbles.GetAllChatBubbles([includeForbidden])`](#c_chatbubblesgetallchatbubblesincludeforbidden)
+- [Client](#client)
+  - [`CopyToClipboard(text [, removeMarkup])`](#copytoclipboardtext--removemarkup)
+  - [`FlashClientIcon([briefly])`](#flashclienticonbriefly)
 - [Color](#color)
   - [`C_ColorUtil.ConvertRGBToHSV` / `ConvertHSVToRGB`](#c_colorutilconvertrgbtohsv--converthsvtorgb)
   - [`C_ColorUtil.ConvertHSVToHSL` / `ConvertHSLToHSV`](#c_colorutilconverthsvtohsl--converthsltohsv)
@@ -36,7 +42,7 @@ Conventions:
   - [`C_ColorUtil.GenerateTextColorCode(color)`](#c_colorutilgeneratetextcolorcodecolor)
   - [`C_ColorUtil.WrapTextInColor` / `WrapTextInColorCode`](#c_colorutilwraptextincolor--wraptextincolorcode)
 - [Combat Log](#combat-log)
-  - [`CombatLogGetCurrentEventInfo()`](#combatloggetcurrenteventinfo)
+  - [`C_CombatLog.GetCurrentEventInfo()` / `CombatLogGetCurrentEventInfo()`](#c_combatloggetcurrenteventinfo--combatloggetcurrenteventinfo)
 - [Console](#console)
   - [`ExportInterfaceFiles art|code`](#exportinterfacefiles-artcode)
   - [`ExportDBCFiles`](#exportdbcfiles)
@@ -50,6 +56,12 @@ Conventions:
   - [Countdown numbers](#countdown-numbers)
   - [`<Cooldown>` XML](#cooldown-xml)
   - [Cooldown helpers](#cooldown-helpers)
+- [Curve](#curve)
+  - [`C_CurveUtil.CreateCurve()`](#c_curveutilcreatecurve)
+  - [`C_CurveUtil.CreateColorCurve()`](#c_curveutilcreatecolorcurve)
+  - [`C_CurveUtil.EvaluateColorFromBoolean(boolean, valueIfTrue, valueIfFalse)`](#c_curveutilevaluatecolorfrombooleanboolean-valueiftrue-valueiffalse)
+  - [`C_CurveUtil.EvaluateColorValueFromBoolean(boolean, valueIfTrue, valueIfFalse)`](#c_curveutilevaluatecolorvaluefrombooleanboolean-valueiftrue-valueiffalse)
+  - [`C_CurveUtil.EvaluateGameCurve(curveID, x)`](#c_curveutilevaluategamecurvecurveid-x)
 - [CVar](#cvar)
   - [`C_CVar.GetCVar(name)` / `C_CVar.SetCVar(name, value [, scriptCVar])` / `C_CVar.GetCVarDefault(name)` / `C_CVar.RegisterCVar(name [, value])`](#c_cvargetcvarname--c_cvarsetcvarname-value--scriptcvar--c_cvargetcvardefaultname--c_cvarregistercvarname--value)
   - [`C_CVar.GetCVarBool(name)`](#c_cvargetcvarboolname)
@@ -77,7 +89,6 @@ Conventions:
   - [`QUEST_TURNED_IN` event](#quest_turned_in-event)
   - [`QUEST_REMOVED` event](#quest_removed-event)
   - [`BAG_UPDATE_DELAYED` event](#bag_update_delayed-event)
-  - [`FACTION_STANDING_CHANGED` event](#faction_standing_changed-event)
   - [`PLAYER_SWING` event](#player_swing-event)
   - [`PLAYER_SWING_RANGE_UPDATE` event](#player_swing_range_update-event)
   - [`SOUNDKIT_FINISHED` event](#soundkit_finished-event)
@@ -86,10 +97,20 @@ Conventions:
   - [`WEAPON_SLOT_CHANGED` event](#weapon_slot_changed-event)
   - [`HEARTHSTONE_BOUND` event](#hearthstone_bound-event)
   - [`INCOMING_RESURRECT_CHANGED` event](#incoming_resurrect_changed-event)
+  - [`GROUP_ROSTER_UPDATE` event](#group_roster_update-event)
+  - [`GROUP_JOINED` / `GROUP_FORMED` / `GROUP_LEFT` events](#group_joined--group_formed--group_left-events)
+  - [`UNIT_POWER_UPDATE` / `UNIT_POWER_FREQUENT` / `UNIT_MAXPOWER` events](#unit_power_update--unit_power_frequent--unit_maxpower-events)
 - [Expansion](#expansion)
   - [`GetClassicExpansionLevel()`](#getclassicexpansionlevel)
   - [`ClassicExpansionAtLeast(level)`](#classicexpansionatleastlevel)
   - [`ClassicExpansionAtMost(level)`](#classicexpansionatmostlevel)
+- [Font Strings](#font-strings)
+  - [Font string metrics](#font-string-metrics)
+- [Frames](#frames)
+  - [`Frame:SetPropagateKeyboardInput(propagate)` / `Frame:GetPropagateKeyboardInput()`](#framesetpropagatekeyboardinputpropagate--framegetpropagatekeyboardinput)
+  - [`Frame:SetClipsChildren(clipsChildren)` / `Frame:DoesClipChildren()`](#framesetclipschildrenclipschildren--framedoesclipchildren)
+  - [Mouse clicks and mouse motion](#mouse-clicks-and-mouse-motion)
+  - [Mouse motion through stacked frames](#mouse-motion-through-stacked-frames)
 - [Friend List](#friend-list)
   - [`C_FriendList.GetNumFriends()` / `GetNumOnlineFriends()`](#c_friendlistgetnumfriends--getnumonlinefriends)
   - [`C_FriendList.GetFriendInfo(name)`](#c_friendlistgetfriendinfoname)
@@ -104,8 +125,8 @@ Conventions:
   - [`C_GossipInfo.GetOptions()`](#c_gossipinfogetoptions)
   - [`C_GossipInfo.GetAvailableQuests()` / `GetActiveQuests()`](#c_gossipinfogetavailablequests--getactivequests)
   - [`C_GossipInfo.GetNumOptions()` / `GetNumAvailableQuests()` / `GetNumActiveQuests()`](#c_gossipinfogetnumoptions--getnumavailablequests--getnumactivequests)
-  - [`C_GossipInfo.SelectOption(gossipOptionID[, text[, copperCost]])`](#c_gossipinfoselectoptiongossipoptionid-text-coppercost)
-  - [`C_GossipInfo.SelectOptionByIndex(orderIndex)`](#c_gossipinfoselectoptionbyindexorderindex)
+  - [`C_GossipInfo.SelectOption(optionID [, text, confirmed])`](#c_gossipinfoselectoptionoptionid--text-confirmed)
+  - [`C_GossipInfo.SelectOptionByIndex(orderIndex [, text, confirmed])`](#c_gossipinfoselectoptionbyindexorderindex--text-confirmed)
   - [`C_GossipInfo.SelectAvailableQuest(questID)` / `SelectActiveQuest(questID)`](#c_gossipinfoselectavailablequestquestid--selectactivequestquestid)
   - [`C_GossipInfo.CloseGossip()`](#c_gossipinfoclosegossip)
 - [Group](#group)
@@ -129,6 +150,13 @@ Conventions:
   - [`C_Item.IsBound(itemLocation)`](#c_itemisbounditemlocation)
   - [`C_Item.GetItemSpell(item)`](#c_itemgetitemspellitem)
   - [`GetInventoryItemRepairCost(invSlot)`](#getinventoryitemrepaircostinvslot)
+  - [`ContinuableContainer`](#continuablecontainer)
+- [Loss of Control](#loss-of-control)
+  - [`C_LossOfControl.GetActiveLossOfControlDataCount()` / `GetActiveLossOfControlDataCountByUnit(unitToken)`](#c_lossofcontrolgetactivelossofcontroldatacount--getactivelossofcontroldatacountbyunitunittoken)
+  - [`C_LossOfControl.GetActiveLossOfControlData(index)` / `GetActiveLossOfControlDataByUnit(unitToken, index)`](#c_lossofcontrolgetactivelossofcontroldataindex--getactivelossofcontroldatabyunitunittoken-index)
+  - [`C_LossOfControl.GetActiveLossOfControlDuration(unitToken, index)`](#c_lossofcontrolgetactivelossofcontroldurationunittoken-index)
+  - [`LOSS_OF_CONTROL_ADDED` / `LOSS_OF_CONTROL_UPDATE`](#loss_of_control_added--loss_of_control_update)
+  - [Loss of control on a spell or action](#loss-of-control-on-a-spell-or-action)
 - [Macro](#macro)
   - [`GetMacroIcons` / `GetMacroItemIcons` / `GetLooseMacroIcons` / `GetLooseMacroItemIcons`](#getmacroicons--getmacroitemicons--getloosemacroicons--getloosemacroitemicons)
 - [Mixins](#mixins)
@@ -139,7 +167,17 @@ Conventions:
   - [`ModelSceneActor` methods](#modelsceneactor-methods)
   - [Scene templates](#scene-templates)
   - [`C_ModelInfo`](#c_modelinfo)
-  - [Vectors, splines and cursor helpers](#vectors-splines-and-cursor-helpers)
+  - [Vectors, rectangles, splines and cursor helpers](#vectors-rectangles-splines-and-cursor-helpers)
+- [Nameplates](#nameplates)
+  - [`C_NamePlate.GetNamePlates()`](#c_nameplategetnameplates)
+  - [`C_NamePlate.GetNamePlateForUnit(unitToken [, includeForbidden])`](#c_nameplategetnameplateforunitunittoken--includeforbidden)
+  - [`nameplateN` unit tokens](#nameplaten-unit-tokens)
+  - [Nameplate distance (`nameplateMaxDistance`)](#nameplate-distance-nameplatemaxdistance)
+  - [Which units have nameplates](#which-units-have-nameplates)
+  - [Nameplate stacking (`nameplateStackingTypes`)](#nameplate-stacking-nameplatestackingtypes)
+  - [`C_NamePlate.SetNamePlateSize(width, height)` / `GetNamePlateSize()`](#c_nameplatesetnameplatesizewidth-height--getnameplatesize)
+  - [`C_NamePlateManager.SetNamePlateHitTestInsets(type, left, right, top, bottom)` / `GetNamePlateHitTestInsets(type)`](#c_nameplatemanagersetnameplatehittestinsetstype-left-right-top-bottom--getnameplatehittestinsetstype)
+  - [`NAME_PLATE_CREATED` / `NAME_PLATE_UNIT_ADDED` / `NAME_PLATE_UNIT_REMOVED` events](#name_plate_created--name_plate_unit_added--name_plate_unit_removed-events)
 - [Player Info](#player-info)
   - [`C_PlayerInfo.CanUseItem(item)`](#c_playerinfocanuseitemitem)
   - [`C_PlayerInfo.GetAlternateFormInfo()`](#c_playerinfogetalternateforminfo)
@@ -151,6 +189,8 @@ Conventions:
   - [`C_QuestLog.ReadyForTurnIn(questID)`](#c_questlogreadyforturninquestid)
   - [`C_QuestLog.GetTitleForQuestID(questID)`](#c_questloggettitleforquestidquestid)
   - [`C_QuestLog.RequestLoadQuestByID(questID)`](#c_questlogrequestloadquestbyidquestid)
+- [Regions](#regions)
+  - [`Region:SetShown([shown])`](#regionsetshownshown)
 - [Reputation](#reputation)
   - [`GetFactionIDByIndex(factionIndex)`](#getfactionidbyindexfactionindex)
   - [`C_Reputation.GetFactionDataByIndex(factionSortIndex)`](#c_reputationgetfactiondatabyindexfactionsortindex)
@@ -160,6 +200,18 @@ Conventions:
   - [`C_Reputation.GetLastStandingChange()`](#c_reputationgetlaststandingchange)
   - [`FACTION_STANDING_CHANGED` event](#faction_standing_changed-event)
   - [`FactionData` table shape](#factiondata-table-shape)
+- [Soft Targeting](#soft-targeting)
+  - [Soft interact (`softinteract` / `anyinteract`)](#soft-interact-softinteract--anyinteract)
+  - [Soft enemy and soft friend (`softenemy` / `softfriend` / `anyenemy` / `anyfriend`)](#soft-enemy-and-soft-friend-softenemy--softfriend--anyenemy--anyfriend)
+  - [Loose targets and `SoftTargetForce`](#loose-targets-and-softtargetforce)
+    - [`IsTargetLoose()`](#istargetloose)
+  - [Spells and attacks](#spells-and-attacks)
+  - [Soft-target visuals](#soft-target-visuals)
+  - [`C_PlayerInteractionManager.InteractUnit(unit [, exactMatch [, looseTargeting]])`](#c_playerinteractionmanagerinteractunitunit--exactmatch--loosetargeting)
+  - [Bindings (`INTERACTTARGET` / `INTERACTMOUSEOVER`)](#bindings-interacttarget--interactmouseover)
+  - [`PLAYER_SOFT_ENEMY_CHANGED` / `PLAYER_SOFT_FRIEND_CHANGED` events](#player_soft_enemy_changed--player_soft_friend_changed-events)
+  - [`PLAYER_SOFT_INTERACT_CHANGED` event](#player_soft_interact_changed-event)
+  - [`PLAYER_SOFT_TARGET_INTERACTION` event](#player_soft_target_interaction-event)
 - [Sound](#sound)
   - [`PlaySound(soundKitID [, channel, forceNoDuplicates, runFinishCallback])`](#playsoundsoundkitid-channel-forcenoduplicates-runfinishcallback)
   - [`C_Sound.PlaySound(soundKitID [, channel, forceNoDuplicates, runFinishCallback])`](#c_soundplaysoundsoundkitid-channel-forcenoduplicates-runfinishcallback)
@@ -178,12 +230,14 @@ Conventions:
   - [`C_Spell.GetSpellName(spellIdentifier)`](#c_spellgetspellnamespellidentifier)
   - [`C_Spell.GetSpellSubtext(spellIdentifier)`](#c_spellgetspellsubtextspellidentifier)
   - [`C_Spell.GetSpellDescription(spellIdentifier)`](#c_spellgetspelldescriptionspellidentifier)
-  - [`C_Spell.GetSpellLink(spellIdentifier)`](#c_spellgetspelllinkspellidentifier)
+  - [`C_Spell.GetSpellLink(spellIdentifier[, glyphID])`](#c_spellgetspelllinkspellidentifier-glyphid)
   - [`C_Spell.GetSpellTexture(spellIdentifier)`](#c_spellgetspelltexturespellidentifier)
   - [`C_Spell.GetSpellPowerCost(spellIdentifier)`](#c_spellgetspellpowercostspellidentifier)
   - [`C_Spell.IsSpellHarmful` / `IsSpellHelpful`](#c_spellisspellharmfulspellidentifier--isspellhelpfulspellidentifier)
-  - [`C_Spell.IsSelfBuff(spellIdentifier)`](#c_spellisselfbuffspellidentifier)
+  - [`C_Spell.IsSelfBuff(spellID)`](#c_spellisselfbuffspellid)
   - [`CanDualWield()`](#candualwield)
+  - [`GetSpellBaseCooldown(spell)`](#getspellbasecooldownspell)
+  - [The `"cursor"` target](#the-cursor-target)
 - [Status Bar](#status-bar)
   - [`StatusBar` fill methods](#statusbar-fill-methods)
   - [`StatusBar` easing](#statusbar-easing)
@@ -200,13 +254,15 @@ Conventions:
 - [Textures](#textures)
   - [`Frame:CreateMaskTexture([name[, layer[, inherits]]])`](#framecreatemasktexturename-layer-inherits)
   - [`Texture:AddMaskTexture(mask)`](#textureaddmasktexturemask)
-  - [`Texture:RemoveMaskTexture([mask])`](#textureremovemasktexturemask)
+  - [`Texture:RemoveMaskTexture(mask)`](#textureremovemasktexturemask)
   - [`Texture:GetNumMaskTextures()`](#texturegetnummasktextures)
   - [`Texture:GetMaskTexture(index)`](#texturegetmasktextureindex)
-  - [`Texture:SetMask(path)`](#texturesetmaskpath)
+  - [`Texture:SetMask(file)`](#texturesetmaskfile)
   - [`Texture:SetDesaturation(amount)` / `Texture:GetDesaturation()`](#texturesetdesaturationamount--texturegetdesaturation)
+  - [`Texture:SetColorTexture(colorR, colorG, colorB [, a])`](#texturesetcolortexturecolorr-colorg-colorb--a)
 - [Time](#time)
   - [`GetServerTime()`](#getservertime)
+  - [`GetTickTime()`](#getticktime)
   - [`C_DateAndTime.GetCurrentCalendarTime()`](#c_dateandtimegetcurrentcalendartime)
   - [`C_DateAndTime.GetCalendarTimeFromEpoch(epoch)`](#c_dateandtimegetcalendartimefromepochepoch)
   - [`C_DateAndTime.AdjustTimeByDays(t, days)` / `AdjustTimeByMinutes(t, minutes)`](#c_dateandtimeadjusttimebydayst-days--adjusttimebyminutest-minutes)
@@ -217,6 +273,7 @@ Conventions:
   - [`C_Timer.After(seconds, callback)`](#c_timerafterseconds-callback)
   - [`C_Timer.NewTimer(seconds, callback)`](#c_timernewtimerseconds-callback)
   - [`C_Timer.NewTicker(seconds, callback[, iterations])`](#c_timernewtickerseconds-callback-iterations)
+  - [`C_FunctionContainers.CreateCallback(func)`](#c_functioncontainerscreatecallbackfunc)
 - [Tooltip](#tooltip)
   - [`GameTooltip:HasSpell()`](#gametooltiphasspell)
   - [`GameTooltip:HasItem()`](#gametooltiphasitem)
@@ -224,6 +281,7 @@ Conventions:
   - [`GameTooltip:HasGameObject()`](#gametooltiphasgameobject)
   - [`GameTooltip:GetGameObject()`](#gametooltipgetgameobject)
   - [`OnTooltipSetGameObject` script](#ontooltipsetgameobject-script)
+  - [`GameTooltip:SetUnitAuraByAuraInstanceID(unit, auraInstanceID[, filter])`](#gametooltipsetunitaurabyaurainstanceidunit-aurainstanceid-filter)
 - [UI Color](#ui-color)
   - [`C_UIColor.GetColors()`](#c_uicolorgetcolors)
 - [Unit](#unit)
@@ -233,7 +291,9 @@ Conventions:
   - [`UnitPosition(unit)`](#unitpositionunit)
   - [`UnitDistanceSquared(unit)`](#unitdistancesquaredunit)
   - [`UnitHealthMissing(unit)`](#unithealthmissingunit)
-  - [`UnitPowerMissing(unit[, powerType])`](#unitpowermissingunit-powertype)
+  - [`UnitPowerMissing(unit[, powerType[, unmodified]])`](#unitpowermissingunit-powertype-unmodified)
+  - [`UnitHealthPercent(unit [, usePredicted, curve])`](#unithealthpercentunit--usepredicted-curve)
+  - [`UnitPowerPercent(unitToken [, powerType, unmodified, curve])`](#unitpowerpercentunittoken--powertype-unmodified-curve)
   - [`UnitTokenFromGUID(guid)`](#unittokenfromguidguid)
   - [`UnitNameFromGUID(guid)`](#unitnamefromguidguid)
   - [`UnitCreatedBySpell(unit)`](#unitcreatedbyspellunit)
@@ -242,22 +302,33 @@ Conventions:
   - [`UnitCreatureID(unit)`](#unitcreatureidunit)
   - [`UnitCreatureTypeID(unit)`](#unitcreaturetypeidunit)
   - [`UnitHasIncomingResurrection(unit)`](#unithasincomingresurrectionunit)
+  - [`UnitSpellTargetName(unit)` / `UnitSpellTargetClass(unit)`](#unitspelltargetnameunit--unitspelltargetclassunit)
+  - [`UnitShouldDisplaySpellTargetName(unit)` / `PlayerIsSpellTarget(unit)`](#unitshoulddisplayspelltargetnameunit--playerisspelltargetunit)
   - [`UnitGUID("player")`](#unitguidplayer)
+  - [`GetPlayerInfoByGUID(guid)`](#getplayerinfobyguidguid)
 - [Unit Auras](#unit-auras)
+  - [Filters](#filters)
   - [`C_UnitAuras.GetAuraDataByIndex(unit, index[, filter])`](#c_unitaurasgetauradatabyindexunit-index-filter)
   - [`C_UnitAuras.GetBuffDataByIndex(unit, index[, filter])` / `GetDebuffDataByIndex(unit, index[, filter])`](#c_unitaurasgetbuffdatabyindexunit-index-filter--getdebuffdatabyindexunit-index-filter)
   - [`C_UnitAuras.GetAuraSlots(unit[, filter[, maxSlots[, continuationToken]]])`](#c_unitaurasgetauraslotsunit-filter-maxslots-continuationtoken)
   - [`C_UnitAuras.GetAuraDataBySlot(unit, slot)` / `UnitAuraBySlot(unit, slot)`](#c_unitaurasgetauradatabyslotunit-slot--unitaurabyslotunit-slot)
   - [`C_UnitAuras.GetUnitAuraBySpellID(unit, spellID[, filter])`](#c_unitaurasgetunitaurabyspellidunit-spellid-filter)
   - [`C_UnitAuras.GetPlayerAuraBySpellID(spellID)`](#c_unitaurasgetplayeraurabyspellidspellid)
-  - [`C_UnitAuras.GetUnitAuras(unit[, filter])`](#c_unitaurasgetunitaurasunit-filter)
+  - [`C_UnitAuras.GetUnitAuras(unit, filter[, maxCount[, sortRule[, sortDirection]]])`](#c_unitaurasgetunitaurasunit-filter-maxcount-sortrule-sortdirection)
   - [`C_UnitAuras.GetAuraDispelTypeColor(type)`](#c_unitaurasgetauradispeltypecolortype)
+  - [Aura instance IDs](#aura-instance-ids)
+  - [`UNIT_AURA_DELTA`](#unit_aura_delta)
   - [`AuraData` table shape](#auradata-table-shape)
+- [Voice Chat](#voice-chat)
+  - [`C_VoiceChat.GetTtsVoices()` / `GetRemoteTtsVoices()`](#c_voicechatgetttsvoices--getremotettsvoices)
+  - [`C_VoiceChat.SpeakText(voiceID, text, rate, volume [, overlap])`](#c_voicechatspeaktextvoiceid-text-rate-volume--overlap)
+  - [`C_VoiceChat.StopSpeakingText()`](#c_voicechatstopspeakingtext)
+  - [`C_TTSSettings`](#c_ttssettings)
 - [XML Templates](#xml-templates)
   - [`mixin="Name, ..."`](#mixinname-)
   - [`<KeyValues>`](#keyvalues)
   - [`<Scripts>` `method="Name"`](#scripts-methodname)
-  - [`C_XMLUtil.DoesTemplateExist(templateName)`](#c_xmlutildoestemplateexisttemplatename)
+  - [`DoesTemplateExist(templateName)` / `C_XMLUtil.DoesTemplateExist(templateName)`](#doestemplateexisttemplatename--c_xmlutildoestemplateexisttemplatename)
   - [`C_XMLUtil.GetTemplateInfo(templateName)`](#c_xmlutilgettemplateinfotemplatename)
   - [`C_XMLUtil.GetTemplates()`](#c_xmlutilgettemplates)
 - [Globals](#globals)
@@ -266,6 +337,7 @@ Conventions:
 - [Behavioral extensions](#behavioral-extensions)
   - [`GetItemInfo` — auto cache warmup](#getiteminfo--auto-cache-warmup)
   - [`GameTooltip:SetSpellByID` — works for unknown spells](#gametooltipsetspellbyid--works-for-unknown-spells)
+  - [Copy and paste keep every character](#copy-and-paste-keep-every-character)
 - [Argument shapes](#argument-shapes)
   - [`itemLocation`](#itemlocation)
 
@@ -273,12 +345,20 @@ Conventions:
 
 ## AddOns
 
-### `C_AddOns.GetAddOnLocalTable(addOnName)`
+Every `C_AddOns` function below takes an addon as `name`: the addon's
+folder name, or an index from `1` to `GetNumAddOns()`. Blizzard addons
+can only be named, because the index range covers the AddOns list, which
+does not include them. An unknown name is not an error. An index out of
+range raises
+`bad argument #1 to '?' (Invalid index 99. AddOn index must be in the range of 1 to 12 - <usage>)`,
+and any other value, `nil` included, raises the function's usage error.
 
-Returns the addon's private namespace table — the same table the
-addon's own files receive as the second `...` vararg via the standard
-`local addOnName, addon = ...` idiom — so cross-addon code can read
-shared state without going through an explicit global.
+### `C_AddOns.GetAddOnLocalTable(name)`
+
+Returns the addon's private namespace table: the table the addon's own
+files receive as their second `...` value, in the
+`local addOnName, addon = ...` idiom. Other addons can then read its
+shared state without a global.
 
 ```lua
 -- Inside MyAddon's own files:
@@ -290,13 +370,9 @@ local t = C_AddOns.GetAddOnLocalTable("MyAddon")
 print(t.shared.greeting)   -- "hi"
 ```
 
-Gated by the TOC directive `## AllowAddOnTableAccess: 1` — without
-it (or with the value `0`), this call returns `nil` even for loaded
-addons. Opt-in by design so addons don't unintentionally expose
-their internals to the rest of the namespace.
-
-The directive lives in the addon's `.toc` file alongside the other
-`##` metadata lines; placement order doesn't matter:
+The addon must opt in with the TOC line `## AllowAddOnTableAccess: 1`.
+Without it, or with the value `0`, the call returns nothing, even for a
+loaded addon. The line goes with the other `##` lines, in any order:
 
 ```
 ## Interface: 30300
@@ -305,30 +381,18 @@ The directive lives in the addon's `.toc` file alongside the other
 MyAddon.lua
 ```
 
-Returns `nil` for:
+Returns nothing for:
 
-- Unknown addon name (typo, never-loaded addon)
-- Loaded addon whose TOC doesn't declare `AllowAddOnTableAccess: 1`
-- LoadOnDemand addons that haven't actually loaded yet
+- an unknown addon name
+- a loaded addon whose TOC doesn't declare `AllowAddOnTableAccess: 1`
+- a load-on-demand addon that hasn't loaded yet
 
-Name lookup is case-insensitive — `C_AddOns.GetAddOnLocalTable("MYADDON")`
-matches a directory named `MyAddon`.
-
-3.3.5 already creates a per-addon namespace table internally — the
-LoadAddOn flow does a `lua_newtable` before running any of the
-addon's `.lua` files, and the engine passes it as the second
-`pcall` arg to every script. We intercept the TOC executor at
-`FUN_00814340` and stash a reference to that table in our own
-registry-keyed lookup so it survives past the addon-load flow's
-terminal `lua_settop(L, -2)` that would otherwise drop it for GC.
-Same effective shape as modern WoW's `C_AddOns.GetAddOnLocalTable`.
-
+Names are case-insensitive: `C_AddOns.GetAddOnLocalTable("MYADDON")`
+finds a folder named `MyAddon`.
 
 ### `C_AddOns.IsAddOnLoaded(name)`
 
 Returns two booleans for an addon: `loadedOrLoading`, then `loaded`.
-`name` is the addon's folder name, or an index from `1` to
-`GetNumAddOns()`.
 
 ```lua
 local loadedOrLoading, loaded = C_AddOns.IsAddOnLoaded("Blizzard_AuctionUI")
@@ -340,14 +404,11 @@ end
 `loadedOrLoading` turns `true` as soon as the addon starts loading, so
 it is already `true` inside the addon's own files; `loaded` turns `true`
 once it has finished, just before its `ADDON_LOADED` fires. Both are `false` for an addon that isn't installed.
-Blizzard addons can only be checked by name — the index range covers
-the AddOns list, which doesn't include them.
 
 ### `C_AddOns.GetAddOnOptionalDependencies(name)`
 
 Returns the addons listed in an addon's `## OptionalDeps` TOC line, as
-separate return values in the order they appear. `name` is the
-addon's folder name or an index, as for `C_AddOns.IsAddOnLoaded`.
+separate return values in the order they appear.
 
 ```lua
 -- ## OptionalDeps: Ace3, LibSharedMedia-3.0
@@ -358,6 +419,45 @@ local deps = { C_AddOns.GetAddOnOptionalDependencies("MyAddon") }
 Returns nothing for an addon without optional dependencies or one that
 isn't installed. The required list (`## Dependencies`) comes from the
 stock `GetAddOnDependencies`.
+
+---
+
+## Camera
+
+### Field of view (`cameraFov`)
+
+The CVar `cameraFov` sets the camera's field of view in degrees, from `50`
+to `90` (default `90`). A value below `50` is set to `50`, and a value
+above `90` is set to `90`. A change shows at once. The value is saved with
+your settings.
+
+```lua
+SetCVar("cameraFov", 75)
+```
+
+### Indirect visibility (`cameraIndirectVisibility`)
+
+When something comes between the camera and your character, the camera
+moves in front of it. With `cameraIndirectVisibility` set to `1`, the
+camera first looks for a clear view around the thing in the way. It tries
+four points near your character: above, to the left, to the right, and low
+down. If your character can be seen around the obstacle from the camera's
+full distance, the camera stays at that distance. So a pole, a tree or a
+doorframe does not pull the camera in.
+
+- `cameraIndirectVisibility`: `0` (default) or `1`.
+- `cameraIndirectOffset`: how far, in yards, the points above and to the
+  sides are from your character (default `6`). The side points are also
+  moved out by your character's scale.
+
+The camera stays at full distance only when the clear view is more than
+one yard longer than the shortened one. The point above is not used under
+a ceiling.
+
+```lua
+SetCVar("cameraIndirectVisibility", 1)
+```
+
 ---
 
 ## Chat Bubbles
@@ -367,11 +467,16 @@ stock `GetAddOnDependencies`.
 Returns an array of the chat-bubble frames currently shown in the world —
 the speech balloons drawn over a unit's head when it speaks (`/say`,
 `/yell`, monster text). Each entry is a real `Frame`, so frame methods
-work on it directly. The spoken text lives in a `FontString` region
-parented to the bubble, so the usual idiom is to walk `GetRegions()` and
-read the first `FontString`:
+work on it directly. The spoken text lives in a `FontString` region of
+the bubble, also stored as `bubble.String`. The bubble has no child
+frames, so `bubble:GetChildren()` returns nothing. Read the text from
+`bubble.String`, or walk `GetRegions()` for the first `FontString`:
 
 ```lua
+for _, bubble in ipairs(C_ChatBubbles.GetAllChatBubbles()) do
+    print(bubble.String:GetText())
+end
+
 for _, bubble in ipairs(C_ChatBubbles.GetAllChatBubbles()) do
     for _, region in ipairs({ bubble:GetRegions() }) do
         if region:GetObjectType() == "FontString" then
@@ -396,15 +501,57 @@ every active bubble is returned.
 
 ---
 
+## Client
+
+### `CopyToClipboard(text [, removeMarkup])`
+
+Puts `text` on the system clipboard and returns its length in bytes.
+`text` must be a string or a number.
+
+With `removeMarkup` set to `true`, escape codes are removed first, the
+same way Ctrl+C in an edit box removes them: colors and link markers go,
+and the visible text stays. The returned length is then the length of the
+text without the codes.
+
+```lua
+CopyToClipboard("Hello")                         -- 5
+local link = select(2, GetItemInfo(6948))        -- "|cffffffff|Hitem:6948:...|h[Hearthstone]|h|r"
+CopyToClipboard(link, true)                      -- clipboard gets "[Hearthstone]"
+```
+
+### `FlashClientIcon([briefly])`
+
+Flashes the game's taskbar button to get the player's attention. Nothing
+happens when the game window is already in the foreground, or when the
+`EnableBlinkApplicationIcon` cvar is `0` (it is `1` by default).
+
+- `briefly` `false` or omitted: the button flashes until the player
+  brings the game to the front.
+- `briefly` `true`: the button flashes a few times, then stops.
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterEvent("CHAT_MSG_WHISPER")
+f:SetScript("OnEvent", function() FlashClientIcon() end)
+```
+
+---
+
 ## Color
 
 `C_ColorUtil` — color-space conversions and text-color-code helpers. The
-`ColorMixin` from [`CreateColor`](https://github.com/brues-code/WrathClassicAPI/blob/v1.9.1/AddOns/!!!WrathClassicAPI/Util/Color.lua) uses
+`ColorMixin` from `CreateColor` uses
 these for its `:GenerateHexColor`, `:GetHSL`, and `:WrapTextInColorCode` methods.
 
 Conventions: hue is in **degrees** `[0, 360)`; saturation / value / lightness are
-`[0, 1]`. An achromatic (gray) input yields hue `-1` — a sentinel the inverse
-conversions accept as "no hue".
+`[0, 1]`. `ConvertRGBToHSV` returns hue `-1` for a gray.
+
+Every conversion takes three numbers and clamps them: hue to `[0, 360]`, the
+others to `[0, 1]`. So a hue of `-1` reads as `0`, and an RGB component of `2`
+reads as `1`. A color table needs numeric `r`, `g` and `b`; its alpha is not
+read. A missing or non-numeric argument raises the call's usage error, for
+example
+`bad argument #1 to '?' (Usage: local h, s, v = C_ColorUtil.ConvertRGBToHSV(rgb))`.
 
 ### `C_ColorUtil.ConvertRGBToHSV` / `ConvertHSVToRGB`
 
@@ -421,7 +568,7 @@ C_ColorUtil.ConvertRGBToHSV(0.5, 0.5, 0.5) -- -1, 0, 0.5     (gray -> hue -1)
 
 Convert between the two cylindrical models. `ConvertHSVToHSL(h, s, v)` returns
 `h, s, l`; `ConvertHSLToHSV(h, s, l)` returns `h, s, v`. Hue passes through
-unchanged (including the `-1` sentinel).
+unchanged.
 
 ```lua
 local h, s, l = C_ColorUtil.ConvertHSVToHSL(C_ColorUtil.ConvertRGBToHSV(1, 0, 0))
@@ -430,14 +577,14 @@ local h, s, l = C_ColorUtil.ConvertHSVToHSL(C_ColorUtil.ConvertRGBToHSV(1, 0, 0)
 
 ### `C_ColorUtil.ConvertHSLToRGB`
 
-`ConvertHSLToRGB(h, s, l)` returns `r, g, b`. There is no direct RGB→HSL call —
+A WrathClassicAPI addition. `ConvertHSLToRGB(h, s, l)` returns `r, g, b`. There is no direct RGB→HSL call —
 chain `ConvertHSVToHSL(ConvertRGBToHSV(...))`, as `ColorMixin:GetHSL` does.
 
 ### `C_ColorUtil.GenerateTextColorCode(color)`
 
 Returns the bare 8-digit `"AARRGGBB"` hex string for a `color` table (any
-`{ r, g, b [, a] }` shape, e.g. a `ColorMixin`). Alpha defaults to `ff` when
-absent.
+`{ r, g, b }` shape, e.g. a `ColorMixin`). Each component is rounded to the
+nearest of 256 steps. Alpha is always `ff`.
 
 ```lua
 C_ColorUtil.GenerateTextColorCode({ r = 1, g = 0, b = 0 })  -- "ffff0000"
@@ -448,7 +595,7 @@ CreateColor(1, 0, 0):GenerateHexColor()                     -- "ffff0000"
 
 `WrapTextInColor(text, color)` wraps `text` using a color table;
 `WrapTextInColorCode(text, colorCode)` wraps using an existing `"AARRGGBB"`
-string. Both return `"|c<code><text>|r"`.
+string. Both return `"|c<code><text>|r"`. `text` must be a string or a number.
 
 ```lua
 C_ColorUtil.WrapTextInColor("Hi", { r = 1, g = 0, b = 0 })  -- "|cffff0000Hi|r"
@@ -459,29 +606,38 @@ C_ColorUtil.WrapTextInColorCode("Hi", "ffff0000")           -- "|cffff0000Hi|r"
 
 ## Combat Log
 
-### `CombatLogGetCurrentEventInfo()`
+### `C_CombatLog.GetCurrentEventInfo()` / `CombatLogGetCurrentEventInfo()`
 
 Returns the fields of the combat-log event currently being processed, as multiple
-return values — the same values `COMBAT_LOG_EVENT_UNFILTERED` delivers as its
-arguments. Call it from a `COMBAT_LOG_EVENT_UNFILTERED` handler; the return is the
-event that triggered the handler.
+return values. Call it from a `COMBAT_LOG_EVENT_UNFILTERED` handler; the return is
+the event that triggered the handler. The two names are the same function.
 
 The leading fields are always present:
 
 ```
-timestamp, subEvent, sourceGUID, sourceName, sourceFlags, destGUID, destName, destFlags
+timestamp, subEvent, hideCaster, sourceGUID, sourceName, sourceFlags, sourceRaidFlags,
+destGUID, destName, destFlags, destRaidFlags
 ```
 
 followed by the values specific to `subEvent`. For `SPELL_*` sub-events the next
 three are `spellID, spellName, spellSchool`; `SWING_*` sub-events add none before
 their own values. `sourceName` / `destName` are `nil` when the unit isn't known.
 
+- `hideCaster` is always `false`.
+- `sourceRaidFlags` / `destRaidFlags` hold the unit's raid target icon:
+  `0x01` for star (icon 1) up to `0x80` for skull (icon 8), or `0` for none.
+  `sourceFlags` / `destFlags` also still carry it, as `0x00100000` up to
+  `0x08000000`.
+
+The `COMBAT_LOG_EVENT_UNFILTERED` event's own arguments are in the same order
+without `hideCaster`, `sourceRaidFlags` and `destRaidFlags`.
+
 ```lua
 local f = CreateFrame("Frame")
 f:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
 f:SetScript("OnEvent", function()
-    local timestamp, subEvent, sourceGUID, sourceName, sourceFlags,
-          destGUID, destName, destFlags = CombatLogGetCurrentEventInfo()
+    local timestamp, subEvent, _, sourceGUID, sourceName, sourceFlags, _,
+          destGUID, destName, destFlags = C_CombatLog.GetCurrentEventInfo()
     print(subEvent, sourceName, "->", destName)
 end)
 ```
@@ -652,11 +808,11 @@ getters return are in milliseconds.
 
 A `Cooldown` has every `Frame` method. The flag setters read `true`,
 `false`, numbers, and the strings XML uses (`"true"`, `"1"`). Called with
-no argument, they turn the flag on.
+no argument, they turn the flag off. `SetPaused` needs its argument.
 
 | Method | Description |
 |---|---|
-| `SetCooldown(start, duration [, modRate])` | Starts a cooldown of `duration` seconds at `start`, and shows the frame. `modRate` (default `1`) scales the end flash and `GetCooldownDisplayDuration`. The sweep still ends at `start + duration`. |
+| `SetCooldown(start, duration [, modRate])` | Starts a cooldown of `duration` seconds at `start`, and shows the frame. `modRate` (default `1`) scales the end flash and `GetCooldownDisplayDuration`. The sweep still ends at `start + duration`. A `modRate` that is not more than `0` counts as `1`. Calling it again with the cooldown the shown frame already runs does nothing. |
 | `SetCooldownDuration(duration [, modRate])` | Starts a cooldown now. |
 | `SetCooldownFromExpirationTime(expirationTime, duration [, modRate])` | Starts a cooldown that ends at `expirationTime`. |
 | `Clear()` | Ends the cooldown and hides the frame, without the flash or `OnCooldownDone`. |
@@ -692,15 +848,22 @@ reverse one, which stays covered.
 
 ### Countdown numbers
 
-Countdown numbers show on every `Cooldown` while the `countdownForCooldowns`
-CVar is `1`. It is `0` by default:
+A frame shows numbers while its sweep runs, unless it hides them or its
+cooldown is not longer than its minimum duration.
+
+The action bars follow the `countdownForCooldowns` CVar. It is `0` by
+default, which hides their numbers:
 
 ```lua
-SetCVar("countdownForCooldowns", "1")
+SetCVar("countdownForCooldowns", "1")   -- numbers on the action bars
 ```
 
-A frame shows numbers while its sweep runs, unless it hides them or its
-cooldown is not longer than its minimum duration. The time left is
+`ActionButton_UpdateCooldownNumberHidden(button)` applies the CVar to a
+button's cooldown. The stock action buttons call it whenever their cooldown
+updates, and again when `SetCVar` changes the CVar. The target, focus and
+target-of-target aura icons and the death knight runes hide their numbers.
+Every other `Cooldown`, an addon's included, shows them unless it hides
+them. The time left is
 rounded up: `57`, `1:56`, `3m`, `2h`, `2d`, and `4.3` under the
 milliseconds threshold. The font string is `Fonts\FRIZQT__.TTF` at size
 16 with an outline, centred on the frame. Change it with the font string's
@@ -747,19 +910,167 @@ Attributes: `reverse`, `drawEdge`, `drawSwipe`, `drawBling`,
 
 ---
 
+## Curve
+
+A curve has a list of points and gives a value for each `x`. A
+`LuaCurveObject` gives numbers, and a `LuaColorCurveObject` gives colors.
+The `Evaluate*` methods of a [duration object](#c_durationutilcreateduration),
+[`UnitHealthPercent`](#unithealthpercentunit--usepredicted-curve) and
+[`UnitPowerPercent`](#unitpowerpercentunittoken--powertype-unmodified-curve)
+take a curve of either kind, for example to color a bar by the time or the
+health left.
+
+### `C_CurveUtil.CreateCurve()`
+
+Returns a new curve of numbers. The curve has no points, and its type is
+`Enum.LuaCurveType.Linear`.
+
+```lua
+local curve = C_CurveUtil.CreateCurve()
+curve:AddPoint(0, 0)
+curve:AddPoint(10, 100)
+curve:Evaluate(5)    -- 50
+curve:Evaluate(-1)   -- 0
+curve:Evaluate(20)   -- 100
+```
+
+| Method | Description |
+|---|---|
+| `AddPoint(x, y)` | Adds a point. If points with the same `x` exist, the new point goes before them. |
+| `SetPoints(points)` | Replaces all points with a list of `{ x = number, y = number }` tables. The curve sorts the points by `x`. If one table is not correct, the points do not change. |
+| `GetPoint(index)` | Returns point `index` as a new `Vector2DMixin` table (see [`CreateVector2D`](#vectors-rectangles-splines-and-cursor-helpers)). Point `1` has the smallest `x`. If there is no point `index`, the result is `nil`. |
+| `GetPoints()` | Returns a new list of all points, sorted by `x`. |
+| `GetPointCount()` | Returns the number of points. |
+| `RemovePoint(index)` | Removes point `index`. If there is no point `index`, the method raises an error. |
+| `ClearPoints()` | Removes all points. |
+| `Evaluate(x)` | Returns the value of the curve at `x`. |
+| `SetType(type)` / `GetType()` | Sets and returns the `Enum.LuaCurveType` of the curve. |
+| `Copy()` | Returns a new curve with the same points and type. A change to one does not change the other. |
+| `SetToDefaults()` | Removes all points and sets the type to `Linear`. |
+| `HasSecretValues()` | Returns `false`. |
+
+How `Evaluate` works:
+
+- A curve with no points gives `0`. A curve with one point gives the value
+  of that point.
+- Before the first point, the value is the value of the first point. After
+  the last point, the value is the value of the last point.
+- At an `x` that two or more points have, the value is the value of the
+  point that you added first.
+- The values are floats, so `0.1` comes back as `0.10000000149011612`.
+
+A curve holds 256 points or fewer. One more point raises an error, and
+`SetPoints` with more points does not change the curve.
+
+`Enum.LuaCurveType`:
+
+| Name | Value | Description |
+|---|---|---|
+| `Linear` | `0` | A straight line between two points. |
+| `Step` | `1` | The value of the last point at or before `x`. |
+| `Cosine` | `2` | A smooth line between two points. |
+| `Cubic` | `3` | A Catmull-Rom spline. The first and the last point only shape the spline, so the curve is flat before the second point and from the second-last point. With less than four points, `Cubic` is the same as `Cosine`. |
+
+`SetType` drops the fraction of its argument, so `2.7` gives `Cosine`.
+
+A wrong argument raises an error that shows the method's usage.
+`tostring(curve)` gives `"LuaCurveObject: <address>"`, and
+`getmetatable(curve)` is `false`.
+
+You can store your own values on a curve, for example `curve.name =
+"fade"`. `Copy` does not copy them. The method names are read-only:
+`curve.AddPoint = f` raises an error. Two values of the same curve are equal
+(`==`).
+
+### `C_CurveUtil.CreateColorCurve()`
+
+Returns a new curve of colors. It has the same methods as a curve of
+numbers, but each point has a color as its `y`.
+
+```lua
+local curve = C_CurveUtil.CreateColorCurve()
+curve:AddPoint(0, CreateColor(1, 0, 0, 1))
+curve:AddPoint(10, CreateColor(0, 0, 1, 1))
+local color = curve:Evaluate(5)           -- a ColorMixin, r and b 0.502
+local r, g, b, a = curve:EvaluateUnpacked(5)
+```
+
+| Method | Description |
+|---|---|
+| `AddPoint(x, color)` | Adds a point. `color` is a table with `r`, `g`, `b` and `a`, for example from `CreateColor`. All four fields are necessary. |
+| `SetPoints(points)` | Replaces all points with a list of `{ x = number, y = color }` tables. |
+| `GetPoint(index)` / `GetPoints()` | Give each point as a `{ x = number, y = ColorMixin }` table. |
+| `Evaluate(x)` | Returns a new `ColorMixin` table. |
+| `EvaluateUnpacked(x)` | Returns the four numbers `r`, `g`, `b` and `a`. |
+
+The curve keeps each channel as a whole number from `0` to `255`. As a
+result, a color comes back in steps of 1/255: `0.3` comes back as
+`0.3019607961177826`. A channel less than `0` changes to `0`, and a channel
+more than `1` changes to `1`.
+
+The curve calculates each channel separately. A `Cubic` curve can go past
+`0` or `1` between points, and then the channel wraps around: a value a
+little less than `0` comes back near `1`.
+
+`tostring(curve)` gives `"LuaColorCurveObject: <address>"`.
+
+### `C_CurveUtil.EvaluateColorFromBoolean(boolean, valueIfTrue, valueIfFalse)`
+
+Returns a new `ColorMixin` table with the color of `valueIfTrue` when
+`boolean` is `true`, and of `valueIfFalse` when it is not. Both colors need
+`r`, `g`, `b` and `a`. The result is in steps of 1/255, as in a color curve.
+
+```lua
+local red, green = CreateColor(1, 0, 0, 1), CreateColor(0, 1, 0, 1)
+C_CurveUtil.EvaluateColorFromBoolean(true, red, green)  -- a new red ColorMixin
+```
+
+### `C_CurveUtil.EvaluateColorValueFromBoolean(boolean, valueIfTrue, valueIfFalse)`
+
+Returns `valueIfTrue` when `boolean` is `true`, and `valueIfFalse` when it
+is not, as one color channel: limited to the range `0` to `1` and in steps
+of 1/255. The two values must be numbers, not strings.
+
+```lua
+C_CurveUtil.EvaluateColorValueFromBoolean(true, 0.3, 0.7)  -- 0.3019607961177826
+C_CurveUtil.EvaluateColorValueFromBoolean(false, 0.3, 2)   -- 1
+```
+
+### `C_CurveUtil.EvaluateGameCurve(curveID, x)`
+
+Always returns `0`: there are no game curves. `curveID` must be a number
+from `-2147483648` to `2147483647`, and `x` must be a finite number.
+
+---
+
 ## CVar
 
 Every `C_CVar` function is available on the login and character screens as
 well as in the world, except `RegisterCVar`, which is in the world only.
 
+A missing `name` or `index`, or one of the wrong type, raises the call's
+usage error, for example
+`bad argument #1 to '?' (Usage: local value = C_CVar.GetCVarBool(name))`.
+A name that isn't a cvar is not an error. A console command isn't a cvar.
+
 ### `C_CVar.GetCVar(name)` / `C_CVar.SetCVar(name, value [, scriptCVar])` / `C_CVar.GetCVarDefault(name)` / `C_CVar.RegisterCVar(name [, value])`
 
-The same as the global `GetCVar`, `SetCVar`, `GetCVarDefault` and
-`RegisterCVar`, under the modern namespace.
+`GetCVar` returns the cvar's value as a string, or `nil` when no cvar has
+that name. `GetCVarDefault` returns its default value, or nothing when no
+cvar has that name.
+
+`SetCVar` sets the value and returns `true`. A `nil` value sets `"0"`. It
+returns nothing, and changes nothing, for a name that isn't a cvar, a
+read-only cvar, and a protected cvar while protected actions aren't
+allowed (in combat). When `scriptCVar` is given, it also fires
+`CVAR_UPDATE(scriptCVar, value)`.
+
+`RegisterCVar` is the global `RegisterCVar` under the namespace.
 
 ```lua
-C_CVar.SetCVar("cameraDistanceMax", "25")
-C_CVar.GetCVar("cameraDistanceMax")   -- "25"
+C_CVar.SetCVar("cameraDistanceMax", "25")   -- true
+C_CVar.GetCVar("cameraDistanceMax")         -- "25"
+C_CVar.GetCVar("doesNotExist")              -- nil
 ```
 
 ### `C_CVar.GetCVarBool(name)`
@@ -791,12 +1102,11 @@ local value, defaultValue, isStoredServerAccount, isStoredServerCharacter,
 | `defaultValue` | The value it started with. |
 | `isStoredServerAccount` | `true` when the server stores it for your account. |
 | `isStoredServerCharacter` | `true` when the server stores it for this character. |
-| `isLockedFromUser` | Always `false`: no cvar is locked. |
+| `isLockedFromUser` | `true` when the game locks it from change. `SetCVar` refuses to change it. |
 | `isSecure` | `true` when `SetCVar` can change it only while protected actions are allowed. |
-| `isReadOnly` | `true` when `SetCVar` refuses to change it. |
+| `isReadOnly` | `true` when it is read-only. `SetCVar` refuses to change it. |
 
-Returns `nil` for a name that isn't a cvar. A console command isn't a cvar,
-so its name returns `nil` too.
+Returns nothing for a name that isn't a cvar.
 
 ### `C_CVar.DoesCVarExist(name)`
 
@@ -808,8 +1118,8 @@ C_CVar.DoesCVarExist("cameraDistanceMax")   -- true
 C_CVar.DoesCVarExist("doesNotExist")        -- false
 ```
 
-It's true exactly when `C_CVar.GetCVarInfo(name)` isn't `nil`, and `false`
-for anything that isn't a string.
+It's true exactly when `C_CVar.GetCVarInfo(name)` returns values, and
+`false` for anything that isn't a string.
 
 ### `C_CVar.AreCVarsLoaded()`
 
@@ -831,18 +1141,21 @@ C_CVar.GetCVarBitfield("myAddonSeen", 4)   -- false
 ```
 
 The bits use the same format as the game's own Dungeon Finder settings, so
-`C_CVar.GetCVarBitfield("lfdSelectedDungeons", dungeonID)` tells you
+`C_CVar.GetCVarBitfield("lfdSelectedDungeons", dungeonID + 1)` tells you
 whether a dungeon is ticked in the Dungeon Finder. Store your own bits in a
 cvar you register for them. The value is no longer a readable number.
 
-The index may be 1 to 1523. `GetCVarBitfield` returns `nil` outside that
-range, or for a name that isn't a cvar, so "no such bit" stays apart from
-"the bit is off".
+The index may be 1 to 1524. An index below 1 raises the usage error.
+`GetCVarBitfield` returns `false` for an index above 1524, and `nil` for a
+name that isn't a cvar.
 
-`SetCVarBitfield` returns whether it worked. It returns `false` for an
-index out of range, a name that isn't a cvar, and a cvar `SetCVar` would
-refuse to change. A write is saved the same way `SetCVar` saves, and
-setting one bit leaves the others alone.
+`SetCVarBitfield` returns `true` when it wrote the bit. It returns nothing
+for an index above 1524, a name that isn't a cvar, and a cvar `SetCVar`
+would refuse to change. A write is saved the same way `SetCVar` saves, and
+setting one bit leaves the others alone. It takes an optional fourth
+argument, `scriptCVar`: when given, the write also fires
+`CVAR_UPDATE(scriptCVar, newValue)`, where `newValue` is the cvar's whole
+new value.
 
 ### `C_CVar.SetTempCVar(name, value)` / `C_CVar.RemoveTempCVar(name)`
 
@@ -906,6 +1219,7 @@ d:GetElapsedPercent()      -- 0 to 1
 | `IsZero()` | Returns `true` when the length is `0`. |
 | `GetModRate()` | Returns the mod rate. |
 | `FormatElapsedDuration(formatter [, modifier])` / `FormatRemainingDuration(...)` / `FormatTotalDuration(...)` | Returns the time gone, the time left or the length as text, made by a `NumericRuleFormatter` (see [`C_StringUtil.CreateNumericRuleFormatter`](#c_stringutilcreatenumericruleformatter)). |
+| `EvaluateElapsedDuration(curve [, modifier])` / `EvaluateRemainingDuration(...)` / `EvaluateTotalDuration(...)` / `EvaluateElapsedPercent(...)` / `EvaluateRemainingPercent(...)` | Returns the value of `curve` (from [`C_CurveUtil`](#curve)) at the time gone, the time left, the length, or the part gone or left (`0` to `1`). A curve of numbers gives a number, and a curve of colors gives a new `ColorMixin`. The curve is necessary. |
 | `GetClock()` | Returns `nil`: the span runs on `GetTime()`. |
 | `GetClockTime()` | Returns `GetTime()`. |
 | `HasSecretValues()` | Returns `false`. |
@@ -913,12 +1227,17 @@ d:GetElapsedPercent()      -- 0 to 1
 `modifier` is an `Enum.DurationTimeModifier`: `RealTime` (`0`, the
 default) or `BaseTime` (`1`). The mod rate changes only `BaseTime`
 answers: in base time the length is the real length divided by the mod
-rate, from the same start. So at 1 second into a 4 second span with a
-mod rate of `2`, the base time length is 2 seconds and 1 second is left.
+rate. A span set with `SetTimeFromStart` keeps its start, so at 1 second
+into a 4 second span with a mod rate of `2`, the base time length is 2
+seconds and 1 second is left. A span set with `SetTimeFromEnd` keeps its
+end, and its base time start moves later.
 
 A wrong argument raises an error that shows the method's usage. A mod
-rate must be more than `0`. `tostring(duration)` gives
+rate that is not more than `0` counts as `1`. `tostring(duration)` gives
 `"LuaDurationObject: <address>"`, and `getmetatable(duration)` is `false`.
+You can store your own values on a duration object (`d.name = "cast"`),
+except under its method names, which are read-only. `Copy` does not copy
+them. Two values of the same duration object are equal (`==`).
 
 `StatusBar:SetTimerDuration` takes a duration object; see
 [`StatusBar` timer](#statusbar-timer).
@@ -944,67 +1263,96 @@ end
 
 ## Encoding
 
-Binary-safe encoding and serialization utilities under `C_EncodingUtil`.
-Every string argument and return value is byte-accurate — embedded NULs are
-preserved, so compressed and serialized blobs round-trip intact.
+Encoding and serialization under `C_EncodingUtil`. Every string argument
+and result is binary-safe: embedded NUL bytes are kept, except where a
+function below says its source ends at the first NUL.
+
+A `source` must be a string or a number. Anything else, or a missing
+argument, raises the call's usage error, for example
+`bad argument #1 to '?' (Usage: local output = C_EncodingUtil.EncodeHex(source))`.
+An enum argument must be `nil` or a number in the enum's range.
+
+`Constants.EncodingLimits` holds the limits below:
+`EncodingDecompressSizeLimit` (`104857600`, 100 MiB) and
+`EncodingStackSizeLimit` (`100`).
 
 ### `C_EncodingUtil.EncodeHex` / `DecodeHex`
 
-`EncodeHex(data)` returns lowercase hex, two characters per input byte; the
-empty string maps to `""`. `DecodeHex(hex)` is the inverse and accepts either
-case. It returns `nil` for odd-length input or any non-hex character — bad
-input is rejected, not skipped.
+`EncodeHex(source)` returns two lowercase hex digits per byte.
+`DecodeHex(source)` is the inverse and reads either case.
 
 ```lua
 C_EncodingUtil.EncodeHex("Hi")     -- "4869"
 C_EncodingUtil.DecodeHex("4869")   -- "Hi"
-C_EncodingUtil.DecodeHex("zz")     -- nil
 ```
+
+`DecodeHex` reads its source up to the first NUL byte. An odd number of
+characters raises an error. The result is always half as long as the
+source: from the first character that isn't a hex digit, the bytes are
+zero.
 
 ### `C_EncodingUtil.EncodeBase64` / `DecodeBase64`
 
-`EncodeBase64(data [, variant])` and `DecodeBase64(data [, variant])`. The
-optional `variant` is an `Enum.Base64Variant`:
+`EncodeBase64(source [, variant])` and `DecodeBase64(source [, variant])`.
+`variant` is an `Enum.Base64Variant`:
 
-- `Enum.Base64Variant.Standard` (`0`, default) — `+` / `/` alphabet, `=` padding.
-- `Enum.Base64Variant.UrlSafe` (`1`) — `-` / `_` alphabet, no padding on encode.
+- `Enum.Base64Variant.Standard` (`0`, the default): the `+` and `/` alphabet.
+- `Enum.Base64Variant.StandardUrlSafe` (`1`): the `-` and `_` alphabet.
 
-With no `variant`, decode accepts both alphabets and optional padding; with a
-`variant`, it requires that alphabet. Decode returns `nil` on malformed input.
+Encoding always pads with `=`. Decoding never fails: it reads both
+alphabets whatever the variant, skips any other character, and stops at
+the first `=`. Characters at the end that don't make a full group of four
+and have no `=` after them are dropped.
 
 ```lua
-C_EncodingUtil.EncodeBase64("Man")                                      -- "TWFu"
-C_EncodingUtil.EncodeBase64("\255\255\254", Enum.Base64Variant.UrlSafe) -- "___-"
-C_EncodingUtil.DecodeBase64("TWFu")                                     -- "Man"
+C_EncodingUtil.EncodeBase64("Man")                                              -- "TWFu"
+C_EncodingUtil.EncodeBase64("\255\255\254", Enum.Base64Variant.StandardUrlSafe) -- "___-"
+C_EncodingUtil.DecodeBase64("TWFu")                                             -- "Man"
 ```
 
 ### `C_EncodingUtil.CompressString` / `DecompressString`
 
-`CompressString(data [, method [, level]])` and `DecompressString(data [, method])`.
-`method` is an `Enum.CompressionMethod`:
+`CompressString(source [, method [, level]])` and
+`DecompressString(source [, method])`. `method` is an
+`Enum.CompressionMethod`, the same for both calls:
 
-- `Enum.CompressionMethod.Deflate` (`0`) — raw deflate, no header or checksum.
-- `Enum.CompressionMethod.Zlib` (`1`, default on compress) — zlib header.
-- `Enum.CompressionMethod.Gzip` (`2`) — gzip header.
+- `Enum.CompressionMethod.Deflate` (`0`, the default): raw deflate, no header or checksum.
+- `Enum.CompressionMethod.Zlib` (`1`): a zlib header.
+- `Enum.CompressionMethod.Gzip` (`2`): a gzip header.
 
-`level` is the zlib level `0`–`9` (`-1` = default). On decompress, omitting
-`method` auto-detects zlib vs gzip; raw deflate carries no header, so decompress
-it with an explicit `Enum.CompressionMethod.Deflate`. Both return `nil` on a
-corrupt or truncated stream.
+`level` is an `Enum.CompressionLevel`: `Default` (`0`, the default),
+`OptimizeForSpeed` (`1`) or `OptimizeForSize` (`2`).
+
+`DecompressString` does not detect the format: pass the method the data
+was compressed with. Corrupt or truncated data raises
+`DecompressString(): internal decompression error`, and output past 100 MiB
+raises a size-limit error.
 
 ```lua
-local packed = C_EncodingUtil.CompressString(text)   -- zlib
-C_EncodingUtil.DecompressString(packed) == text      -- true (method auto-detected)
+local packed = C_EncodingUtil.CompressString(text, Enum.CompressionMethod.Zlib)
+C_EncodingUtil.DecompressString(packed, Enum.CompressionMethod.Zlib) == text   -- true
 ```
 
 ### `C_EncodingUtil.SerializeJSON` / `DeserializeJSON`
 
-`SerializeJSON(value)` turns a Lua value into a JSON string.
-`DeserializeJSON(json)` parses one back, returning `nil` on a parse error or
-trailing garbage. A Lua table with consecutive `1..N` integer keys becomes a
-JSON array; any other table becomes an object (numeric keys are stringified).
-`nil` / `true` / `false` / numbers / strings map to their JSON equivalents;
-non-finite numbers become `null`.
+`SerializeJSON(value [, options])` returns `value` as JSON text.
+
+- `nil` is `null`. Whole numbers are written as integers.
+- A table whose keys are exactly `1` to `n` is an array (an empty table
+  is `[]`). Any other table is an object, and must have only string keys.
+- Object keys come in the order `next` gives them.
+
+These raise an error: infinity or NaN, a key that isn't a string, a table
+that contains itself, tables nested more than 100 deep, and a function,
+userdata or thread. With `options = { ignoreSerializationErrors = true }`,
+such a value is written as `null` and such a key is skipped.
+
+`DeserializeJSON(source)` returns the value. `null` becomes `nil` (a hole
+in an array, a missing field in an object), and the last of two equal
+keys wins. The source ends at its first NUL byte. A source that doesn't
+start with a JSON value raises an error. An error after an array or
+object has started ends it and returns what was read: `"[1,2,x"` gives
+`{1, 2}`.
 
 ```lua
 C_EncodingUtil.SerializeJSON({ 1, 2, 3 })          -- "[1,2,3]"
@@ -1015,12 +1363,24 @@ local t = C_EncodingUtil.DeserializeJSON('{"x":10,"y":[true,null]}')
 
 ### `C_EncodingUtil.SerializeCBOR` / `DeserializeCBOR`
 
-`SerializeCBOR(value)` and `DeserializeCBOR(data)` — the CBOR binary
-counterpart of the JSON pair, with the same array-vs-object table rule. Whole
-numbers within ±2^53 encode as CBOR integers (so `42` stays `42`, not `42.0`);
-other numbers encode as doubles. Map entries are emitted in canonical byte
-order, so a given table always serializes to identical bytes. `DeserializeCBOR`
-returns `nil` on malformed input.
+`SerializeCBOR(value [, options])` returns `value` as CBOR bytes.
+
+- Strings are byte strings. Whole numbers are integers; other numbers use
+  the shortest float that holds them exactly.
+- A table whose keys are all whole numbers from `1` up, with the largest
+  key at most twice the number of keys, is an array as long as the largest
+  key, with `null` in the holes. Any other table is a map, with keys of
+  any type in the order `next` gives them.
+
+A table that contains itself, tables nested more than 100 deep, and a
+function, userdata or thread raise an error. With
+`options = { ignoreSerializationErrors = true }`, such a value is written
+as `undefined`.
+
+`DeserializeCBOR(source)` returns one value for each item in the source,
+at most 100. `null` and `undefined` become `nil`; text and byte strings
+become strings. Tags, indefinite lengths and incomplete data raise an
+error.
 
 ```lua
 local blob = C_EncodingUtil.SerializeCBOR({ id = 7, tags = { "a", "b" } })
@@ -1034,24 +1394,24 @@ local t = C_EncodingUtil.DeserializeCBOR(blob)
 
 ### `C_EventUtils.IsEventValid(eventName)`
 
-Returns `true` if `eventName` is a string the engine recognizes as a
-registerable event (i.e. `frame:RegisterEvent(eventName)` would
-succeed). Returns `false` for unknown / empty / non-string input.
+Returns `true` if `eventName` names an event a frame can register for
+(`frame:RegisterEvent(eventName)` would succeed), and `false` for an
+unknown or empty name. A non-string argument raises the usage error.
 
 ```lua
 C_EventUtils.IsEventValid("PLAYER_LOGIN")           -- true
-C_EventUtils.IsEventValid("GET_ITEM_INFO_RECEIVED") -- true (our custom event)
+C_EventUtils.IsEventValid("GET_ITEM_INFO_RECEIVED") -- true
 C_EventUtils.IsEventValid("NOT_A_REAL_EVENT")       -- false
 ```
 
-Calls into the engine's own event-name hash table, so it covers
-every stock event plus any custom event WrathClassicAPI has appended.
+It covers every game event and every event WrathClassicAPI adds.
 
 ### `Frame:RegisterUnitEvent(event, unit1 [, unit2, ...])`
 
 Registers the frame for `event`, but only delivers it when the event's
-first argument is one of the given unit tokens. Returns `true` if the
-event exists and the frame is now registered.
+first argument is one of the given unit tokens. Returns `true` when the
+registration changed, and `false` when the frame already had this exact
+registration or the event does not exist.
 
 ```lua
 local f = CreateFrame("Frame")
@@ -1061,43 +1421,48 @@ f:SetScript("OnEvent", function(self, event, unit)
 end)
 ```
 
-- Unit tokens compare case-insensitively. Non-string arguments are
-  ignored; with no unit at all, this is a plain `RegisterEvent`.
+- Up to four units are read. Reading stops at the first argument that
+  is not a string. With no unit, this is a plain `RegisterEvent`.
+- Unit tokens compare case-insensitively.
 - Events whose first argument isn't a string are delivered unfiltered.
-- On a frame already registered with `RegisterUnitEvent`, the new units
-  replace the old ones.
-- On a frame already registered with `RegisterEvent`, the registration
-  stays unfiltered. Call `UnregisterEvent` first to switch.
-- `RegisterEvent` on a unit-filtered registration keeps the filter.
+- The last registration wins. `RegisterUnitEvent` replaces the units of
+  an earlier registration, or adds them to an unfiltered one.
+  `RegisterEvent` removes the units, so the frame gets the event for
+  every unit.
 - `UnregisterEvent` and `UnregisterAllEvents` remove the filter.
 
 ### `Frame:IsEventRegistered(event)`
 
 Returns `true` if the frame is registered for `event`, else `false`.
-For a `RegisterUnitEvent` registration, the units follow, in the order
-they were given.
+For a `RegisterUnitEvent` registration, the units follow, in lower case
+and in the order they were given. Otherwise the second return is `nil`.
 
 ```lua
 f:RegisterUnitEvent("UNIT_HEALTH", "player", "target")
 f:IsEventRegistered("UNIT_HEALTH")  -- true, "player", "target"
 f:RegisterEvent("PLAYER_LOGIN")
-f:IsEventRegistered("PLAYER_LOGIN") -- true
-f:IsEventRegistered("UNIT_MANA")    -- false
+f:IsEventRegistered("PLAYER_LOGIN") -- true, nil
+f:IsEventRegistered("UNIT_MANA")    -- false, nil
 ```
 
 ### `GET_ITEM_INFO_RECEIVED` event
 
 Payload: `itemID, success`
 
-Fires when the engine has just filled the item-stats cache from an
-`SMSG_ITEM_QUERY_SINGLE_RESPONSE` triggered by an **implicit** path —
-i.e. one of these:
+Fires when item data that a lookup asked for has loaded. A lookup asks
+for the data when it finds nothing cached:
 
-- `GetItemInfo(uncachedID)` (handled by our cache-warmup hook)
-- Hovering a hyperlink with `:SetHyperlink("item:...")`
-- The chat link-resolution path
-- Any other engine path that pulls item data without an explicit
-  `RequestLoadItemData(ByID)` call
+- `GetItemInfo(item)` and `C_Item.GetItemInfo(item)`
+- The `C_Item.Get*ByID(item)` getters
+- `C_Item.GetItemInfoInstant(item)` and `C_Item.DoesItemExistByID(item)`,
+  for an item the server adds that the client does not ship
+
+Your carried items are also requested on login, and the event fires for
+each one that was not cached. A lookup that finds the data cached fires
+nothing. `success` is `false` if the server has no such item.
+
+If an item is also requested with `C_Item.RequestLoadItemData(ByID)`
+while it loads, `ITEM_DATA_LOAD_RESULT` fires for it as well.
 
 ```lua
 local f = CreateFrame("Frame")
@@ -1111,22 +1476,23 @@ end)
 
 Payload: `itemID, success`
 
-Fires when the engine has just filled the cache for an **explicit**
-`C_Item.RequestLoadItemData(ByID)` call. A given cache fill fires
-exactly one of `GET_ITEM_INFO_RECEIVED` / `ITEM_DATA_LOAD_RESULT` —
-never both — depending on what initiated the request. Same split as
-modern WoW.
+Fires once for each `C_Item.RequestLoadItemData(ByID)` call, with
+`success` set to `false` if the server has no such item. For an item
+that is already cached it fires immediately, before the call returns.
+Otherwise it fires when the data loads. Several calls for the same item
+during one load fire it once.
+
+If a lookup such as `GetItemInfo` also asked for the item while it
+loads, `GET_ITEM_INFO_RECEIVED` fires for it as well.
 
 ### `QUEST_DATA_LOAD_RESULT` event
 
 Payload: `questID, success`
 
-Fires when the engine has filled the quest static-info cache for an
-**explicit** `C_QuestLog.RequestLoadQuestByID` call. `success` is
-`1` on a cache hit or successful `SMSG_QUEST_QUERY_RESPONSE`, `0` if
-the server rejected the query. Modern WoW (8.0+) addons listen for
-this to know when `C_QuestLog.GetTitleForQuestID(questID)` will
-return non-nil for a previously uncached quest.
+Fires when quest data asked for with `C_QuestLog.RequestLoadQuestByID` is
+available. `success` is `true` once the data has loaded, `false` if the
+server has no such quest. After it fires,
+`C_QuestLog.GetTitleForQuestID(questID)` returns the title.
 
 It fires for every request, including one for a quest that is
 already cached. Repeated requests for the same quest while its data
@@ -1151,8 +1517,8 @@ Payload: `questID`
 Fires when a quest leaves the quest log for any reason — turned in,
 abandoned, or auto-failed. Derived by diffing the quest log across the
 engine's log rebuild, so it's independent of *why* the quest left. On a
-turn-in you'll see both `QUEST_TURNED_IN` (at the send) and
-`QUEST_REMOVED` (when the log updates), matching modern ordering.
+turn-in you see `QUEST_TURNED_IN` (when the server confirms the turn-in)
+and `QUEST_REMOVED` (when the log updates).
 
 ### `BAG_UPDATE_DELAYED` event
 
@@ -1170,27 +1536,6 @@ f:SetScript("OnEvent", function() RescanBags() end)   -- runs at most once per f
 
 During a loading screen the event holds; the first in-world frame fires it once
 for the settled inventory. Same coalescing behavior as modern WoW.
-
-### `FACTION_STANDING_CHANGED` event
-
-Payload: `factionID, newStanding, repGained`
-
-Fires once per reputation change, alongside the "+N reputation" message.
-`newStanding` is the faction's new total standing; `repGained` is the signed
-delta (positive on a gain, negative on a loss).
-
-```lua
-local f = CreateFrame("Frame")
-f:RegisterEvent("FACTION_STANDING_CHANGED")
-f:SetScript("OnEvent", function(self, event, factionID, newStanding, repGained)
-    print(("%+d rep with faction %d (now %d)"):format(repGained, factionID, newStanding))
-end)
-```
-
-Does not fire for the initial faction sync at login — only for actual, visible
-standing changes. `repGained` is a WrathClassicAPI extra: the modern event
-delivers only `(factionID, newStanding)`, but the delta is on hand, so it's
-passed through to save addons re-deriving it from the chat string.
 
 ### `PLAYER_SWING` event
 
@@ -1312,7 +1657,8 @@ Both are `false` after any other loading screen, and they are never both
 
 Payload: `isDefault, newCursorType, oldCursorType, oldCursorVirtualID`
 
-Fires when what the cursor holds changes, and says what it held before.
+Fires when the kind of thing the cursor holds changes, and says what it
+held before.
 
 ```lua
 local f = CreateFrame("Frame")
@@ -1332,7 +1678,7 @@ end)
 | `oldCursorVirtualID` | The previous content's number: an itemID, spellID, macro slot, merchant slot, equipment set ID, or a money amount in copper. `0` when the cursor was empty, and for a pet action or a stabled pet. |
 
 `Enum.UICursorType` holds every value from `Default` (0) to
-`PerksProgramVendorItem` (20). The cursor can hold these:
+`Outfit` (21). The cursor can hold these:
 
 | Value | Name | What's on the cursor |
 |---|---|---|
@@ -1356,10 +1702,9 @@ items: picking up money, a spell, a macro, a pet action, a stabled pet or
 an equipment set gives one `CURSOR_UPDATE` that describes an *empty*
 cursor, and nothing once the new content is in place.
 
-`CURSOR_CHANGED` fires once per real change and stays quiet otherwise.
-It arrives on the frame after the change. Picking up one of two
-identical stacks, dropping it and picking up the other reports each
-pickup separately.
+`CURSOR_CHANGED` fires only when the cursor type changes. Swapping one
+held item for another, or one spell for another, keeps the type and
+fires nothing. It arrives on the frame after the change.
 
 ### `WEAPON_SLOT_CHANGED` event
 
@@ -1431,6 +1776,82 @@ end)
 To get the event for some units only, use
 [`Frame:RegisterUnitEvent`](#frameregisteruniteventevent-unit1--unit2-).
 
+### `GROUP_ROSTER_UPDATE` event
+
+Payload: *(none)*
+
+Fires once at the end of any frame in which your group changed: a member
+joined or left, the leader or loot method changed, members moved between
+raid subgroups, or you joined or left a group. Register for this instead of
+`PARTY_MEMBERS_CHANGED` and `RAID_ROSTER_UPDATE` and rebuild your group
+display a single time per frame.
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterEvent("GROUP_ROSTER_UPDATE")
+f:SetScript("OnEvent", function() RebuildRoster() end)
+```
+
+### `GROUP_JOINED` / `GROUP_FORMED` / `GROUP_LEFT` events
+
+Payload: `category`
+
+`GROUP_JOINED` fires when you join a group, and `GROUP_LEFT` fires when you
+leave one. `GROUP_FORMED` fires right after each `GROUP_JOINED`.
+`category` names the group, as for [`IsInGroup`](#isingroupgrouptype):
+
+| `category` | Group |
+|---|---|
+| `LE_PARTY_CATEGORY_HOME` (1) | Your own party or raid |
+| `LE_PARTY_CATEGORY_INSTANCE` (2) | Your battleground or arena group |
+
+Entering a battleground while you're in a party fires `GROUP_JOINED` with
+category `2` alone, because your home group stays. Leaving the battleground
+fires `GROUP_LEFT` with category `2`.
+
+These events fire before the `GROUP_ROSTER_UPDATE` of the same change. A
+`/reload` fires none of them. After a login, the first roster update fires
+`GROUP_JOINED` for each group that you're in. The second payload value of
+these events, `partyGUID`, is always `nil`.
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterEvent("GROUP_LEFT")
+f:SetScript("OnEvent", function(self, event, category)
+    if category == LE_PARTY_CATEGORY_HOME then
+        ClearRaidMarks()
+    end
+end)
+```
+
+### `UNIT_POWER_UPDATE` / `UNIT_POWER_FREQUENT` / `UNIT_MAXPOWER` events
+
+Payload: `unitTarget, powerType`
+
+`UNIT_POWER_UPDATE` and `UNIT_POWER_FREQUENT` fire when a unit's power
+changes. `UNIT_MAXPOWER` fires when its maximum power changes. `powerType`
+is the token of the power that changed, the second value that
+`UnitPowerType` returns:
+
+`"MANA"`, `"RAGE"`, `"FOCUS"`, `"ENERGY"`, `"HAPPINESS"`, `"RUNIC_POWER"`
+
+They fire for every change of every power type, the same as `UNIT_MANA`,
+`UNIT_RAGE`, `UNIT_MAXMANA` and the others, so one handler covers all power
+types. Each event fires one time for each token that names the unit, for
+example `"player"` and `"target"`.
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterUnitEvent("UNIT_POWER_UPDATE", "player")
+f:SetScript("OnEvent", function(self, event, unitTarget, powerType)
+    if powerType == "RUNIC_POWER" then
+        UpdateRunicPowerBar()
+    end
+end)
+```
+
+Rune changes fire `RUNE_POWER_UPDATE`, not these events.
+
 ---
 
 ## Expansion
@@ -1459,6 +1880,212 @@ end
 
 Returns `true` iff `level >= GetClassicExpansionLevel()`. Mirror of
 `ClassicExpansionAtLeast` for upper-bound checks.
+
+---
+
+## Font Strings
+
+### Font string metrics
+
+These methods measure a font string's text, and limit how many lines it can
+wrap to.
+
+| Method | Description |
+|---|---|
+| `FontString:GetUnboundedStringWidth()` | Returns the width of the whole text on one line, as if nothing limited the width. Returns `0` when there is no text or no font. |
+| `FontString:GetLineHeight()` | Returns the height of one line of text. The line spacing (`GetSpacing`) is not included. Returns `0` when there is no font. |
+| `FontString:GetNumLines()` | Returns the number of lines the whole text wraps to at the font string's current width. `SetMaxLines` does not change it. Returns `0` when there is no text or no font. |
+| `FontString:GetWrappedWidth()` | Returns the width of the widest line of the text as it wraps at the font string's current width. Returns `0` when there is no text or no font. |
+| `FontString:IsTruncated()` | Returns `true` when the text does not fit and is shown shortened, ending in `...`. |
+| `FontString:SetTextToFit([text])` | Sets the text, as `SetText` does, and removes the font string's own width, so that it is as wide as the text on one line. With no `text`, the text is cleared. |
+| `FontString:SetMaxLines(maxLines)` | Sets the most lines the text can wrap to. Text past the last line is shortened to end in `...`. `0` removes the limit. `maxLines` is required. |
+| `FontString:GetMaxLines()` | Returns the line limit, or `0` when there is none. |
+
+The width, height and truncation are for the size the text is drawn at, after
+any pending layout change. You can call them right after `SetText`,
+`SetWidth` or `SetPoint`.
+
+```lua
+-- A one-line label that shows the whole name in a tooltip when it is cut off.
+label:SetWidth(120)
+label:SetMaxLines(1)
+label:SetText(name)
+if label:IsTruncated() then
+    owner.fullName = name
+end
+
+-- Show a "more" button when the description wraps past three lines.
+body:SetText(description)
+moreButton:SetShown(body:GetNumLines() > 3)
+```
+
+In XML, use the font string attribute `maxLines="2"`.
+
+---
+
+## Frames
+
+### `Frame:SetPropagateKeyboardInput(propagate)` / `Frame:GetPropagateKeyboardInput()`
+
+A frame with an `OnKeyDown`, `OnKeyUp` or `OnChar` script normally keeps
+every key it gets. Movement keys and key bindings stop working while it is
+shown. When `propagate` is true, the frame's scripts still run, and then the
+key also goes to the frames below it and to the key bindings.
+
+```lua
+local watcher = CreateFrame("Frame", nil, UIParent)
+watcher:EnableKeyboard(true)
+watcher:SetScript("OnKeyDown", function(self, key)
+    -- Keep ESCAPE; let every other key through.
+    self:SetPropagateKeyboardInput(key ~= "ESCAPE")
+    if key == "ESCAPE" then
+        CloseMyPanel()
+    end
+end)
+```
+
+The frame reads the setting after its `OnKeyDown` or `OnChar` script runs,
+so the script can decide about the key it was given.
+
+`propagate` is required. A value other than `false` and `nil` counts as
+true. `GetPropagateKeyboardInput()` returns `true` or `false`.
+
+The frame keeps the key up for a key that it kept, and only for that key.
+A protected frame always keeps its keys. An edit box passes on its key
+presses but never the text that is typed into it.
+
+In XML, use the frame attribute `propagateKeyboardInput="true"`.
+
+### `Frame:SetClipsChildren(clipsChildren)` / `Frame:DoesClipChildren()`
+
+When `clipsChildren` is true, the frame's own textures and font strings, and
+every frame under it, draw only inside the frame's rect. The mouse reaches
+them only there. A list or panel can hold content that is larger than the
+panel and show only the part inside it.
+
+```lua
+local viewport = CreateFrame("Frame", nil, UIParent)
+viewport:SetSize(200, 120)
+viewport:SetPoint("CENTER")
+viewport:SetClipsChildren(true)
+
+local content = CreateFrame("Frame", nil, viewport)
+content:SetSize(200, 400)
+content:SetPoint("TOPLEFT")
+-- Rows below the first 120 pixels are hidden until content moves up.
+```
+
+`clipsChildren` is required. A value other than `false` and `nil` counts as
+true. `DoesClipChildren()` returns `true` or `false`.
+
+The clipped frames keep their own strata and levels. A frame clipped by more
+than one frame draws only where all of their rects meet. The rect is the
+frame's hit rect, so `SetHitRectInsets` also changes the clip.
+
+In XML, use the frame attribute `clipChildren="true"`.
+
+### Mouse clicks and mouse motion
+
+A frame takes two kinds of mouse input, and each can be turned on or off on
+its own:
+
+- **Clicks:** `OnMouseDown`, `OnMouseUp`, `OnClick` and drags.
+- **Motion:** `OnEnter`, `OnLeave`, tooltips on hover, and `GetMouseFocus()`.
+
+Hover goes to the top frame under the cursor whose motion is on. A click goes
+to the top frame under the cursor whose clicks are on, even when another
+frame holds the hover. A frame that takes neither lets the click through to
+the frames below it, or to the world.
+
+| Method | Description |
+|---|---|
+| `Frame:SetMouseClickEnabled([enabled])` | Turns clicks on or off. Missing counts as `false`. |
+| `Frame:SetMouseMotionEnabled([enabled])` | Turns motion on or off. Missing counts as `false`. |
+| `Frame:EnableMouseMotion([enable])` | The same as `SetMouseMotionEnabled`. |
+| `Frame:IsMouseClickEnabled()` | Returns `true` when the frame takes clicks. |
+| `Frame:IsMouseMotionEnabled()` | Returns `true` when the frame takes motion. |
+| `Frame:SetPropagateMouseClicks(propagate)` | When `true`, a click on the frame also goes to the next frame under the cursor that takes clicks. `propagate` is required. |
+| `Frame:CanPropagateMouseClicks()` | Returns `true` when the frame passes its clicks on. |
+| `Frame:SetPassThroughButtons([button, ...])` | Names the mouse buttons the frame lets through. A click with one of them goes to the frame below it, or to the world. With no names, the frame takes every button again. |
+
+`EnableMouse(enable)` turns both halves on or off together. `IsMouseEnabled()`
+returns `1` only when both halves are on.
+
+```lua
+-- A highlight that shows a tooltip but lets clicks reach the button under it.
+overlay:SetMouseMotionEnabled(true)
+overlay:SetMouseClickEnabled(false)
+
+-- A list row that handles left clicks and lets right clicks reach the list.
+row:SetPassThroughButtons("RightButton")
+
+-- A frame that reacts to a click and lets the frame below handle it too.
+watcher:EnableMouse(true)
+watcher:SetPropagateMouseClicks(true)
+```
+
+Button names are `LeftButton`, `RightButton`, `MiddleButton`, and `Button4`
+to `Button31`. A name that is not a button is ignored. An argument that is
+not a string raises an error.
+
+When a click propagates, each frame gets `OnMouseDown`, then `OnMouseUp`
+when the button is released, in order from the top. Each frame can start its
+own drag.
+
+When a frame's clicks are turned off during a press, it gets no `OnMouseUp`
+for that press. When its motion is turned off while the cursor is over it,
+it gets `OnLeave`.
+
+During combat, addon code cannot change these settings on a protected frame,
+as with `EnableMouse`. The attempt raises `ADDON_ACTION_BLOCKED`.
+
+In XML, use these frame attributes:
+
+| Attribute | Effect |
+|---|---|
+| `enableMouseClicks="true"` | Turns clicks on. |
+| `enableMouseMotion="true"` | Turns motion on. |
+| `propagateMouseInput="Clicks"` (or `"Both"`) | Passes clicks on. |
+| `propagateMouseInputMask="Clicks"` (or `"Both"`) | Stops the frame from passing clicks on, even after `SetPropagateMouseClicks(true)`. |
+| `passThroughButtons="LeftButton, RightButton"` | Lets those buttons through. |
+
+### Mouse motion through stacked frames
+
+A frame can pass mouse motion on to the frame under it. Then both frames have
+the hover at the same time: both get `OnEnter` and `OnLeave`, and both show
+their tooltips and highlights. The frame below can pass motion on again, so
+any number of stacked frames can share the hover.
+
+| Function | Description |
+|---|---|
+| `Frame:SetPropagateMouseMotion(propagate)` | When `true`, the next frame under the cursor that takes motion also gets the hover. `propagate` is required. The hover changes at the next mouse move. |
+| `Frame:CanPropagateMouseMotion()` | Returns `true` when the frame passes motion on. |
+| `Frame:IsMouseMotionFocus()` | Returns `true` when the frame has the hover. |
+| `GetMouseFoci()` | Returns a table of the frames that have the hover, from the top down. The table is empty when no frame has it. |
+
+`GetMouseFocus()` returns the top frame of `GetMouseFoci()`.
+
+When the cursor moves, the frames that lose the hover get `OnLeave` first,
+from the top down. Then the frames that get the hover get `OnEnter`, from the
+top down. A frame that keeps the hover gets neither. A frame that is hidden,
+or whose motion is turned off, gets `OnLeave` at once.
+
+```lua
+-- A glow over an action button: it reacts to the hover, and the button
+-- still shows its tooltip and takes its clicks.
+glow:SetMouseClickEnabled(false)
+glow:SetMouseMotionEnabled(true)
+glow:SetPropagateMouseMotion(true)
+glow:SetScript("OnEnter", function(self) self.texture:Show() end)
+glow:SetScript("OnLeave", function(self) self.texture:Hide() end)
+```
+
+During combat, addon code cannot call `SetPropagateMouseMotion` on a protected
+frame. The attempt raises `ADDON_ACTION_BLOCKED`.
+
+In XML, `propagateMouseInput="Motion"` (or `"Both"`) passes motion on.
+`propagateMouseInputMask="Motion"` (or `"Both"`) stops the frame from passing
+motion on, even after `SetPropagateMouseMotion(true)`.
 
 ---
 
@@ -1607,86 +2234,97 @@ player.
 
 ## Gossip
 
-Modern table-shaped wrappers around 3.3.5's flat
-`GetGossipText` / `GetGossipOptions` / `GetGossip*Quests` /
-`SelectGossip*` surface. All getters read directly from the
-engine's two gossip-state arrays (populated by
-`SMSG_GOSSIP_MESSAGE` and cleared each open); selectors
-translate the modern arg shape back to the engine's slot index
-and call the engine helpers directly so we share the
-CMSG-send path and money / password gating.
+Table-shaped access to the open gossip window and to a quest giver's
+greeting panel ("Current Quests / Available Quests"). The getters return
+empty results when neither window is open. The selectors do nothing then.
 
-Fields the 3.3.5 wire protocol doesn't transmit are omitted
-(modern `rewards` / `spellID` / per-option `status`, modern UX
-hints like `overrideIconID` / `selectOptionWhenOnlyOption`).
+A bad argument raises the call's usage error, for example
+`bad argument #1 to 'SelectOption' (Usage: C_GossipInfo.SelectOption(optionID [, text, confirmed]))`.
 
 ### `C_GossipInfo.GetText()`
 
-Returns the greeting string the engine resolved for the
-gossip-giver's `NPC_TEXT.dbc` entry, or empty string when no
-gossip frame is open.
+Returns the NPC's greeting text, or `""` when no gossip or greeting
+window is open.
 
 ### `C_GossipInfo.GetOptions()`
 
-Returns an array (1-indexed) of `GossipOptionUIInfo` tables in
-display order:
+Returns an array of `GossipOptionUIInfo` tables in display order:
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `gossipOptionID` | number | Stable engine option ID — same value `SelectOption` matches against. |
+| `gossipOptionID` | number | The option's ID. `SelectOption` takes it. |
 | `name` | string | Option text. |
-| `icon` | number | Engine gossip-type byte (0..N: gossip / vendor / taxi / trainer / healer / binder / banker / petition / tabard / battlemaster / auctioneer). NOT a retail-style fileID. |
-| `flags` | number | Bit 0 = `boxCoded` (option requires a password). |
-| `moneyCost` | number | Copper required to take the option (added in 3.3.5; `0` for free options). |
-| `orderIndex` | number | 1-based display position. Matches `SelectOptionByIndex`'s arg. |
+| `icon` | string | Texture path of the option's gossip-type icon, for example `Interface\GossipFrame\vendorGossipIcon`. Pass it to `SetTexture`. |
+| `status` | number | Always `0` (Available). |
+| `flags` | number | Always `0`. |
+| `selectOptionWhenOnlyOption` | boolean | `true` when the window can skip itself and take this option if it is the only one: a non-gossip option (vendor, trainer, taxi, ...) on an NPC that does not force gossip. |
+| `orderIndex` | number | 1-based display position. `SelectOptionByIndex` takes it, and it is the first argument of `GOSSIP_CONFIRM` and `GOSSIP_ENTER_CODE`. |
+| `moneyCost` | number | Copper the option charges; `0` for a free option. |
 
 ### `C_GossipInfo.GetAvailableQuests()` / `GetActiveQuests()`
 
-Return arrays of `GossipQuestUIInfo` tables. `GetAvailableQuests`
-covers quests the giver offers but the player hasn't taken;
-`GetActiveQuests` covers quests in the player's log that the
-giver tracks. Per-entry fields:
+Return arrays of `GossipQuestUIInfo` tables. `GetAvailableQuests` lists
+the quests the NPC offers. `GetActiveQuests` lists the quests in your log
+that the NPC takes. Fields:
 
-| Field | Type | When |
-|-------|------|------|
-| `questID` | number | Always. |
-| `title` | string | Always. Inline buffer from the gossip packet. |
-| `questLevel` | number | Always. |
-| `repeatable` | boolean | Always. Flag bit `0x1000`. |
-| `isComplete` | boolean | Active-only. `true` when ready to turn in. |
+| Field | Type | Notes |
+|-------|------|-------|
+| `questID` | number | |
+| `title` | string | |
+| `questLevel` | number | |
+| `isTrivial` | boolean | `true` for a grey (low-level) quest. |
+| `frequency` | number | `Enum.QuestFrequency`: `Default` (0), `Daily` (1) or `Weekly` (2). |
+| `repeatable` | boolean | `true` for a repeatable quest. |
+| `isComplete` | boolean | Active quests only. `true` when the quest is ready to turn in. Same test as `C_QuestLog.ReadyForTurnIn`. |
+| `isLegendary` | boolean | Always `false`. |
+| `isIgnored` | boolean | Always `false`. |
+| `isImportant` | boolean | Always `false`. |
+| `isMeta` | boolean | Always `false`. |
+| `questInfoID` | number | Always `0`. |
 
 ### `C_GossipInfo.GetNumOptions()` / `GetNumAvailableQuests()` / `GetNumActiveQuests()`
 
-Count-only variants. Avoid the table allocations when all you
-need is "are there any?".
+Return the number of entries that `GetOptions`, `GetAvailableQuests` and
+`GetActiveQuests` would return.
 
-### `C_GossipInfo.SelectOption(gossipOptionID[, text[, copperCost]])`
+### `C_GossipInfo.SelectOption(optionID [, text, confirmed])`
 
-Selects the option with matching `gossipOptionID`. `text` is the
-password for `boxCoded` options; `copperCost` is required for
-money-charging options (3.3.5 added option-level money — pass `0`
-for free options, which is the engine's default).
+Selects the option whose `gossipOptionID` is `optionID`.
 
-No-op if the gossip frame is closed or the option ID isn't
-currently in the array.
+- `text` is the code for an option that asks for one. Without it, the
+  call fires `GOSSIP_ENTER_CODE` and selects nothing.
+- `confirmed` answers an option's confirm popup. Without a true value, an
+  option that has a popup fires `GOSSIP_CONFIRM` and selects nothing.
+- An option that costs more copper than you have shows the "not enough
+  money" error.
 
-### `C_GossipInfo.SelectOptionByIndex(orderIndex)`
+The call does nothing when the ID is not in the current option list.
 
-Selects by 1-based display position rather than ID. Matches the
-`orderIndex` field returned by `GetOptions()`. Doesn't accept a
-password — use `SelectOption` for `boxCoded` options.
+`GOSSIP_CONFIRM` and `GOSSIP_ENTER_CODE` pass the option's `orderIndex`,
+not its `gossipOptionID`. To complete the popup, pass that value to
+`SelectOptionByIndex`:
+
+```lua
+f:RegisterEvent("GOSSIP_CONFIRM")
+f:SetScript("OnEvent", function(self, event, orderIndex, text, cost)
+    C_GossipInfo.SelectOptionByIndex(orderIndex, "", true)
+end)
+```
+
+### `C_GossipInfo.SelectOptionByIndex(orderIndex [, text, confirmed])`
+
+Selects the option at the 1-based display position `orderIndex` (the
+`orderIndex` field of `GetOptions`). `text` and `confirmed` work as in
+`SelectOption`.
 
 ### `C_GossipInfo.SelectAvailableQuest(questID)` / `SelectActiveQuest(questID)`
 
-Accepts the available quest or hands in the active quest with the
-matching `questID`. No-op if `questID` isn't in the respective
-filtered list.
+Opens the offered quest, or the turn-in of the active quest, whose ID is
+`questID`. Does nothing when the quest is not in that list.
 
 ### `C_GossipInfo.CloseGossip()`
 
-Closes the gossip frame and clears the engine's gossip state.
-Same effect as clicking the X / pressing Escape — delegates to
-the engine's `Script_CloseGossip` so the CMSG path is verbatim.
+Closes the gossip window, as clicking its close button does.
 
 ---
 
@@ -1699,7 +2337,7 @@ outside. `groupType` picks which one to ask about:
 
 | `groupType` | Asks about |
 |---|---|
-| *(none)* | Either group |
+| *(none)* | `IsInGroup`: either group. `IsInRaid`: your instance group when you're in one, else your home group |
 | `LE_PARTY_CATEGORY_HOME` (1) | Your home group |
 | `LE_PARTY_CATEGORY_INSTANCE` (2) | Your battleground or arena group |
 
@@ -1727,18 +2365,27 @@ Returns `true` if you're in a raid. A party returns `false`.
 local channel = IsInRaid() and "RAID" or "PARTY"
 ```
 
+With no `groupType`, it asks about the group you're playing in: inside an
+arena party, it returns `false` even while your home raid waits outside.
+
 ---
 
 ## Item
 
-Every "ByID" call accepts a number, a `"item:N..."` string, or a full
-hyperlink. Every location-based call accepts an `itemLocation` table
-or a GUID string — see [Argument shapes](#argument-shapes) below.
+Every "ByID" call takes an `itemInfo`: an item ID, an item link or
+`"item:N..."` string, an item name (of a cached item), or an item GUID
+string. A missing argument, or one that is not a number or string, raises
+the call's usage error; an item that doesn't exist returns nothing.
+
+Every location-based call takes an `itemLocation` — see
+[Argument shapes](#argument-shapes) below. A missing or malformed location,
+or one that holds no item, raises the call's usage error (for example
+`bad argument #1 to 'GetItemID' (Usage: local itemID = C_Item.GetItemID(itemLocation))`).
+Check `C_Item.DoesItemExist` first when the slot may be empty.
 
 ### `C_Item.GetItemID(itemLocation)`
 
-Returns the integer `itemID` at the given inventory location, or
-`nil` for an empty slot / invalid arg.
+Returns the integer `itemID` at the given inventory location.
 
 ```lua
 C_Item.GetItemID({equipmentSlotIndex = 16})           -- main hand item ID
@@ -1750,8 +2397,7 @@ C_Item.GetItemID("0x4000000083ECA16C")                -- by GUID
 
 Returns the engine GUID string for the item at the given location,
 in the form `"0xHHHHHHHHHHHHHHHH"` (uppercase, 18 chars including
-the `0x` prefix). Returns `nil` for an empty slot / invalid arg.
-The returned string is stable across inventory moves and can be fed
+the `0x` prefix). The returned string is stable across inventory moves and can be fed
 back to any `C_Item.*` accessor that takes an `itemLocation`.
 
 ```lua
@@ -1764,38 +2410,32 @@ C_Item.GetItemQuality(guid)  -- works
 
 Inverse of `GetItemGUID`. Takes a GUID string
 (`"0xHHHHHHHHLLLLLLLL"`, with or without the `0x` prefix) and
-returns the `itemLocation` table for where that item currently
+returns an `ItemLocation` object for where that item currently
 lives in the player's inventory, or `nil` if it isn't held by the
 player.
 
 ```lua
 local guid = C_Item.GetItemGUID({bagID = 0, slotIndex = 1})
 local loc = C_Item.GetItemLocation(guid)
--- loc = { bagID = 0, slotIndex = 1 }
-C_Item.GetItemName(loc)  -- works on the returned table directly
+loc:GetBagAndSlot()      -- 0, 1
+C_Item.GetItemName(loc)  -- works on the returned object directly
 ```
 
-Returns:
+The object is an `ItemLocationMixin`, the same as
+`ItemLocation:CreateFromEquipmentSlot` / `CreateFromBagAndSlot` build:
 
-- `{ equipmentSlotIndex = N }` for items in character-pane slots 1..19
-- `{ bagID = B, slotIndex = S }` for items in backpack (`B=0`) or
-  equipped bags (`B=1..4`)
-- `nil` for unknown / malformed GUIDs, items the player doesn't own
-  (trade items, auction listings, etc.), or non-item GUIDs (units,
-  players)
+- `equipmentSlotIndex` for items in character-pane slots 1..19
+- `bagID` / `slotIndex` for items in the backpack (`0`), equipped bags
+  (`1..4`), the keyring (`-2`), and — while the bank is open — the bank
+  (`-1`) and bank bags (`5..11`)
 
-Implementation walks the player's equipment + backpack + bags
-comparing CGItem pointers — modern WoW returns an `ItemLocation`
-mixin object backed by the GUID itself, but our addon-side
-[`ItemLocationMixin`](https://warcraft.wiki.gg/wiki/ItemLocationMixin)
-only supports table-shape locations, so we resolve the GUID to a
-concrete `(bagID, slotIndex)` or `equipmentSlotIndex` at call
-time. Keyring / bank / mail / void-storage slots aren't covered
-(those use different inventory managers in 3.3.5).
+It returns `nil` for unknown or malformed GUIDs, non-item GUIDs, items the
+player doesn't hold (trade items, auction listings, mail), and equipped bags
+themselves.
 
 ### `C_Item.GetItemInfo(item)`
 
-Returns the full 18-value item info tuple, or `nil` if the item isn't cached
+Returns the full 18-value item info tuple, or nothing if the item isn't cached
 yet or doesn't exist:
 
 ```lua
@@ -1825,9 +2465,10 @@ Notes on the 3.3.5 mapping:
 - `expansionID` is `254` (the Classic sentinel), and `isCraftingReagent` is
   always `false` — 3.3.5's item data has no such flag.
 - `setID` is `nil` for an item that belongs to no set.
-- A **random-enchant** link (e.g. `"… of the Bear"`) resolves its suffix: the
-  returned `itemName` and the `[bracketed]` label carry the suffix, and the
-  returned `itemLink` keeps the suffix field. A bare item ID has no suffix.
+- `itemLink` is the same link the stock `GetItemInfo` returns. A link passed
+  in keeps its enchant, gems, random suffix and seed, and a **random-enchant**
+  link (e.g. `"… of the Bear"`) gives the suffixed `itemName` too. A bare item
+  ID has none of these.
 
 Sourced from the server-populated item-stats cache (the same record the stock
 `GetItemInfo` reads). On a cache miss it starts a background query and returns
@@ -1864,8 +2505,9 @@ after `GET_ITEM_INFO_RECEIVED` returns its data.
 ### `C_Item.DoesItemExist(itemLocation)` / `DoesItemExistByID(item)`
 
 `DoesItemExist` returns `true` iff the location resolves to a
-populated inventory slot on the active player. Empty slots and
-invalid tables return `false` without raising.
+populated inventory slot on the active player, and `false` for an empty
+slot. Unlike the other location calls it accepts an empty location; a
+missing or malformed one still raises the usage error.
 
 `DoesItemExistByID` returns `true` iff the item exists. Items that
 ship with the client return `true` right away, with no server query.
@@ -1878,20 +2520,23 @@ after `GET_ITEM_INFO_RECEIVED` lands the value.
 
 Returns the item quality (0 = poor / 1 = common / 2 = uncommon /
 3 = rare / 4 = epic / 5 = legendary / 6 = artifact / 7 = heirloom).
-Returns `nil` (= no values) for cache miss / invalid arg.
+The ByID form returns nothing while the item isn't cached.
 
 ### `C_Item.GetItemMaxStackSize(itemLocation)` / `GetItemMaxStackSizeByID(item)`
 
-Returns the item's maximum stack count. Returns `nil` for cache miss
-/ invalid arg.
+Returns the item's maximum stack count. The ByID form returns nothing
+while the item isn't cached.
 
 ### `C_Item.GetCurrentItemLevel(itemLocation)` / `GetDetailedItemLevelInfo(item)`
 
-Both return the item's base level. Modern WoW's `GetDetailedItemLevelInfo`
-returns three values (effective, isPreview, base); 3.3.5 has no
-scaling / upgrades, so we just return the single integer. Callers
-that wrap the call in parens — `local lvl = (C_Item.GetDetailedItemLevelInfo(x))` —
-work identically against modern and us.
+`GetCurrentItemLevel` returns the item's level.
+`GetDetailedItemLevelInfo` returns `actualItemLevel, previewLevel,
+sparseItemLevel`: the item's level, `false`, and its level again (items don't
+scale or upgrade, so the actual and base levels are always equal).
+
+```lua
+C_Item.GetDetailedItemLevelInfo(40395)  -- 226, false, 226
+```
 
 ### `C_Item.GetItemInventoryType(itemLocation)` / `GetItemInventoryTypeByID(item)`
 
@@ -1902,7 +2547,7 @@ Returns the integer `INVTYPE` enum value (0 = non-equip, 1 = head,
 ### `C_Item.GetItemIcon(itemLocation)` / `GetItemIconByID(item)`
 
 Returns the full icon texture path: `"Interface\Icons\<basename>"`.
-Returns `nil` for cache miss / invalid arg.
+The ByID form returns nothing while the item isn't cached.
 
 ```lua
 C_Item.GetItemIconByID(6948)
@@ -1911,15 +2556,17 @@ C_Item.GetItemIconByID(6948)
 
 ### `C_Item.GetItemName(itemLocation)` / `GetItemNameByID(item)`
 
-Returns the item's base name (no color codes, no suffixes). Returns
-`nil` for cache miss / invalid arg.
+Returns the item's name, without color codes. `GetItemName` names the
+item you hold, so a random-suffix item reads `"Ironspine Belt of the Bear"`;
+`GetItemNameByID` returns the base name. The ByID form returns nothing while
+the item isn't cached.
 
 ### `C_Item.GetItemLink(itemLocation)`
 
-Returns the full colored item link `"|cffXXXXXX|Hitem:…|h[Name]|h|r"`,
-with the local player's level baked into the link's level field —
-exactly what stock `GetItemInfo`'s second return produces for the
-same itemID. Returns `nil` for an empty slot / invalid arg.
+Returns the full colored link of the item you hold
+(`"|cffXXXXXX|Hitem:…|h[Name]|h|r"`), with its enchant, socketed gems and
+random suffix — the same string `GetContainerItemLink` and
+`GetInventoryItemLink` return for that slot.
 
 ### `C_Item.IsItemDataCached(itemLocation)` / `IsItemDataCachedByID(item)`
 
@@ -1929,29 +2576,26 @@ item. Does NOT trigger a network query — for that, use
 
 ### `C_Item.RequestLoadItemData(itemLocation)` / `RequestLoadItemDataByID(item)`
 
-Triggers an explicit cache fill if the item isn't cached. When the
-response arrives, `ITEM_DATA_LOAD_RESULT` fires (not
-`GET_ITEM_INFO_RECEIVED` — that's reserved for the implicit-warmup
-paths).
+Loads the item's data if it isn't cached. `ITEM_DATA_LOAD_RESULT`
+fires when the data is available — immediately if it is already
+cached. Returns nothing.
 
 ### `C_Item.IsLocked(itemLocation)`
 
-Returns whether the item is currently transient-locked (during
-trade / mail / loot interactions). **Currently a stub** that always
-returns `false` — the ITEM_FIELD_FLAGS bit hasn't been mapped on
-this build. Safe to use; just won't return `true` when the lock is
-actually set.
+Returns `true` while the item is locked: picked up on the cursor, being
+moved, or placed in a trade or mail window — the same state
+`GetContainerItemInfo` reports as `locked`.
 
 ### `C_Item.GetItemSpell(item)`
 
-Returns `(spellName, spellID)` for the item's first on-use spell,
-or `(nil, nil)` for items with no on-use spell or that aren't
-cached yet. `item` is `itemID | "item:N..." | itemLink | name`.
+Returns `spellName, spellID` for the item's first on-use spell, or
+nothing for an item with no on-use spell. For an item that isn't cached
+yet it returns nothing and requests the item, so a follow-up call after
+`GET_ITEM_INFO_RECEIVED` returns the spell.
 
 ```lua
 C_Item.GetItemSpell(6948)  -- "Hearthstone", 8690
-C_Item.GetItemSpell(33312) -- "Conjure Refreshment", 33312 (potion-style item)
-C_Item.GetItemSpell(2589)  -- nil, nil (Linen Cloth — no spell)
+C_Item.GetItemSpell(2589)  -- (nothing: Linen Cloth has no spell)
 ```
 
 3.3.5 already has the stock `GetItemSpell(item)` global, but it
@@ -1973,19 +2617,7 @@ C_Item.IsBound({equipmentSlotIndex = 16})  -- main hand: true once equipped
 C_Item.IsBound({bagID = 0, slotIndex = 1}) -- backpack slot 1
 ```
 
-Implementation: delegates to the engine's `CGItem::IsSoulbound`
-helper (the same predicate the tooltip builder uses to gate the
-bind-label line) which handles the per-instance soulbound bit
-plus the uncommon "enchantment bound the item" path. If that
-returns `false`, we additionally check the item-stats record for
-the `ITEM_FLAG_ACCOUNT_BOUND` proto flag (bit 27) so heirlooms
-register as bound too — modern `C_Item.IsBound` returns `true`
-for them since they can't leave the account.
-
-Returns `false` for empty slots, malformed `itemLocation`, and
-items whose stats record isn't cached yet (pair with
-`C_Item.RequestLoadItemData(itemLocation)` if you're querying a
-recently-seen item that might not be loaded).
+Heirlooms count as bound, since they can't leave the account.
 
 ### `GetInventoryItemRepairCost(invSlot)`
 
@@ -2004,6 +2636,155 @@ Returns `0` for an empty slot and for an item that doesn't need or
 can't take repair. While a merchant window is open, the cost includes
 that merchant's reputation discount; otherwise it's the full price.
 
+### `ContinuableContainer`
+
+Waits for the data of several items to load, then runs one callback.
+Add `Item` objects (from `Item:CreateFromItemID`, `Item:CreateFromItemLink`,
+`Item:CreateFromBagAndSlot` and so on), then call `:ContinueOnLoad`. If
+all the data is already cached, the callback runs before `ContinueOnLoad`
+returns.
+
+```lua
+local container = ContinuableContainer:Create()
+for _, itemID in ipairs({ 6948, 2589, 33312 }) do
+    container:AddContinuable(Item:CreateFromItemID(itemID))
+end
+container:ContinueOnLoad(function()
+    for _, itemID in ipairs({ 6948, 2589, 33312 }) do
+        print(C_Item.GetItemNameByID(itemID))
+    end
+end)
+```
+
+| Method | Does |
+|---|---|
+| `ContinuableContainer:Create()` | Returns a new, empty container |
+| `container:AddContinuable(item)` | Adds an `Item` and requests its data |
+| `container:ContinueOnLoad(callback)` | Runs `callback` once every added item has loaded |
+| `container:Cancel()` | Drops the pending callback; it never runs |
+| `container:AreAnyLoadsOutstanding()` | `true` while any added item has not loaded yet |
+| `container:GetNumOutstandingLoads()` | The number of added items that have not loaded yet |
+
+If the server has no such item for one of the added items, the callback
+never runs.
+
+---
+
+## Loss of Control
+
+The effects that take control away from the player: stuns, fears,
+silences, roots, disarms, school lockouts after an interrupt, and the
+like. Only the player has a list; for any other unit the list is empty.
+
+### `C_LossOfControl.GetActiveLossOfControlDataCount()` / `GetActiveLossOfControlDataCountByUnit(unitToken)`
+
+Returns the number of effects on the player. The `ByUnit` form returns `0`
+for a unit that is not the player.
+
+### `C_LossOfControl.GetActiveLossOfControlData(index)` / `GetActiveLossOfControlDataByUnit(unitToken, index)`
+
+Returns a `LossOfControlData` table for the effect at `index`, or `nil`
+when there is no effect at that index. Index `1`
+(`Constants.LossOfControlConsts.LOSS_OF_CONTROL_ACTIVE_INDEX`) is the
+effect to show first.
+
+| Field | Value |
+|---|---|
+| `locType` | `"POSSESS"`, `"CONFUSE"`, `"CHARM"`, `"FEAR"`, `"STUN"`, `"PACIFY"`, `"ROOT"`, `"SILENCE"`, `"PACIFYSILENCE"`, `"DISARM"` or `"SCHOOL_INTERRUPT"` |
+| `spellID` | the spell of the effect; `0` for a school lockout |
+| `displayText` | the text to show, for example `"Stunned"` or `"Polymorphed"` |
+| `iconTexture` | the spell's icon path; `""` for a school lockout |
+| `startTime`, `duration`, `timeRemaining` | in seconds, on the `GetTime()` clock; `nil` for an effect with no timer. `timeRemaining` is `0` when the timer has ended but the effect has not |
+| `lockoutSchool` | the locked spell schools of a school lockout, as a school mask; `0` for other effects |
+| `priority` | `5` for the effects that take full control, then `4` (`PACIFYSILENCE`), `3` (`PACIFY`, `SILENCE`, `DISARM`), `2` (`SCHOOL_INTERRUPT`) and `1` (`ROOT`) |
+| `displayType` | `2` to show on the full screen (`POSSESS`, `CONFUSE`, `CHARM`, `FEAR`, `STUN`), `1` to show as an alert, `0` not to show (`ROOT`) |
+| `auraInstanceID` | the aura of the effect; `nil` for a school lockout |
+
+The list order: an effect with display type `2` goes before every effect
+with a lower priority, every effect that does not take full control, and
+every effect of the same priority that ends sooner. Other effects go at the
+end.
+
+A school lockout is known when the server locks more than one spell of the
+school.
+
+### `C_LossOfControl.GetActiveLossOfControlDuration(unitToken, index)`
+
+Returns a duration object for the timer of the effect at `index`, or `nil`
+when there is no effect at that index.
+
+### `LOSS_OF_CONTROL_ADDED` / `LOSS_OF_CONTROL_UPDATE`
+
+`LOSS_OF_CONTROL_ADDED(unitTarget, effectIndex)` fires when an effect
+starts, and when an effect's timer is extended. `effectIndex` is the
+effect's index for `GetActiveLossOfControlData`.
+
+`LOSS_OF_CONTROL_UPDATE(unitTarget)` fires once in each frame in which an
+effect started, changed or ended.
+
+`unitTarget` is `"player"`. Both events fire to `RegisterUnitEvent` too.
+
+```lua
+local frame = CreateFrame("Frame")
+frame:RegisterEvent("LOSS_OF_CONTROL_ADDED")
+frame:SetScript("OnEvent", function(_, _, unit, index)
+    local data = C_LossOfControl.GetActiveLossOfControlData(index)
+    print(data.displayText, data.duration)
+end)
+```
+
+### Loss of control on a spell or action
+
+These functions give the effect that stops the player from casting a
+spell, in the shape of a cooldown. An action button can show it as a
+cooldown swipe.
+
+| Function | Returns |
+|---|---|
+| `C_Spell.GetSpellLossOfControlCooldownInfo(spellIdentifier)` | a `SpellLossOfControlInfo` table; `nil` for a spell that does not exist |
+| `C_Spell.GetSpellLossOfControlCooldownDuration(spellIdentifier)` | a duration object; a zero duration when no effect with a timer stops the spell; nothing for a spell that does not exist |
+| `C_ActionBar.GetActionLossOfControlCooldownInfo(actionID)` | the `SpellLossOfControlInfo` of the spell the action casts; nothing for an action slot outside `1` to `144` |
+| `C_ActionBar.GetActionLossOfControlCooldownDuration(actionID)` | the duration object of the spell the action casts |
+| `GetSpellLossOfControlCooldown(spell)` | `startTime, duration`; `spell` is a spell ID, a spellbook slot and its book type, or a spell name; nothing when it names no spell |
+| `C_Spell.GetSpellLossOfControlCooldown(spellIdentifier)`, `C_ActionBar.GetActionLossOfControlCooldown(actionID)`, `GetActionLossOfControlCooldown(actionID)` | `startTime, duration` of the info |
+
+`SpellLossOfControlInfo`:
+
+| Field | Value |
+|---|---|
+| `startTime` | when the effect started, in `GetTime()` seconds; `0` when no effect stops the spell |
+| `duration` | the effect's duration in seconds; `0` when no effect stops the spell |
+| `modRate` | always `1` |
+| `isActive` | `true` when an effect with a timer stops the spell |
+| `shouldReplaceNormalCooldown` | `true` when the effect ends after the spell's own cooldown, or the spell has no cooldown. Then show the loss-of-control cooldown in place of the normal one |
+
+When more than one effect stops the spell, the one that ends last counts.
+An effect with no timer gives a start of now and a duration of `0`.
+
+Which effects stop which spells:
+
+| Effect | Stops |
+|---|---|
+| `STUN`, `FEAR`, `CONFUSE` | every spell, except spells that can be cast in that state |
+| `CHARM`, `POSSESS` | every spell |
+| `SILENCE` | spells that a silence stops |
+| `PACIFY` | spells that a pacify stops |
+| `PACIFYSILENCE` | spells that a silence or a pacify stops |
+| `SCHOOL_INTERRUPT` | spells of a locked school |
+| `ROOT`, `DISARM` | no spell |
+
+An effect does not stop a spell that removes the effect, for example a
+shapeshift that removes a polymorph.
+
+A pet spell on an action button never shows an effect.
+
+```lua
+local info = C_ActionBar.GetActionLossOfControlCooldownInfo(1)
+if info.isActive then
+    button.lossOfControlCooldown:SetCooldown(info.startTime, info.duration)
+end
+```
+
 ---
 
 ## Macro
@@ -2011,8 +2792,10 @@ that merchant's reputation discount; otherwise it's the full price.
 ### `GetMacroIcons` / `GetMacroItemIcons` / `GetLooseMacroIcons` / `GetLooseMacroItemIcons`
 
 The macro icon–picker enumeration surface. Each fills its table argument (or a
-fresh table when the arg is omitted) with icon texture paths and returns it, so
-you can accumulate multiple calls into one table:
+fresh table when the arg is omitted or `nil`) with icon texture paths and
+returns it, so you can accumulate multiple calls into one table. Any other
+argument raises the usage error (`Usage: GetMacroIcons([table])`).
+
 
 ```lua
 local icons = {}
@@ -2025,13 +2808,11 @@ GetMacroItemIcons(icons)  -- item icons appended after them
 - `GetMacroIcons` returns the spell/ability icons (~1100).
 - `GetMacroItemIcons` returns the item icons (`INV_*`, several thousand).
 - `GetLooseMacroIcons` / `GetLooseMacroItemIcons` return the table unchanged.
-  3.3.5 keeps a single spell list and a single item list — user-dropped
-  ("loose") disk icons are already folded into those two — so there's no
-  separate loose set to add, and appending nothing keeps a combined list
-  duplicate-free.
+  Icons from loose files on disk are already in the two lists above, so a
+  combined list stays duplicate-free.
 
-Entries are full `Interface\Icons\<Name>` **path strings** (3.3.5 has no fileID
-system), usable directly with `texture:SetTexture`. The `INV_Misc_QuestionMark`
+Entries are full `Interface\Icons\<Name>` **path strings**, usable directly
+with `texture:SetTexture`. The `INV_Misc_QuestionMark`
 placeholder that the engine seeds each list with is filtered out, so an icon
 picker can supply its own leading "?" without it appearing twice.
 
@@ -2045,9 +2826,10 @@ reusable sets of methods and fields.
 ### `Mixin(object, ...)` / `CreateFromMixins(...)`
 
 `Mixin(object, ...)` shallow-copies every key/value from each following table
-argument onto `object` and returns `object`; non-table arguments are skipped.
-`CreateFromMixins(...)` is `Mixin({}, ...)` — it returns a fresh table with the
-mixins applied.
+argument onto `object` and returns `object`. `CreateFromMixins(...)` is
+`Mixin({}, ...)` — it returns a fresh table with the mixins applied. Every
+argument must be a table: a `nil` or other non-table argument (usually a
+misspelt or not-yet-loaded mixin) raises a usage error.
 
 ```lua
 local o = Mixin({ x = 1 }, { y = 2 }, { z = 3 })
@@ -2097,30 +2879,34 @@ looks along +X.
 A `ModelScene` has every `Frame` method. `IsObjectType("Model")` is
 false: it has none of the `Model` methods.
 
+A missing or wrong argument raises the method's usage error, such as
+`Usage: self:SetCameraPosition(position)`. A number argument must be
+finite.
+
 | Method | Description |
 |---|---|
 | `CreateActor([name [, template]])` | Adds an actor and returns it. `name` makes a global; `"$parent"` in it stands for the scene's name. `template` names an `<Actor virtual="true">` template. |
 | `GetNumActors()` | Returns how many actors the scene has. |
-| `GetActorAtIndex(index)` | Returns an actor, in creation order. |
+| `GetActorAtIndex(index)` | Returns an actor, in creation order, or nothing for an index out of range. A non-number `index` raises `<name>:GetActorAtIndex(): Invalid index passed`. |
 | `SetCameraPosition(x, y, z)` / `GetCameraPosition()` | Moves the camera. |
 | `SetCameraOrientationByYawPitchRoll(yaw, pitch, roll)` | Points the camera. Yaw turns about +Z; a positive pitch looks down. |
-| `SetCameraOrientationByAxisVectors(fx, fy, fz, rx, ry, rz, ux, uy, uz)` | Points the camera by its forward, right and up axes. |
+| `SetCameraOrientationByAxisVectors(fx, fy, fz, rx, ry, rz, ux, uy, uz)` | Points the camera by its forward, right and up axes. The axes must be orthonormal: otherwise the camera does not change, and the call raises `<name>:SetCameraOrientationByAxisVectors(): Each vector must be orthonormal`. |
 | `GetCameraForward()` / `GetCameraRight()` / `GetCameraUp()` | Return the camera's axes. |
-| `SetCameraFieldOfView(fov)` / `GetCameraFieldOfView()` | Field of view in radians. Default `0.9424778`. |
-| `SetCameraNearClip(near)` / `GetCameraNearClip()` | Default `0.2`. |
-| `SetCameraFarClip(far)` / `GetCameraFarClip()` | Default `100`. |
+| `SetCameraFieldOfView(fov)` / `GetCameraFieldOfView()` | Field of view in radians, from `0` to `2π`. Default `0.9424778`. |
+| `SetCameraNearClip(near)` / `GetCameraNearClip()` | Default `0.2`. A value below `0` is `0`. |
+| `SetCameraFarClip(far)` / `GetCameraFarClip()` | Default `100`. A value below `0` is `0`. |
 | `Project3DPointTo2D(x, y, z)` | Returns `x, y, depth`: where a scene point appears, from the frame's bottom-left, in the frame's units times its effective scale. Returns nothing for a point at the camera. |
-| `SetDrawLayer(layer)` / `GetDrawLayer()` | The layer the models draw on. Default `"ARTWORK"`. |
-| `SetPaused(paused)` | Stops or restarts every actor's animation. |
+| `SetDrawLayer(layer)` / `GetDrawLayer()` | The layer the models draw on. Default `"ARTWORK"`. `GetDrawLayer` returns the layer and `0` (the sublevel). |
+| `SetPaused(paused [, affectsGlobalPause])` | Pauses or resumes each actor that has a model now, as the actor's own `SetPaused` does. `affectsGlobalPause` (default `true`) also sets each actor's global pause. Actors created later are not paused. |
 | `SetViewInsets(left, right, top, bottom)` / `GetViewInsets()` | Fits the camera's picture into the frame less these insets. Models still draw to the frame's edges. |
 | `SetViewTranslation(x, y)` / `GetViewTranslation()` | Moves the camera's picture in the frame. |
-| `SetAllowOverlappedModels(allow)` / `GetAllowOverlappedModels()` | Stored for compatibility. Default `false`. |
-| `SetLightType(type)` / `GetLightType()` | `0` directional (default), `1` point. |
+| `SetAllowOverlappedModels(allow)` / `GetAllowOverlappedModels()` | Stored for compatibility. Default `false`. `allow` is required. |
+| `SetLightType(type)` / `GetLightType()` | `Enum.ModelLightType`: `Directional` (0, default) or `Point` (1). |
 | `SetLightVisible(visible)` / `IsLightVisible()` | Default `true`. |
-| `SetLightDirection(x, y, z)` / `GetLightDirection()` | Default `(0, 1, 0)`. |
+| `SetLightDirection(x, y, z)` / `GetLightDirection()` | Default `(0, 1, 0)`. The direction is normalized. |
 | `SetLightPosition(x, y, z)` / `GetLightPosition()` | Used by a point light. |
 | `SetLightAmbientColor(r, g, b)` / `GetLightAmbientColor()` | Default `0.698` for each channel. |
-| `SetLightDiffuseColor(r, g, b)` / `GetLightDiffuseColor()` | Default `(0.8, 0.8, 0.639)`. |
+| `SetLightDiffuseColor(r, g, b)` / `GetLightDiffuseColor()` | Default `(0.8, 0.8, 0.639)`. Both light colours are clamped to `0`-`1` and kept in steps of `1/255`. |
 | `SetFogColor(r, g, b)` / `GetFogColor()` | Sets the fog colour and turns the fog on. |
 | `SetFogNear(near)` / `GetFogNear()` / `SetFogFar(far)` / `GetFogFar()` | Fog distances. The defaults are too far away to fog anything. |
 | `ClearFog()` | Turns the fog off. |
@@ -2136,7 +2922,7 @@ scene. An actor is not a `Frame` or a `Region`.
 | Method | Description |
 |---|---|
 | `SetModelByCreatureDisplayID(displayID)` | Shows a creature display, dressed as the world dresses it. Returns `true` on success. |
-| `SetModelByPath(path)` | Shows a model file, such as `"Creature\\Murloc\\Murloc.m2"`. Returns `true` on success. |
+| `SetModelByPath(path)` | Shows a model file, such as `"Creature\\Murloc\\Murloc.m2"`. Returns `true` on success. A path that gives no model returns `false` and keeps the old model. |
 | `SetModelByUnit(unit [, sheatheWeapons [, autoDress [, hideWeapons [, usePlayerNativeForm]]]])` | Shows a unit, such as `"player"` or `"target"`. Returns `true` on success, `false` when the unit does not exist or its model is not ready yet; try again on `UNIT_MODEL_CHANGED`. A player in its native form is shown dressed in what it wears (`autoDress`, default `true`), with weapons sheathed (`sheatheWeapons`, default `false`) or left off (`hideWeapons`, default `false`). With `usePlayerNativeForm` `false` (default `true`), a player in another form, such as cat form, is shown in that form. Any other unit is shown as it looks in the world. |
 | `GetModelUnitGUID()` | The GUID of the unit shown, or `nil`. |
 | `IsGeoReady()` | `true` once the model and its clothing are ready to show. |
@@ -2147,7 +2933,7 @@ scene. An actor is not a `Frame` or a `Region`.
 | `Dress()` | Shows the unit again, dressed in what it wears. |
 | `SetSheathed(sheathed [, hidden])` / `GetSheathed()` | Weapons at the sheath points or in the hands; `hidden` takes them off until the next call. |
 | `SetAutoDress(autoDress)` / `GetAutoDress()` | Whether a unit is shown dressed. `SetModelByUnit` sets it from its argument. |
-| `AttachToMount(rider, animation [, spellKitVisualID])` | Seats `rider`, another actor of the same scene, on this actor's saddle, playing `animation` (such as `91`, mounted). `spellKitVisualID` shows a spell visual kit on the rider. The rider then moves with the mount, and its position, rotation and scale are relative to the saddle. Returns `false` when either actor has no model or the mount has no saddle. A new model on either actor takes the rider off. |
+| `AttachToMount(rider, animation [, spellKitVisualID])` | Seats `rider`, another actor of the same scene, on this actor's saddle, playing `animation` (`0` plays `91`, mounted). `spellKitVisualID` shows a spell visual kit on the rider; without it, the rider's kit is removed. The rider then moves with the mount, and its position, rotation and scale are relative to the saddle. Returns `false` when either actor has no model or the mount has no saddle. A new model on either actor takes the rider off. |
 | `DetachFromMount(rider)` | Takes the rider off this actor. The rider keeps its animation. Returns `false` when the rider is not on this actor. |
 | `CalculateMountScale(rider)` | The size of this mount, the scale of its creature display (`1` for a model not set by `SetModelByCreatureDisplayID`). The rider fits the mount at `1 / scale`. |
 | `ClearModel()` | Removes the model. |
@@ -2155,18 +2941,18 @@ scene. An actor is not a `Frame` or a `Region`.
 | `GetModelPath()` | The model's file, or `""`. |
 | `SetPosition(x, y, z)` / `GetPosition()` | Where the actor stands. |
 | `SetYaw(yaw)` / `SetPitch(pitch)` / `SetRoll(roll)` and their getters | Radians. Yaw turns about +Z. |
-| `SetScale(scale)` / `GetScale()` | Default `1`. |
+| `SetScale(scale)` / `GetScale()` | Default `1`. A scale below `0.01` is `0.01`. |
 | `SetAlpha(alpha)` / `GetAlpha()` | `0` to `1`, times the scene's alpha. |
 | `SetUseCenterForOrigin(x, y, z)` / `IsUsingCenterForOrigin()` | For each axis, centres the model's current bounding box on the actor's position. |
 | `Show()` / `Hide()` / `SetShown(shown)` / `IsShown()` | |
 | `IsVisible()` | Shown, and the scene is visible. |
-| `SetAnimation(animID [, variation [, speed [, offsetSeconds]]])` | Plays an animation. It loops. |
+| `SetAnimation(animID [, variation [, speed [, offsetSeconds]]])` | Plays an animation. It loops. A non-number `animID` raises `<name>:SetAnimation(): Invalid animation type used`; an ID of `1866` or more is ignored. |
 | `GetAnimation()` / `GetAnimationVariation()` | The variation reads `4294967295` when none was given. |
-| `SetAnimationBlendOperation(op)` / `GetAnimationBlendOperation()` | `Enum.ModelBlendOperation`: `None` (0) or `Anim` (1, default), whether a new animation blends from the old one. |
+| `SetAnimationBlendOperation(op)` / `GetAnimationBlendOperation()` | `Enum.ModelBlendOperation`: `None` (0) or `Anim` (1, default), whether a new animation blends from the old one. Any other value raises the usage error. |
 | `SetPaused(paused [, affectsGlobalPause])` / `GetPaused()` | Holds the animation on its current frame. `GetPaused` returns the actor's flag, then the global one. |
 | `SetSpellVisualKit([kitID [, oneShot]])` / `GetSpellVisualKit()` | Shows a spell visual kit's effects on the model, at the model's attachment points, with the kit's tint and alpha. With `oneShot` the effects play once; without it they stay until the kit or the model changes. `0` or no ID removes the kit. A new model shows the same kit. |
 | `PlayAnimationKit(animationKit [, isLooping])` / `StopAnimationKit()` | Have no effect: this client has no animation kits. |
-| `GetActiveBoundingBox()` | Six numbers, bottom `x, y, z` then top `x, y, z`, of the current animation, in model space. Nothing until the model loads. |
+| `GetActiveBoundingBox()` | Six numbers, bottom `x, y, z` then top `x, y, z`, of the current animation, in model space. Six `nil`s until the model loads. |
 | `GetMaxBoundingBox()` | The same for the whole model. |
 | `GetObjectType()` / `IsObjectType(type)` / `GetName()` / `GetParent()` | |
 | `HasScript(type)` / `GetScript(type)` / `SetScript(type, func)` / `HookScript(type, func)` | |
@@ -2276,14 +3062,19 @@ The scene data that the scene templates read.
 | `C_ModelInfo.GetModelSceneActorDisplayInfoByID(modelActorDisplayID)` | `{ animation, animationVariation, animSpeed, animationKitID, spellVisualKitID, alpha, scale }`. The two kit IDs can be `nil`. |
 | `C_ModelInfo.AddActiveModelScene` / `AddActiveModelSceneActor` / `ClearActiveModelScene` / `ClearActiveModelSceneActor` | Nothing. They have no effect. |
 
-An unknown ID returns nothing. `target`, `zoomedTargetOffset` and
-`position` are `Vector3D` objects.
+An unknown ID returns nothing. A missing or non-number ID raises the
+function's usage error. `target`, `zoomedTargetOffset` and `position`
+are `Vector3D` objects.
 
-`Enum.ModelSceneSetting`: `AlignLightToOrbitDelta` (1).
-`Enum.UIModelSceneActorFlag`: `Deprecated1` (1), `UseCenterForOriginX`
-(2), `UseCenterForOriginY` (4), `UseCenterForOriginZ` (8).
+- `Enum.ModelSceneSetting`: `AlignLightToOrbitDelta` (1).
+- `Enum.UIModelSceneActorFlag`: `Deprecated1` (1), `UseCenterForOriginX`
+  (2), `UseCenterForOriginY` (4), `UseCenterForOriginZ` (8).
+- `Enum.ModelSceneType`, the `modelSceneType` values: `MountJournal` (0)
+  to `AzeriteRewardGlow` (15). Scene 596 is `PartyPose` (12).
+- `Enum.UIModelSceneFlags`, the scene `flags`: `SheatheWeapon` (1),
+  `HideWeapon` (2), `Autodress` (4), `NoCameraSpin` (8).
 
-### Vectors, splines and cursor helpers
+### Vectors, rectangles, splines and cursor helpers
 
 The Lua library that the scene templates use. Addons can use it too.
 
@@ -2291,10 +3082,225 @@ The Lua library that the scene templates use. Addons can use it too.
 |---|---|
 | `CreateVector3D(x, y, z)` | A `Vector3DMixin` object, with `GetXYZ`, `SetXYZ`, `ScaleBy`, `DivideBy`, `Add`, `Subtract`, `Cross`, `Dot`, `GetLength`, `GetLengthSquared`, `Normalize`, `IsEqualTo` and `Clone`. |
 | `Vector3D_Add`, `Vector3D_Subtract`, `Vector3D_Cross`, `Vector3D_Dot`, `Vector3D_Normalize` and the other `Vector3D_*` functions | The same operations on plain numbers. |
+| `CreateVector2D(x, y)` | A `Vector2DMixin` object, with `GetXY`, `SetXY`, `ScaleBy`, `DivideBy`, `Add`, `Subtract`, `Cross`, `Dot`, `IsZero`, `GetLength`, `GetLengthSquared`, `Normalize`, `RotateDirection`, `IsEqualTo` and `Clone`. `AreVector2DEqual(left, right)` compares two of them, or `nil`s. |
+| `Vector2D_Add`, `Vector2D_Subtract`, `Vector2D_Cross`, `Vector2D_Dot`, `Vector2D_Normalize`, `Vector2D_RotateDirection`, `Vector2D_CalculateAngleBetween` and the other `Vector2D_*` functions | The same operations on plain numbers. |
+| `CreateRectangle(left, right, top, bottom)` | A `RectangleMixin` object, with `GetLeft`, `GetRight`, `GetTop`, `GetBottom`, `GetWidth`, `GetHeight`, `GetCenter`, `SetSides`, `SetSize`, `SetCenter`, `Move`, `Stretch`, `Lerp`, `EnclosesPoint`, `EnclosesRect`, `IntersectsRect`, `IsEmpty`, `IsInsideOut` and `Reset`. |
 | `CreateCatmullRomSpline(numDimensions)` | A Catmull-Rom spline of 1 to 4 dimensions: `AddPoint`, `GetPoint`, `GetNumPoints`, `ClearPoints`, `CalculatePointOnGlobalCurve(t)`. |
 | `GetCursorDelta()` | How far the cursor moved since the last frame, in `GetCursorPosition` units. Every handler in a frame gets the same value. |
 | `InputUtil.GetCursorPosition(parent)` / `InputUtil.GetCursorDelta(parent)` | The same, divided by `parent`'s effective scale. |
+| `GetScaledCursorDelta()` | `GetCursorDelta()` divided by `UIParent`'s effective scale. |
 | `GetAppropriateTopLevelParent()` | `UIParent`, or the frame set with `SetAlternateTopLevelParent(frame)` while it is shown. `ClearAlternateTopLevelParent()` removes that frame. |
+
+---
+
+## Nameplates
+
+The game's own nameplates, with the nameplate API and events addons use
+to find and decorate them.
+
+### `C_NamePlate.GetNamePlates()`
+
+Returns a new array of the nameplate frames now shown, in no set order.
+Each frame is the same Lua object every time, so fields an addon sets on
+it stay there.
+
+```lua
+for _, plate in ipairs(C_NamePlate.GetNamePlates()) do
+    plate:SetAlpha(0.8)
+end
+```
+
+### `C_NamePlate.GetNamePlateForUnit(unitToken [, includeForbidden])`
+
+Returns the nameplate frame of the unit `unitToken` names, or `nil` when
+that unit has no nameplate. Any unit token works: `"target"`,
+`"mouseover"`, `"nameplate3"`, `"party1target"`. A `unitToken` that is
+not a string raises an error. `includeForbidden` changes nothing.
+
+```lua
+local plate = C_NamePlate.GetNamePlateForUnit("target")
+if plate then plate:SetScale(1.2) end
+```
+
+### `nameplateN` unit tokens
+
+`"nameplate1"`, `"nameplate2"` and so on name the units that have a
+nameplate. A unit that gets a nameplate takes the lowest free number and
+keeps it until it loses the nameplate. Other nameplates keep their numbers
+when one goes away, and its number goes to the next unit that gets a
+nameplate.
+
+- A token names its unit from that unit's `NAME_PLATE_UNIT_ADDED` to the
+  end of its `NAME_PLATE_UNIT_REMOVED`. Between them, `UnitName`,
+  `UnitHealth`, `UnitGUID` and every other unit function take it, and so
+  do macro conditions such as `[@nameplate2]`.
+- Unit events fire for the token too: a unit with a nameplate fires
+  `UNIT_HEALTH`, `UNIT_AURA` and the rest once with `arg1 == "nameplateN"`,
+  as well as once for each other token that names it. `UNIT_*` events
+  registered with `Frame:RegisterUnitEvent(event, "nameplate3")` work.
+- The engine's trailing hops work: `"nameplate3target"`.
+- `UnitTokenFromGUID` and `GameTooltip:GetUnit` answer `"nameplateN"` for
+  a unit with a nameplate, unless the unit is you, your vehicle, your pet,
+  or a party or raid member or pet.
+
+```lua
+UnitName("nameplate1")                 -- the name of the unit nameplate 1 shows
+UnitTokenFromGUID(UnitGUID("target"))  -- "nameplate4" for a mob with a nameplate
+```
+
+### `NAME_PLATE_CREATED` / `NAME_PLATE_UNIT_ADDED` / `NAME_PLATE_UNIT_REMOVED` events
+
+| event | payload | fires |
+|---|---|---|
+| `NAME_PLATE_CREATED` | `namePlateFrame` | the first time a nameplate frame is shown. Build your additions to the frame here; the frame is shown again for other units later |
+| `NAME_PLATE_UNIT_ADDED` | `unitToken` | when a unit gets a nameplate. `unitToken` is its `"nameplateN"` token, which names the unit from now on |
+| `NAME_PLATE_UNIT_REMOVED` | `unitToken` | when a unit loses its nameplate: it goes out of range, dies, or nameplates are turned off. The token and `GetNamePlateForUnit` still answer for the unit during the event, and not after |
+
+A frame's `NAME_PLATE_CREATED` comes before its first
+`NAME_PLATE_UNIT_ADDED`. When a unit moves to another nameplate frame, its
+`NAME_PLATE_UNIT_REMOVED` for the old token comes before its
+`NAME_PLATE_UNIT_ADDED` for the new one. After `/reload`, every frame
+shown fires `NAME_PLATE_CREATED` again, then `NAME_PLATE_UNIT_ADDED`.
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterEvent("NAME_PLATE_CREATED")
+f:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+f:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
+f:SetScript("OnEvent", function(self, event, arg)
+    if event == "NAME_PLATE_CREATED" then
+        arg.myText = arg:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        arg.myText:SetPoint("BOTTOM", arg, "TOP")
+    elseif event == "NAME_PLATE_UNIT_ADDED" then
+        local plate = C_NamePlate.GetNamePlateForUnit(arg)
+        plate.myText:SetText(UnitLevel(arg))
+    else
+        C_NamePlate.GetNamePlateForUnit(arg).myText:SetText("")
+    end
+end)
+```
+
+### Nameplate distance (`nameplateMaxDistance`)
+
+The `nameplateMaxDistance` CVar is the farthest, in yards, that a unit
+shows a nameplate. It is `41` by default and takes `0` to `1000`; a
+value outside that range counts as the nearest end. It is saved with your
+settings and takes effect at once. In arenas, nameplates show at any
+distance.
+
+Units the game has not loaded around you have no nameplate, however large
+the value.
+
+```lua
+SetCVar("nameplateMaxDistance", "60")
+```
+
+### Which units have nameplates
+
+The friendly and enemy nameplate switches (`nameplateShowFriends`,
+`nameplateShowEnemies`, set by the nameplate key bindings and options)
+decide whether each side has nameplates at all. These CVars then choose by
+kind. All are `1` by default, so they hide nameplates only when turned off,
+and all are saved with your settings.
+
+| CVar | `0` hides the nameplates of |
+|---|---|
+| `nameplateShowFriendlyPlayers` | friendly players, and the pets, guardians and totems of friendly players |
+| `nameplateShowFriendlyNpcs` | other friendly units |
+| `nameplateShowFriendlyPlayerPets` | the pets of friendly players |
+| `nameplateShowFriendlyPlayerGuardians` | the guardians of friendly players |
+| `nameplateShowFriendlyPlayerTotems` | the totems of friendly players |
+| `nameplateShowEnemyPets` | the pets of enemy players |
+| `nameplateShowEnemyGuardians` | the guardians of enemy players |
+| `nameplateShowEnemyTotems` | the totems of enemy players |
+
+The pet, guardian and totem CVars apply to units that a player controls
+or created. Units of non-players are never chosen by kind.
+
+Setting `nameplateShowEnemyMinions` sets `nameplateShowEnemyPets`,
+`nameplateShowEnemyGuardians` and `nameplateShowEnemyTotems` to the same
+value. `nameplateShowFriendlyPlayerMinions` does the same for the three
+friendly-player kinds.
+
+```lua
+SetCVar("nameplateShowFriendlyNpcs", "0")  -- friendly nameplates for players only
+SetCVar("nameplateShowEnemyMinions", "0")  -- no nameplates for enemy pets, guardians and totems
+```
+
+### Nameplate stacking (`nameplateStackingTypes`)
+
+`nameplateStackingTypes` is a bitfield CVar that selects which nameplates
+stack. A nameplate that stacks moves up when it overlaps another nameplate,
+so the two do not cover each other. Read and set the bits with
+`C_CVar.GetCVarBitfield` and `C_CVar.SetCVarBitfield`, by
+`Enum.NamePlateStackType`:
+
+| Bit | Nameplates that stack |
+|---|---|
+| `1` (`Enemy`) | units the player can attack |
+| `2` (`Friendly`) | all other units |
+
+No bit is set by default. The value is saved with your settings.
+
+- Nameplates are placed in order of their `nameplateN` number. A nameplate
+  with a higher number moves up and sits on top of each lower one that it
+  overlaps.
+- Two nameplates overlap when their boxes touch. A box is the nameplate's
+  width times `nameplateOverlapH` (default `0.8`) and its height times
+  `nameplateOverlapV` (default `1.1`), centred on the nameplate. A lower
+  `nameplateOverlapH` lets nameplates that are side by side come closer
+  before one moves. A higher `nameplateOverlapV` puts more space between
+  stacked nameplates.
+- In a stack of 6 or more nameplates, each nameplate moves only 0.7 of
+  that distance, so tall stacks are closer together.
+- A nameplate glides to its new position and back down when it no longer
+  overlaps. A nameplate that moved up stays below 92% of the screen height.
+- While a bit is set, `nameplateAllowOverlap` has no effect.
+
+```lua
+C_CVar.SetCVarBitfield("nameplateStackingTypes", Enum.NamePlateStackType.Enemy, true)
+SetCVar("nameplateOverlapV", "0.8")  -- stacked nameplates sit closer together
+```
+
+### `C_NamePlate.SetNamePlateSize(width, height)` / `GetNamePlateSize()`
+
+`SetNamePlateSize` sets the size of every nameplate, in the units
+`Frame:SetSize` takes. It resizes the nameplates now shown, and every
+nameplate takes the size when it is shown for a unit. The size is the
+area the cursor finds a nameplate in, for hover and clicks. The
+nameplate's health bar, cast bar and level grow and shrink with it; the
+name text keeps its size. The size lasts until you exit the game,
+`/reload` included.
+
+`GetNamePlateSize` returns `width, height`: the size set last, or the
+game's own nameplate size before any.
+
+A missing or non-number argument raises an error.
+
+```lua
+C_NamePlate.SetNamePlateSize(140, 40)   -- a larger area to click
+print(C_NamePlate.GetNamePlateSize())   -- 140 40
+```
+
+### `C_NamePlateManager.SetNamePlateHitTestInsets(type, left, right, top, bottom)` / `GetNamePlateHitTestInsets(type)`
+
+`SetNamePlateHitTestInsets` sets how far in from each edge the nameplates
+of a type stop taking the cursor. `type` is `0` for friendly nameplates
+and `1` for enemy nameplates: a nameplate is an enemy nameplate when you
+can attack its unit. Any other `type` means `0`. The insets are in the
+units `Frame:SetSize` takes, times the nameplate's scale. A positive
+inset makes the area smaller; a negative one cannot make it larger than
+the nameplate. The insets are `0` again after `/reload`.
+
+`GetNamePlateHitTestInsets(type)` returns `left, right, top, bottom`.
+
+A missing or non-number argument raises an error.
+
+```lua
+-- enemy nameplates take the cursor only on their lower half
+local _, height = C_NamePlate.GetNamePlateSize()
+C_NamePlateManager.SetNamePlateHitTestInsets(1, 0, 0, height / 2, 0)
+```
 
 ---
 
@@ -2304,8 +3310,10 @@ The Lua library that the scene templates use. Addons can use it too.
 
 Returns `true` iff the local player meets the item's use/equip requirements — the
 "is the item red in the tooltip" gate. This is distinct from `IsUsableItem`
-(whether the item's on-use ability is castable right now). `item` accepts any of
-retail's item-arg forms (ID / GUID / link / name).
+(whether the item's on-use ability is castable right now). `item` is an item ID,
+link or name. Any other value raises
+`Usage: local isUseable = C_PlayerInfo.CanUseItem(itemID)`; an unknown item
+returns `false`.
 
 ```lua
 C_PlayerInfo.CanUseItem(6948)    -- Hearthstone → true (no requirements)
@@ -2327,9 +3335,8 @@ All of these must pass:
 - **Required reputation** — the player's standing with the item's faction reaches
   the required reaction band.
 
-Reads the item-stats cache; on a cache miss it returns `false` synchronously
-without firing a load (query the item first with `GetItemInfo` if needed). WotLK
-dropped the old PvP-rank item gates, so those aren't checked.
+An item that is not cached yet returns `false` and does not start a load;
+call `GetItemInfo` on it first if needed.
 
 ### `C_PlayerInfo.GetAlternateFormInfo()`
 
@@ -2357,7 +3364,7 @@ if GetSheathState() == 3 then
 end
 ```
 
-Returns `1` before you've entered the world. A `ToggleSheath()` shows up
+Returns `nil` before you've entered the world. A `ToggleSheath()` shows up
 right away. To change the state, use `ToggleSheath()`.
 
 ### `GetShapeshiftFormID()`
@@ -2421,10 +3428,9 @@ retail semantics — modern callers walk by index and skip whatever
 the index getter rejects, instead of having to inspect the
 `isHeader` return from `GetQuestLogTitle` directly.
 
-Indexing is **stable within a session** but resets across
-SMSG_QUESTLOG_FULL_UPDATE pushes (zone changes, /reload, log
-collapse/expand). Cache the questID, not the index, if you need
-durable references.
+An index can change whenever the quest log changes (a quest added,
+removed or re-sorted). Keep the questID, not the index, if you need a
+lasting reference.
 
 ### `C_QuestLog.ReadyForTurnIn(questID)`
 
@@ -2436,29 +3442,14 @@ C_QuestLog.ReadyForTurnIn(70)    -- true if "Hare Today, Gone Tomorrow" is compl
 C_QuestLog.ReadyForTurnIn(99999) -- false for quests not in the log
 ```
 
-Two-step evaluation:
+A quest is ready when its objectives are met, or when it has none
+(a "talk to NPC X" quest). This is the same test the quest giver uses
+when it marks an active quest as complete. The quest's data must be
+loaded; for a quest in your log it almost always is.
 
-1. **Server-marked complete**: if the engine has received
-   `SMSG_QUESTUPDATE_COMPLETE` for this quest, returns `true`
-   immediately. This is the common path — covers any quest with
-   real objectives the server confirms.
-2. **Fallback**: for quests that never trigger the server-complete
-   flag (zero-objective "talk to NPC X" quests, auto-complete
-   quests), falls back to the engine's own completability evaluator
-   — walks the quest cache record's objective slots against the live
-   log progress (item counts in inventory, kill tallies, money
-   earned).
-
-The fallback path needs the **quest cache record** loaded. For
-quests the player has accepted, this is virtually always cached
-because the engine queries the quest data on accept. If you're
-querying a quest the engine hasn't seen, pair with
-`C_QuestLog.RequestLoadQuestByID(questID)` and re-check after
-`QUEST_DATA_LOAD_RESULT`.
-
-Returns `false` (not `nil`) for: quest not in log, quest in log but
-in-progress, quest in log but failed, invalid input. The boolean
-return shape matches retail.
+Returns `false` for a quest that is not in your log, still in progress,
+failed or expired. A missing or non-number `questID` raises the usage
+error.
 
 ### `C_QuestLog.GetTitleForQuestID(questID)`
 
@@ -2501,7 +3492,7 @@ local function ReadyTitle(questID, callback)
     f:SetScript("OnEvent", function(_, _, id, success)
         if id == questID then
             f:UnregisterAllEvents()
-            callback(success == 1 and C_QuestLog.GetTitleForQuestID(id) or nil)
+            callback(success and C_QuestLog.GetTitleForQuestID(id) or nil)
         end
     end)
     C_QuestLog.RequestLoadQuestByID(questID)
@@ -2510,6 +3501,26 @@ end
 
 Returns nothing — same as modern WoW. The completion event is the
 contract.
+
+---
+
+## Regions
+
+### `Region:SetShown([shown])`
+
+Shows the frame, texture or font string when `shown` is true, and hides it
+when `shown` is false, `nil` or missing. Any value other than `false` and
+`nil` counts as true.
+
+```lua
+closeButton:SetShown(isEditable)
+icon:SetShown(texturePath ~= nil)
+label:SetShown(not compact)
+```
+
+A protected frame obeys the same rules as `Show` and `Hide`: during combat,
+addon code cannot show or hide it, and the attempt raises
+`ADDON_ACTION_BLOCKED`.
 
 ---
 
@@ -2525,8 +3536,10 @@ index.
 
 ### `GetFactionIDByIndex(factionIndex)`
 
-Returns the factionID at a 1-based displayed-list index, `0` for a category
-header row, or `nil` for an out-of-range index.
+Returns the factionID at a 1-based displayed-list index, or `nil` for an
+out-of-range index. A category header that is a faction ("Alliance", "Wrath of
+the Lich King") returns its own factionID; the "Other" and "Inactive" rows
+return `0`.
 
 ```lua
 GetFactionIDByIndex(1)   -- e.g. 72 (Stormwind)
@@ -2535,8 +3548,13 @@ GetFactionIDByIndex(1)   -- e.g. 72 (Stormwind)
 ### `C_Reputation.GetFactionDataByIndex(factionSortIndex)`
 
 Returns a [`FactionData`](#factiondata-table-shape) table for a 1-based
-displayed-list index, or `nil` for an out-of-range index or a header/pseudo row
-with no faction record.
+displayed-list index, or `nil` for an out-of-range index. Every row in the list
+returns a table, so a loop to `GetNumFactions()` never gets `nil`. The "Other"
+and "Inactive" rows return a header table with `factionID` `0`, their localized
+name, `isHeader` `true` and `isCollapsed` set; `reaction` is `1`, the standing fields `0`
+and their other flags `false`.
+
+A missing or non-number index raises the usage error.
 
 ```lua
 local d = C_Reputation.GetFactionDataByIndex(1)
@@ -2581,8 +3599,9 @@ being dispatched, or `nil` outside one. Valid only inside a
 Payload: `factionID, newStanding, repGained`
 
 Fires once per reputation change, after the "+N reputation with <faction>"
-message. `repGained` is the signed delta (negative on loss). Does not fire for
-the initial faction sync at login.
+message. `newStanding` is the faction's new total standing and `repGained` the
+signed change (negative on a loss). Does not fire for the initial faction sync
+at login.
 
 ```lua
 local f = CreateFrame("Frame")
@@ -2606,13 +3625,552 @@ end)
 | `atWarWith` | boolean | Player is at war with the faction. |
 | `canToggleAtWar` | boolean | The at-war flag can be toggled. |
 | `isHeader` | boolean | A category header row, not a faction. |
-| `isHeaderWithRep` | boolean | A header that itself has a reputation bar. |
+| `isHeaderWithRep` | boolean | A header that itself has a reputation bar; `false` for every row that is not a header. |
 | `isCollapsed` | boolean | Header is collapsed in the pane. |
 | `isWatched` | boolean | Tracked above the XP bar. |
 | `canSetInactive` | boolean | Can be moved to the Inactive list. |
 | `isChild` | boolean | A sub-faction under a header. |
 | `hasBonusRepGain` | boolean | Always `false`. |
 | `isAccountWide` | boolean | Always `false`. |
+
+---
+
+## Soft Targeting
+
+Soft targeting picks the best enemy, the best friendly unit and the best
+object to interact with near you. Each pick has a unit token. The
+**Interact With Target** key binding uses the picked object: this is the
+Interact Key. A target that you chose never changes because of soft
+targeting. Your spells and attacks with no unit given go to the soft
+units: see [Spells and attacks](#spells-and-attacks). The soft enemy can
+also become a hidden target: see
+[Loose targets and `SoftTargetForce`](#loose-targets-and-softtargetforce).
+
+All three are off by default. To turn them on:
+
+```
+/console SoftTargetInteract 3
+/console SoftTargetEnemy 3
+/console SoftTargetFriend 3
+```
+
+**Interface Options.** The Game tab of Interface Options has an
+**Interact Key** page and an **Action Targeting** page. Each cvar in this
+section has a control on one of them. A control changes its cvar
+immediately, and Okay and Cancel do not undo it. **Defaults** sets the
+cvars of the page back to their defaults. The pages are in English only.
+
+The picks are made again 10 times each second. Between two picks, a soft
+target can only be removed, for example when it goes out of range. The
+best candidate is near the center of the view and near to you.
+
+### Soft interact (`softinteract` / `anyinteract`)
+
+**What it picks.** It picks only an object that shows an interact cursor
+when you put the mouse over it. For example: an NPC with a service, a
+corpse that you can loot or skin, a mailbox, a chest, or an herb or mining
+node. It does not pick an enemy that you can only attack, or a player's
+corpse. A game object or a dead unit must be within 16 yards. The object
+must be on the screen and inside the arc. While you fish, your bobber is
+picked first, wherever it is on the screen. When `SoftTargetMatchLocked`
+is `1` or `2`, a target that you chose is picked when you can interact
+with it now.
+The NPC whose window is open (gossip, vendor, loot and so on) is not
+picked, unless `SoftTargetWithLocked` is `2`.
+
+**Unit tokens.**
+
+- `"softinteract"` is the object that soft interact picked. It is empty
+  when nothing qualifies or when soft interact is off.
+- `"anyinteract"` is your target when you chose it and you can interact
+  with it now, also when it is behind you. Otherwise it is
+  `"softinteract"`. If `"softinteract"` is empty, `"anyinteract"` is your
+  target.
+- `"anyleftinteract"` is the same as `"anyinteract"`.
+
+Both tokens can point at a game object. `UnitGUID` returns the GUID of
+that object. Functions that read unit data, such as `UnitName`, return
+nothing for a game object.
+
+| cvar | default | values |
+|---|---|---|
+| `SoftTargetInteract` | `0` | `0` off, `1` gamepad, `2` keyboard and mouse, `3` always. Only `2` and `3` turn soft interact on. |
+| `SoftTargetInteractArc` | `0` | `0`: directly in front. The object is very near, or the center line of the camera or of your character goes through it. `1`: also inside a small cone in front of the camera. `2`: anywhere on the screen. |
+| `SoftTargetInteractRange` | `10` | The maximum distance in yards. A soft object farther away is removed. |
+| `SoftTargetInteractRangeIsHard` | `0` | `0`: an object that you can interact with now is kept also when it is past the range. `1`: the range always applies. |
+
+When the picked object changes,
+[`PLAYER_SOFT_INTERACT_CHANGED`](#player_soft_interact_changed-event)
+fires.
+
+```
+/dump UnitGUID("softinteract"), UnitGUID("anyinteract")
+```
+
+### Soft enemy and soft friend (`softenemy` / `softfriend` / `anyenemy` / `anyfriend`)
+
+**What they pick.** Soft enemy picks a living unit that you can attack.
+When you are not flagged for PvP, it does not pick a unit that is flagged
+for PvP, except in a duel, in free-for-all PvP, or on a battleground. Soft
+friend picks a living, friendly unit that you can assist, for example a
+party member. Neither picks you or a unit that you control. The unit must
+be on the screen, in line of sight (for an enemy that is not a player),
+not far behind you, and inside the arc. Units farther from where you and
+the camera face must be nearer: the full distance (51 yards) is allowed
+only near the front. A unit in melee range, a unit in the center of the
+camera, and an enemy that is in combat with you while you attack count for
+more. Critters count for much less.
+
+**PvP.** In a duel, in free-for-all PvP, or on a battleground, PvP units
+count for much more. A PvP player is a player that is flagged for PvP, in
+free-for-all PvP, or in a duel with you. `TargetPriorityPvp` sets which
+units count for more:
+
+- `1`: PvP players and bosses. They also count as enemies in combat with
+  you.
+- `2`: the same, and every other unit that is flagged for PvP.
+- `3`: PvP players only.
+- `0`: no unit.
+
+**Your target.** When `SoftTargetMatchLocked` is `1` or `2`, a target
+that you chose is the soft unit when it qualifies, also when another unit
+is better and also when that side is off. When `SoftTargetWithLocked` is `0`, there are
+no soft targets while you have a target. When you attack your target, it
+is not the soft enemy, unless `SoftTargetWithLocked` is `2`.
+
+**Unit tokens.**
+
+- `"softenemy"` is the unit that soft enemy picked. It is empty when
+  nothing qualifies or when soft enemy is off.
+- `"softfriend"` is the unit that soft friend picked, in the same way.
+- `"anyenemy"` is your target when you chose it and it is an enemy that
+  soft enemy accepts, or when there is no soft enemy. Otherwise it is
+  `"softenemy"`.
+- `"anyfriend"` is the same, for `"softfriend"`.
+- `"anytarget"` is your target when you chose it. With no target or a
+  loose target, it is the first of `"softenemy"` and `"softfriend"` that
+  exists. With no target and neither of them, it is `"softinteract"`.
+
+Every soft and any token also takes the suffixes that `"target"` takes,
+for example `"softenemytarget"`.
+
+**Unit events.** Every unit event fires with `arg1 == "softenemy"` for the
+soft enemy, the same as it does for `"target"`. The same applies to
+`"softfriend"` and to a `"softinteract"` unit. This includes
+`UNIT_HEALTH`, `UNIT_AURA` and `UNIT_SPELLCAST_START`. A unit that is your
+target and your soft enemy fires each event two times: one time with
+`"target"` and one time with `"softenemy"`. The `"any…"` tokens fire no
+unit events.
+
+| cvar | default | values |
+|---|---|---|
+| `SoftTargetEnemy` | `0` | `0` off, `1` gamepad, `2` keyboard and mouse, `3` always. Only `2` and `3` turn soft enemy on. |
+| `SoftTargetFriend` | `0` | The same values, for soft friend. |
+| `SoftTargetEnemyArc` / `SoftTargetFriendArc` | `2` | `0`: directly in front. The unit is very near, or the center line of the camera or of your character goes through it. `1`: also inside a small cone in front of the camera. `2`: anywhere on the screen. |
+| `SoftTargetEnemyRange` / `SoftTargetFriendRange` | `45` | The maximum distance in yards. A soft unit farther away is removed. `0` turns that side off. |
+| `SoftTargetMatchLocked` | `1` | `1` or `2`: your target is the soft target when it qualifies. `0`: the soft target is always the best candidate. |
+| `SoftTargetWithLocked` | `1` | `0`: no soft targets while you have a target. `1`: they are picked also while you have a target. `2`: the same, and your attacked target can also be the soft enemy, and an NPC whose window is open can be the soft interact object. |
+| `TargetPriorityCombatLock` | `1` | `1`: while you attack, an enemy that is in combat counts for more. `2`: only an enemy in combat that attacks. |
+| `TargetPriorityCombatLockContextualRelaxation` | `1` | `1`: enemies in combat count for more only when one of them is in front of the camera. `0`: always. |
+| `TargetPriorityPvp` | `1` | In a duel, in free-for-all PvP, or on a battleground: `1` PvP players and bosses count for more, `2` also every unit that is flagged for PvP, `3` PvP players only, `0` no unit. |
+
+When a picked unit changes,
+[`PLAYER_SOFT_ENEMY_CHANGED` or `PLAYER_SOFT_FRIEND_CHANGED`](#player_soft_enemy_changed--player_soft_friend_changed-events)
+fires.
+
+```
+/dump UnitName("softenemy"), UnitName("anyenemy"), UnitName("softfriend")
+```
+
+### Loose targets and `SoftTargetForce`
+
+Each target remembers why it was set. A target that you chose, for
+example with a click, Tab or `TargetUnit`, is locked. A target that the
+game set is loose:
+
+- `SoftTargetForce` set it.
+- The Interact Key, or `C_PlayerInteractionManager.InteractUnit` with
+  `looseTargeting`, set it.
+- Your spell landed on the soft enemy or the soft friend (see
+  [Spells and attacks](#spells-and-attacks)).
+- A unit attacked you while you had no target (`TargetEnemyAttacker`),
+  and `TargetAutoLock` is `0`.
+
+A loose target never replaces a locked target. A loose target is removed
+when it leaves your view or your range. In combat, a loose enemy in melee
+range stays. When you choose a loose target again, for example with a
+click, it becomes locked.
+
+**`SoftTargetForce`.** While you have no target or a loose target, the
+soft enemy becomes your target. When the loose target before it came from
+the Interact Key, the new target shows as usual. Otherwise it is hidden:
+
+- The `"target"` token and every `"target…target"` chain name nobody.
+  `UnitExists("target")` is false, and the target frame does not show.
+- `PLAYER_TARGET_CHANGED` does not fire, and unit events do not fire with
+  `"target"`.
+
+When you attack, the attack moves to each new soft enemy. When your
+spell lands on the hidden target and `TargetAutoEnemy` is `1`, the target
+shows.
+
+When there is no soft enemy and `SoftTargetEnemyArc` is `0`, the hidden
+target is removed. The same rules apply to the soft friend with
+`SoftTargetForce` `2`.
+
+**What you see.** A loose target has the smaller, paler circle of a soft
+target, not the circle of your target. It does not glow. Other nameplates
+are not dimmed while your target is loose, and the nameplates of the soft
+targets are never dimmed.
+
+**`ClearTarget()`** returns `nil` when your target is a loose soft target
+and you are not attacking. So Escape opens the game menu instead of
+clearing that target. The target is cleared, and `SoftTargetForce` sets it
+again in the next frame.
+
+| cvar | default | values |
+|---|---|---|
+| `SoftTargetForce` | `1` | `1`: the soft enemy becomes your hidden target. `2`: the soft friend. `0`: off. |
+| `TargetAutoLock` | `1` | `1`: a target that the game sets when a unit attacks you is locked. `0`: it is loose. |
+
+#### `IsTargetLoose()`
+
+Returns `true` when your target is loose. Returns `false` when your target
+is locked, or when you have no target.
+
+```
+/dump IsTargetLoose(), UnitExists("target"), UnitName("softenemy")
+```
+
+#### `TargetToggle()`
+
+Changes your target between loose and locked:
+
+- A loose target becomes locked. The target does not change.
+- A locked target is cleared.
+- Then, when you have no target or a loose one, the soft enemy becomes
+  your locked target. With no soft enemy, the soft friend does. With
+  neither and no target, the soft interact object does.
+
+When the soft enemy was your locked target, it becomes your target again
+after the clear.
+
+```
+/run TargetToggle()
+```
+
+### Spells and attacks
+
+**Spells.** When you cast a spell with no unit given, or at your target,
+the spell goes to a soft unit. This applies to action buttons, macros,
+`CastSpellByName`, the spellbook and items that you use.
+
+- A harmful spell goes to your target when it is an enemy that soft enemy
+  accepts. Otherwise it goes to `"anyenemy"`.
+- A helpful spell goes to your target when it is a friendly unit that soft
+  friend accepts, or yourself. Otherwise it goes to `"anyfriend"`. The soft
+  friend comes before `autoSelfCast`. A helpful spell that can be cast on
+  the dead, for example Raise Ally, also goes to your target when it is
+  dead.
+- When that side has no unit, or the spell is neither harmful nor
+  helpful, the spell goes to your target. With no target, it goes to
+  `"anytarget"`.
+- A spell that you aim at the ground does not change.
+
+A spell that goes to a soft unit does not change your target. The usual
+range and target checks apply to that unit. A unit given by name or by
+another token, for example `/cast [@focus]`, is not changed.
+
+`IsActionInRange(slot)` checks the range to the same unit. So a heal
+button shows out of range for a soft friend that is too far away, also
+while your target is a hidden enemy, and a button shows a range when you
+have no target.
+
+**Melee.** `AttackTarget()`, `StartAttack()` and the abilities that start
+an attack (for example Heroic Strike) attack `"anyenemy"` when no unit is
+given. When the attacked unit is the soft enemy, your target does not
+change. When you attack another unit, it becomes your locked target. With
+no soft enemy, the attack works as before: with no enemy target, it
+targets the nearest enemy.
+
+With a ranged weapon and `autoRangedCombat` on, the attack shoots at
+`"anyenemy"` while you are out of melee range, and swings at it in melee
+range.
+
+**Pets and emotes.** With no target or a loose target, a pet action with
+no unit given goes to `"anytarget"`. This applies to `PetAttack()`, the
+pet bar, `CastPetAction` and pet spells. Your target does not change when
+the pet attacks. An emote with no name, for example `/wave`, also goes to
+`"anytarget"`.
+
+**Auto-target.** When your spell lands, and the first unit that it hits
+is the soft enemy (a harmful spell) or the soft friend (a helpful spell),
+that unit becomes your loose target. A hidden target becomes visible in
+the same way. It never replaces a locked target.
+
+| cvar | default | values |
+|---|---|---|
+| `TargetAutoEnemy` | `1` | `1`: your harmful spell on the soft enemy makes it your target. `0`: off. |
+| `TargetAutoFriend` | `0` | `1`: your helpful spell on the soft friend makes it your target. `0`: off. |
+| `TargetEnemyAttacker` | `1` | `1`: an enemy that attacks you, or starts a spell on you, becomes your target when you have none. `0`: off. |
+
+```
+/console SoftTargetEnemy 3
+/console SoftTargetForce 0
+/dump UnitExists("target"), UnitName("anyenemy")
+```
+
+### Tab targeting (`TargetNearestUseNew`)
+
+When `TargetNearestUseNew` is `1`, Tab and the other `TargetNearest…`
+functions pick from the soft-target candidates, in the same order. An
+enemy that casts or channels a spell counts for more.
+
+- With a soft enemy, an enemy search targets the soft enemy first. With a
+  soft friend, a friend search targets the soft friend first.
+- When your target is loose and the search accepts it, Tab locks it. The
+  target does not change.
+- Otherwise, each Tab goes to the best candidate that the cycle has not
+  visited yet. Shift-Tab (`reverse`) goes back through the visited
+  targets.
+- A candidate must be on the screen, in line of sight, in range, and not
+  far behind you. Critters are never picked.
+- When your target is an enemy in combat with you, Tab picks only enemies
+  in combat with you. When none of them is in front of the camera, or none
+  is available, other enemies can be picked.
+- The cycle starts again from the best candidate after 3 seconds, a 20°
+  camera turn or 15 yards of movement. The visited targets are forgotten
+  after 6 seconds, an 80° turn or 100 yards, and when your target is
+  cleared.
+- After you click a unit, Tab continues from that unit.
+- When no candidate is available, your target does not change.
+
+An attack with no target, for example `AttackTarget()`, uses the same
+search.
+
+| cvar | default | values |
+|---|---|---|
+| `TargetNearestUseNew` | `0` | `1`: Tab picks from the candidates. `0`: Tab cycles through the nearest units. |
+| `TargetPriorityAllowAnyOnScreen` | `0` | `1`: when your target is not the best candidate, Tab can leave the combat lock. `2`: the same, and when nothing else is available, Tab can pick units out of range or behind you. `0`: off. |
+| `TargetPriorityContinueFromManualTarget` | `1` | `1`: after a click, Tab continues from the clicked unit. `0`: Tab starts from the best candidate. |
+| `TargetPriorityAutoTargetIgnoreWindow` | `500` | Milliseconds. A target that the game set less than this time ago is not where the cycle continues from. |
+| `TargetPriorityPvpLock` | `0` | `1`: with `TargetPriorityPvp` `2`, in a duel, in free-for-all PvP or on a battleground, Tab from a PvP target picks only PvP units. `0`: off. |
+
+```
+/console TargetNearestUseNew 1
+/dump UnitName("target"), IsTargetLoose()
+```
+
+### Hold-to-target
+
+While a hold is active, the enemy in the center of the camera becomes your
+target. Turn the camera to move the target from enemy to enemy. During
+the hold, the candidates are scored for a narrow line from the camera, up
+to 100 yards.
+
+- **Tab.** When `TargetNearestUseNew` is `1`, hold the **Target Nearest
+  Enemy** key (Tab) for 300 ms to start a hold. Release the key to end
+  it.
+- **Target Scan Enemy (Hold).** This key binding, in the Targeting
+  section, starts a hold at once and ends it when you release the key.
+- A hold also ends when you choose a target, for example with a click,
+  or when your target is cleared.
+- When a new hold starts less than 1 second after the last one, it
+  continues from your target.
+
+#### `TargetPriorityHighlightStart([useStartDelay])`
+
+Starts a hold. With `useStartDelay` `true`, the hold starts
+`TargetPriorityHoldHighlightDelay` milliseconds later. When that cvar is
+`0` or less, no hold starts.
+
+#### `TargetPriorityHighlightEnd()`
+
+Ends the hold.
+
+| cvar | default | values |
+|---|---|---|
+| `TargetPriorityHoldHighlightDelay` | `300` | Milliseconds from `TargetPriorityHighlightStart(true)` until the hold starts. |
+| `TargetPriorityHighlightHistoryMs` | `1000` | Milliseconds after a hold during which the next hold continues from your target. |
+| `TargetPriorityCombatLockHighlight` | `0` | `1`: during a hold, when your target is an enemy in combat with you, only those enemies are picked. `0`: off. |
+| `TargetPriorityPvpLockHighlight` | `0` | `1`: during a hold, with `TargetPriorityPvp` `2`, a PvP target picks only PvP units. `0`: off. |
+
+```
+/run TargetPriorityHighlightStart(false)
+/run TargetPriorityHighlightEnd()
+```
+
+### Soft-target visuals
+
+The soft targets show in the world while the interface shows. Each side
+follows its own `SoftTargetEnemy`, `SoftTargetFriend` or
+`SoftTargetInteract` cvar.
+
+- **Highlight.** The `"softinteract"` object glows, the same as the object
+  under the cursor, while you can interact with it from where you stand.
+  This applies to units, game objects and corpses.
+- **Name.** A `"softenemy"`, `"softfriend"` or `"softinteract"` unit shows
+  its name above its head, the same as your target, whatever the
+  `UnitName*` cvars are. A unit that has a nameplate or a chat bubble
+  shows its name there instead.
+- **Circle.** A `"softenemy"`, `"softfriend"` or `"softinteract"` unit has a
+  selection circle under it: an even ring over a filled disc, with no
+  facing tip. It is smaller and paler than the circle of your target. When
+  the unit is also your target, it has only the target's circle. The
+  circle's texture is `Textures\UnitSelectTexture-Full`, which
+  `texture:SetTexture` can also load.
+- **Nameplate.** With friendly nameplates off, or with
+  `nameplateShowFriendlyPlayers` or `nameplateShowFriendlyNpcs` off for
+  its kind, the `"softfriend"` unit keeps its nameplate while
+  `SoftTargetNameplateFriend` is `1`, and the `"softinteract"` unit while
+  `SoftTargetNameplateInteract` is `1`. The other nameplate settings, for
+  example for pets and totems, still apply (see
+  [Which units have nameplates](#which-units-have-nameplates)).
+- **Icon.** An icon shows the cursor that the mouse would show over the
+  object, for example a mouth for a vendor or a hand for a chest. When the
+  object is too far away, the icon is the gray form of that cursor. Each
+  object has one icon only.
+  - On a unit with a nameplate, the icon is on top of the nameplate.
+  - On any other object, the icon is above its name. When the unit has a
+    raid target icon, the soft-target icon does not show.
+  - When the object is off the screen, the icon does not show.
+
+| CVar | Default | Effect |
+|---|---|---|
+| `SoftTargetIconEnemy` | `0` | `1`: show an icon on `"softenemy"`. |
+| `SoftTargetIconFriend` | `0` | `1`: show an icon on `"softfriend"`. |
+| `SoftTargetIconInteract` | `1` | `1`: show an icon on `"softinteract"`. |
+| `SoftTargetIconGameObject` | `0` | Has no effect. |
+| `SoftTargetNameplateFriend` | `0` | `1`: the `"softfriend"` unit has a nameplate also when friendly nameplates are off. |
+| `SoftTargetNameplateInteract` | `0` | `1`: the `"softinteract"` unit has a nameplate also when friendly nameplates are off. |
+| `SoftTargetLowPriorityIcons` | `0` | `1`: also show the normal pointer on a unit that you cannot do anything with. A quest giver never gets an icon. |
+| `SoftTargetNameplateSize` | `19` | The size of the icon on a nameplate. `0`: no icon on nameplates. |
+| `SoftTargetWorldtextSize` | `32` | The size of the icon above a name. |
+| `SoftTargetWorldtextNearScale` | `1` | When it is more than `1`: the icon above a name is this many times larger at `SoftTargetWorldtextNearDist` yards from the camera. It becomes smaller until `SoftTargetWorldtextFarDist` yards, where it has its usual size. |
+| `SoftTargetWorldtextNearDist` | `4` | The distance in yards for the full `SoftTargetWorldtextNearScale`. |
+| `SoftTargetWorldtextFarDist` | `40` | The distance in yards for the usual size. |
+
+```
+/console SoftTargetIconEnemy 1
+```
+
+### Soft-target tooltip
+
+`GameTooltip` can show the tooltip of a soft target or your target, the
+same tooltip that the mouse shows over it in the world. It shows only
+while the mouse is not over an object in the world.
+
+- The tooltip is for the first of these that exists and whose cvar is
+  `1`: the `"softinteract"` object, your target, `"softenemy"`,
+  `"softfriend"`.
+- When that object changes, the tooltip shows again for the new object.
+  When none exists, the tooltip hides.
+- `SoftTargetTooltipDurationMs` after it shows, the tooltip fades.
+- The name line has the reaction color of the unit, the same as for the
+  mouseover.
+
+`GameTooltip:GetUnit()` returns a token for a unit that only a soft
+token names: `"softenemy"`, `"softfriend"` or `"softinteract"`.
+
+| cvar | default | values |
+|---|---|---|
+| `SoftTargetTooltipInteract` | `0` | `1`: show the tooltip of `"softinteract"`. |
+| `SoftTargetTooltipLocked` | `0` | `1`: show the tooltip of your target. |
+| `SoftTargetTooltipEnemy` | `0` | `1`: show the tooltip of `"softenemy"`. |
+| `SoftTargetTooltipFriend` | `0` | `1`: show the tooltip of `"softfriend"`. |
+| `SoftTargetTooltipDurationMs` | `2000` | Milliseconds before the tooltip fades. `0`: it stays. |
+
+```
+/console SoftTargetTooltipEnemy 1
+/dump GameTooltip:GetUnit()
+```
+
+### `C_PlayerInteractionManager.InteractUnit(unit [, exactMatch [, looseTargeting]])`
+
+Interacts with a unit or object. The result is the same as a right-click
+on it in the world. For example, it opens a vendor, loots a corpse, or
+opens a mailbox.
+
+- `unit` is a unit token, `"mouseover"` or a name. Use `"anyinteract"` for
+  the object that the Interact Key uses. `"mouseover"` is the unit or
+  object under the cursor, also a game object or a corpse. For other text
+  that is not a unit token, the function finds the nearest unit or object
+  with that name. A name that starts with the text is a match. If
+  `exactMatch` is true, only the full name is a match.
+- `looseTargeting` is `true` if you do not give it. When it is `true`, a
+  target that you chose does not change. With no target or a
+  [loose target](#loose-targets-and-softtargetforce), the object becomes a
+  loose target. A `"soft…"` or `"any…"` token also fires
+  [`PLAYER_SOFT_TARGET_INTERACTION`](#player_soft_target_interaction-event).
+  When it is `false`, the object always becomes your target.
+- `"anyleftinteract"` does nothing and returns `false`.
+
+Returns `true` if the interaction ran, or `false` if nothing matched. The
+interaction can still fail, for example if you are too far away.
+
+This is a protected function. Only a key binding or Blizzard code can
+call it. A call from addon code returns `false` and shows "Interface
+action failed because of an AddOn". `/run` and `/dump` can count as addon
+code.
+
+```lua
+-- In a Bindings.xml binding:
+if not C_PlayerInteractionManager.InteractUnit("mouseover", false, false) then
+    C_PlayerInteractionManager.InteractUnit("anyinteract")
+end
+```
+
+### Bindings (`INTERACTTARGET` / `INTERACTMOUSEOVER`)
+
+The Key Bindings window shows **Interact With Target** and **Interact
+With Mouseover** in the Targeting group.
+
+- **Interact With Target** interacts with `"anyinteract"`. This is the
+  Interact Key. With soft interact off, it interacts with your target.
+- **Interact With Mouseover** interacts with the unit or object under the
+  cursor. If there is nothing under the cursor, it interacts with
+  `"anyinteract"`.
+
+### `PLAYER_SOFT_ENEMY_CHANGED` / `PLAYER_SOFT_FRIEND_CHANGED` events
+
+Fires when the `"softenemy"` or the `"softfriend"` unit changes to a
+different unit, or to nothing. The events have no arguments. Read the new
+unit through its token.
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_SOFT_ENEMY_CHANGED")
+f:SetScript("OnEvent", function()
+    print("soft enemy:", UnitName("softenemy"))
+end)
+```
+
+### `PLAYER_SOFT_INTERACT_CHANGED` event
+
+Fires when the `"softinteract"` object changes to a different object, or
+to nothing, and when you become able or unable to interact with it from
+where you stand. In the second case, both arguments are the same GUID. It
+fires before `PLAYER_SOFT_ENEMY_CHANGED` and `PLAYER_SOFT_FRIEND_CHANGED`.
+
+- `arg1` is the GUID of the previous object, or `nil`.
+- `arg2` is the GUID of the new object, or `nil`.
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_SOFT_INTERACT_CHANGED")
+f:SetScript("OnEvent", function(self, event, oldGUID, newGUID)
+    if newGUID then
+        print("soft interact:", newGUID)
+    end
+end)
+```
+
+### `PLAYER_SOFT_TARGET_INTERACTION` event
+
+Fires when
+[`C_PlayerInteractionManager.InteractUnit`](#c_playerinteractionmanagerinteractunitunit--exactmatch--loosetargeting)
+uses a `"soft…"` or `"any…"` token, for example when you press the
+Interact Key. It has no arguments.
 
 ---
 
@@ -2641,20 +4199,18 @@ PlaySound(8959, "Master", nil, true)    -- SOUNDKIT_FINISHED when it ends
 An entry with several files plays one of them, picked the way the game
 picks for its own sounds.
 
-`willPlay` is `false`, and `soundHandle` is `nil`, when the sound can't
-start:
+It returns nothing when the sound can't start:
 
 - the id or name names no sound
 - sound is turned off in the sound options, or the channel's sounds
   are (for example, sound effects for `"SFX"`)
-- the same sound is already playing: a sound never plays a second copy
-  over itself
+- `forceNoDuplicates` is `true` and the same sound is already playing
 - its file is muted with `MuteSoundFile`
 
 | Argument | Meaning |
 |---|---|
 | `channel` | Which volume slider applies: `"SFX"` (the default), `"Music"`, `"Ambience"` or `"Master"` (the master volume only). `"Dialog"` and any other value play as `"SFX"`. |
-| `forceNoDuplicates` | Accepted and ignored: a sound never plays over itself. |
+| `forceNoDuplicates` | Pass `true` to not start the sound while it is already playing. Without it, a second copy plays over the first. |
 | `runFinishCallback` | Pass `true` to get [`SOUNDKIT_FINISHED`](#soundkit_finished-event) when this sound ends. |
 
 ### `C_Sound.PlaySound(soundKitID [, channel, forceNoDuplicates, runFinishCallback])`
@@ -2664,7 +4220,8 @@ The same as [`PlaySound`](#playsoundsoundkitid-channel-forcenoduplicates-runfini
 ### `C_Sound.PlaySoundWithOptions(params)`
 
 Plays a sound with its options in a table, and returns
-`success, soundHandle`. The sound plays on the `"SFX"` channel.
+`success, soundHandle`, or nothing when the sound can't start. The sound
+plays on the `"SFX"` channel.
 
 ```lua
 local ok, handle = C_Sound.PlaySoundWithOptions({
@@ -2679,8 +4236,8 @@ local ok, handle = C_Sound.PlaySoundWithOptions({
 | `soundKitID` | The sound to play. |
 | `volumeOverride` | Scales the sound's volume: `1` leaves it alone, `0` is silent. Leave it out for the sound's own volume. |
 | `runFinishCallback` | Pass `true` to get [`SOUNDKIT_FINISHED`](#soundkit_finished-event) when this sound ends. |
+| `forceNoDuplicates` | Pass `true` to not start the sound while it is already playing. |
 | `uiSoundSubType` | Accepted and ignored. |
-| `forceNoDuplicates` | Accepted and ignored. |
 | `overridePriority` | Accepted and ignored. |
 
 ### `C_Sound.IsPlaying(soundHandle)`
@@ -2698,7 +4255,7 @@ reports a different sound.
 ### `C_Sound.GetSoundScaledVolume(soundHandle)`
 
 Returns the volume a sound is playing at, from `0` to `1`: its own
-volume after `volumeOverride` and your volume settings. Returns `nil`
+volume after `volumeOverride` and your volume settings. Returns `0`
 once the sound has ended.
 
 ```lua
@@ -2800,6 +4357,13 @@ every sound the game plays, not only the ones you start.
 
 ## Spell
 
+The `C_Spell` calls that take a `spellIdentifier` accept a spell ID, a
+spell name, `"name(subtext)"`, or a spell link. Any other type of argument,
+`nil` included, raises the call's usage error, for example
+`bad argument #1 to 'GetSpellInfo' (Usage: local spellInfo = C_Spell.GetSpellInfo(spellIdentifier))`.
+An identifier that names no spell is not an error: the call returns `nil`
+(or `false`).
+
 ### `IsPlayerSpell(spellID)`
 
 Returns `true` iff the player has learned `spellID` from any source:
@@ -2815,12 +4379,8 @@ IsPlayerSpell(20580)                -- Forsaken racial — true if undead
 IsPlayerSpell(99999)                -- unknown ID — false
 ```
 
-Reads the engine's player-spell-knowledge bitmap directly (same data
-structure modern WoW's `IsPlayerSpell` uses). **Broader than the
-engine's native `IsSpellKnown`** — that one walks the displayable
-spellbook arrays, which famously don't include profession recipes
-in 3.3.5 (per Wowhead: "as of 3.0.8, does not work for profession
-spells"). `IsPlayerSpell` closes that gap.
+Broader than `IsSpellKnown`, which checks only the spells the spellbook
+shows and so misses profession recipes.
 
 ### `C_Spell.DoesSpellExist(spellIdentifier)`
 
@@ -2864,7 +4424,7 @@ local info = C_Spell.GetSpellInfo(133)      -- Fireball
 -- info.name           = "Fireball"
 -- info.iconID         = "Interface\\Icons\\Spell_Fire_FlameBolt"
 -- info.originalIconID = "Interface\\Icons\\Spell_Fire_FlameBolt"
--- info.castTime       = 3500   -- ms (0 for instant spells)
+-- info.castTime       = 3500   -- ms, your haste included (0 for instant spells)
 -- info.minRange       = 0
 -- info.maxRange       = 35
 -- info.spellID        = 133
@@ -2878,24 +4438,23 @@ local info = C_Spell.GetSpellInfo(133)      -- Fireball
 | `name` | string | Localized spell name |
 | `iconID` | string | Icon texture path — feed to `texture:SetTexture` |
 | `originalIconID` | string | Same path as `iconID` |
-| `castTime` | number | Cast time in milliseconds, `0` for instant spells |
-| `minRange` | number | Minimum range in yards, `0` if not applicable |
-| `maxRange` | number | Maximum range in yards, `0` if not applicable |
+| `castTime` | number | Your cast time in milliseconds, with talents and haste; `0` for instant and passive spells |
+| `minRange` | number | Your minimum range in yards, `0` if not applicable |
+| `maxRange` | number | Your maximum range in yards, with talents; `0` for melee-range spells |
 | `spellID` | number | The resolved spell ID |
 | `rank` | string | Rank text (`"Rank N"`), or `""` |
 | `powerType` | number | Power type the spell is cast from (`0` = mana, `1` = rage, `3` = energy, `-2` = health, …) |
 | `isFunnel` | boolean | True for health-funnel spells |
 
-`iconID` / `originalIconID` are texture **path strings** rather than
-numeric fileIDs — 3.3.5 has no fileID system, and there is no
-spell-override system, so the two are identical. `rank`, `powerType`,
-and `isFunnel` are extras beyond the modern signature, carried from the
-same `Spell.dbc` record. There is no `cost` field: WotLK pays most caster
-spells as a percentage of the caster's base mana rather than the flat
-`Spell.dbc` cost, so a static per-spell value would read `0` or mislead
-(use the cast-time UI or a cost API for live costs). All fields come from
-client data (`Spell.dbc` and its `SpellIcon` / `SpellCastTimes` /
-`SpellRange` sub-tables) — no server query.
+`castTime`, `minRange` and `maxRange` are the values the spellbook
+tooltip shows. Before you are in the world, `minRange` and `maxRange`
+are `0`.
+
+`iconID` / `originalIconID` are texture **path strings**, and the two are
+always the same. `rank`, `powerType` and `isFunnel` are WrathClassicAPI
+additions. For the cost, use
+[`C_Spell.GetSpellPowerCost`](#c_spellgetspellpowercostspellidentifier).
+The data is always available at once; there is no server query.
 
 ### `C_Spell.GetSpellName(spellIdentifier)`
 
@@ -2934,11 +4493,12 @@ C_Spell.GetSpellDescription(133)
 --  2 Fire damage over 4 sec."
 ```
 
-### `C_Spell.GetSpellLink(spellIdentifier)`
+### `C_Spell.GetSpellLink(spellIdentifier[, glyphID])`
 
 Returns the spell hyperlink `|cff71d5ff|Hspell:<id>|h[<name>]|h|r`, or `nil` if
 the identifier resolves to no spell. Same `spellIdentifier` forms as
-`GetSpellInfo`. The result is a clickable chat link.
+`GetSpellInfo`. The result is a clickable chat link. `glyphID` is accepted and
+changes nothing.
 
 ```lua
 C_Spell.GetSpellLink(133)   -- "|cff71d5ff|Hspell:133|h[Fireball]|h|r"
@@ -2946,7 +4506,8 @@ C_Spell.GetSpellLink(133)   -- "|cff71d5ff|Hspell:133|h[Fireball]|h|r"
 
 ### `C_Spell.GetSpellTexture(spellIdentifier)`
 
-Returns the icon texture path for a spell, or `nil` if the identifier
+Returns `iconID, originalIconID` — the icon texture path for a spell,
+twice (the two are always the same) — or `nil` if the identifier
 resolves to no spell (or the spell has no icon). `spellIdentifier` is a
 spell ID, name, `name(subtext)`, or spell link:
 
@@ -2963,15 +4524,21 @@ The result is a texture path string, ready to hand straight to
 A **numeric** identifier resolves any spell in the client's `Spell.dbc`,
 whether or not you know it. A **name** resolves only when the spell is in
 your (or your pet's) spellbook — with no subtext it picks the highest
-rank you know; a `(Rank N)` subtext pins that exact rank. Reads
-`Spell.dbc` → `SpellIcon.dbc` entirely from client data, so it never
-issues a server query and never returns a placeholder while loading.
+rank you know; a `(Rank N)` subtext pins that exact rank. The icon is
+always available at once; it never returns a placeholder while loading.
 
 ### `C_Spell.GetSpellPowerCost(spellIdentifier)`
 
 Returns an array of the spell's power costs (one entry per power type), or
-`nil` if the identifier resolves to no spell. A spell with no cost returns an
-empty array. Same `spellIdentifier` forms as `GetSpellInfo`.
+`nil` if the identifier resolves to no spell or the spell costs nothing.
+Before you are in the world it returns `nil`. Same `spellIdentifier` forms as
+`GetSpellInfo`.
+
+```lua
+if C_Spell.GetSpellPowerCost(spellID) then
+    -- the spell has a cost
+end
+```
 
 ```lua
 local costs = C_Spell.GetSpellPowerCost(133)   -- Fireball
@@ -2987,14 +4554,11 @@ local costs = C_Spell.GetSpellPowerCost(133)   -- Fireball
 -- }
 ```
 
-The `cost` is resolved for the **local player** through the engine's own
-calculators (base + per-skill scaling + the percentage of base mana + talent
-and aura modifiers) — so WotLK's percentage-of-base-mana spells report their
-true cost, not the flat `0` stored in `Spell.dbc`. `costPerSec` carries the
-per-second cost of mana-channel spells. 3.3.5's `Spell.dbc` has a single power
-type per spell, so the array holds at most one entry; `minCost` equals `cost`
-(costs are fixed), and `requiredAuraID` / `hasRequiredAura` have no 3.3.5
-source.
+The `cost` is your cost: base cost, the percentage of base mana, and talent
+and aura modifiers — the number the spell tooltip shows. `costPerSec`
+carries the per-second cost of mana-channel spells. A spell has a single
+power type, so the array holds one entry; `minCost` equals `cost`,
+`requiredAuraID` is always `0` and `hasRequiredAura` always `false`.
 
 ### `C_Spell.IsSpellHarmful(spellIdentifier)` / `IsSpellHelpful(spellIdentifier)`
 
@@ -3014,16 +4578,18 @@ these classify **any** spellID, whether or not you know the spell. The
 two aren't strict inverses: utility and geometry-targeted spells (totem
 placement, teleports, script effects) can return false for both.
 
-### `C_Spell.IsSelfBuff(spellIdentifier)`
+### `C_Spell.IsSelfBuff(spellID)`
 
-Returns true if the spell can only be cast on the player themselves —
-every effect targets the caster and nothing else. Same `spellIdentifier`
-forms as `GetSpellInfo`; false for an identifier that resolves to no
-spell.
+Returns true if every aura the spell applies goes on the caster alone:
+the spell applies at least one aura, and each of its auras targets the
+caster and has no area. The spell's other effects don't count. `false`
+for an ID that names no spell. Takes a spell ID only; any other argument
+raises the usage error.
 
 ```lua
 C_Spell.IsSelfBuff(168)     -- Frost Armor → true
 C_Spell.IsSelfBuff(1459)    -- Arcane Intellect → false (castable on others)
+C_Spell.IsSelfBuff(6673)    -- Battle Shout → false (affects the party)
 ```
 
 ### `CanDualWield()`
@@ -3037,6 +4603,55 @@ spec switch — turns it off.
 CanDualWield()   -- true on a rogue; false on a mage
 ```
 
+### `GetSpellBaseCooldown(spell)`
+
+Returns `cooldownMS, gcdMS`: the spell's cooldown and global cooldown in
+milliseconds, before talents, items and haste change them. Both are `0`
+for a spell with no cooldown. Returns nothing for a spell that does not
+exist.
+
+`spell` is one of:
+
+- a spell ID;
+- a spellbook slot and book type, as `slot, "spell"` or `slot, "pet"`.
+  An invalid slot raises an error;
+- a spell name or spell link. A name finds only spells in your or your
+  pet's spellbook.
+
+```lua
+GetSpellBaseCooldown(1953)   -- 15000, 1500   (Blink)
+GetSpellBaseCooldown(871)    -- 300000, 0     (Shield Wall)
+GetSpellBaseCooldown(133)    -- 0, 1500       (Fireball)
+```
+
+### The `"cursor"` target
+
+`CastSpellByName`, `CastSpellByID`, `UseItemByName` and `UseInventoryItem`
+accept `"cursor"` (any case) as their target. A spell or item that needs a
+place on the ground goes there at once: the place is the ground under the
+mouse cursor, so you do not click to place the circle. Any other spell or
+item is cast or used with no target, as when you give no target.
+
+- The place is the ground under the cursor, also when the cursor is
+  hidden while you turn the camera with the mouse. Units and interface
+  frames under the cursor do not change it.
+- When there is no ground under the cursor, the cast stops with
+  "You can't do that here".
+- A spell that needs a unit or an item, not a place, is cancelled.
+- When `spellClampingEnable` is `1` (the default), a place beyond the
+  spell's maximum range moves back onto the ground within range. A place
+  nearer than the spell's minimum range moves out to it, but only when the
+  place is at least `spellClampingMinRange` yards away (1.75 yards when the
+  CVar is `0`, the default).
+
+Macros and secure buttons get the same result with the `@cursor` target,
+because they call these functions:
+
+```lua
+/cast [@cursor] Blizzard
+/use [@cursor] Saronite Bomb
+```
+
 ---
 
 ## Status Bar
@@ -3045,8 +4660,8 @@ CanDualWield()   -- true on a rogue; false on a mage
 
 | Method | Description |
 |---|---|
-| `SetReverseFill(isReverseFill)` / `GetReverseFill()` | Fills the bar from the right, or from the top when it is vertical. Default `false`. |
-| `SetFillStyle(fillStyle)` / `GetFillStyle()` | How the bar fills as its value grows: an `Enum.StatusBarFillStyle` value, or one of the names `"STANDARD"`, `"STANDARD_NO_RANGE_FILL"`, `"CENTER"` and `"REVERSE"`. Default `Standard`. |
+| `SetReverseFill(isReverseFill)` / `GetReverseFill()` | Fills the bar from the right, or from the top when it is vertical. The same setting as the fill style: `SetReverseFill(true)` sets `Reverse` and `SetReverseFill(false)` sets `Standard`; `GetReverseFill()` is `true` while the style is `Reverse`. Default `false`. |
+| `SetFillStyle(fillStyle)` / `GetFillStyle()` | How the bar fills as its value grows: an `Enum.StatusBarFillStyle` value, or its name (`"Standard"`, `"StandardNoRangeFill"`, `"Center"`, `"Reverse"`; any case). Default `Standard`. |
 | `SetColorFill(r, g, b [, a])` | Fills the bar texture with a solid colour. A bar with no texture gets one. |
 | `SetStatusBarDesaturation(desaturation)` / `GetStatusBarDesaturation()` | How much colour the bar texture loses, from `0` (full colour) to `1` (grey): [`SetDesaturation`](#texturesetdesaturationamount--texturegetdesaturation) on the bar texture. A new bar image starts with full colour. |
 | `SetStatusBarDesaturated(desaturated)` / `IsStatusBarDesaturated()` | Sets the desaturation to `1` or `0`. `IsStatusBarDesaturated` returns `true` while it is more than `0`. |
@@ -3078,6 +4693,7 @@ bar:SetValue(40)
 ```
 
 XML attributes: `reverseFill` and `fillStyle` (one of the names above).
+When an element has both, `fillStyle` wins.
 
 ```xml
 <StatusBar name="MyBar" reverseFill="true" minValue="0" maxValue="100">
@@ -3100,8 +4716,8 @@ to its new place over a few tenths of a second instead of jumping there.
 | `SetToTargetValue()` | Ends the ease and shows the value at once. |
 
 `Enum.StatusBarInterpolation`: `Immediate` (`0`, the default) and
-`ExponentialEaseOut` (`1`). Any other `interpolation` value is treated as
-`Immediate`. A `SetValue` or `SetMinMaxValues` without `ExponentialEaseOut`
+`ExponentialEaseOut` (`1`). Any other value, except `nil`, raises the
+usage error. A `SetValue` or `SetMinMaxValues` without `ExponentialEaseOut`
 ends an ease. A hidden bar holds its ease until it is shown again.
 
 ```lua
@@ -3196,7 +4812,11 @@ A wrong breakpoint field raises an error that names the field. A format
 that asks for more arguments than there are raises an error that starts
 `NumericFormatter:FormatNumber(): `. `tostring(formatter)` gives
 `"NumericRuleFormatter: <address>"`, and `getmetatable(formatter)` is
-`false`. `Cooldown:SetCountdownFormatter` takes a formatter; see
+`false`. You can store your own values on a formatter, except under its
+method names, which are read-only. `Copy` does not copy them. Two values of
+the same formatter are equal (`==`), so the formatter that
+`Cooldown:GetCountdownFormatter` returns is equal to the one you set.
+`Cooldown:SetCountdownFormatter` takes a formatter; see
 [Countdown numbers](#countdown-numbers).
 
 ---
@@ -3255,16 +4875,16 @@ your current target, so no other unit can be asked about.
 
 ## Talent
 
-3.3.5's `GetTalentInfo(tab, idx)` returns `(name, icon, tier, column,
-currentRank, maxRank, ...)` — useful for the talent UI, but doesn't
-expose the talent's primary key or its spellID, both of which addons
-routinely need (for stable identifiers in saved builds, or to chain
-into the spell APIs). These two calls fill that gap.
+`GetTalentInfo(tab, idx)` returns `(name, icon, tier, column,
+currentRank, maxRank, ...)` but neither the talent's ID nor its spellID,
+which addons need for stable identifiers in saved builds, or to chain
+into the spell APIs. These two calls give them.
 
 ### `GetTalentSpellID(tabIndex, talentIndex[, isInspect, isPet, groupIndex, rank])`
 
 Returns the spellID for the given talent at the requested rank, or
-`nil` if anything is out of range / the talent isn't allocated.
+`nil` if an argument is out of range. With no `rank`, an unallocated
+talent gives its rank 1 spellID.
 
 The first 5 args mirror the engine's `GetTalentInfo` positional order
 exactly. `rank` (position 6) is the WrathClassicAPI extension.
@@ -3349,10 +4969,10 @@ be any Texture; one from `CreateMaskTexture` is hidden so only its
 shape is used. One mask can clip many textures, including textures on
 other frames.
 
-### `Texture:RemoveMaskTexture([mask])`
+### `Texture:RemoveMaskTexture(mask)`
 
-Removes `mask` from the texture. With no argument, removes all masks
-added with `AddMaskTexture`.
+Removes `mask` from the texture. A missing `mask`, or one that is not a
+texture, raises the usage error, as it does for `AddMaskTexture`.
 
 ### `Texture:GetNumMaskTextures()`
 
@@ -3362,10 +4982,11 @@ Returns the number of masks added with `AddMaskTexture`.
 
 Returns the `index`-th mask (in the order they were added), or `nil`.
 
-### `Texture:SetMask(path)`
+### `Texture:SetMask(file)`
 
-Clips the texture to the image at `path`, stretched over the
-texture's own rectangle. `SetMask(nil)` or `SetMask("")` removes it.
+Clips the texture to the image at `file`, stretched over the
+texture's own rectangle. `SetMask("")` removes it. A missing or
+non-string `file` raises the usage error.
 An image that can't be loaded leaves the current mask unchanged. This
 mask counts toward the 7-mask limit and applies together with any
 `AddMaskTexture` masks.
@@ -3388,8 +5009,9 @@ icon:GetDesaturation()      -- 0.5
 `SetDesaturated(true)` is the same as `SetDesaturation(1)`, and
 `SetDesaturated(false)` is the same as `SetDesaturation(0)`. All of these
 change the same setting, so `SetDesaturated(false)` also clears a partial
-amount. `IsDesaturated()` returns `1` while the amount is more than `0`,
-and `nil` at `0`.
+amount. `SetDesaturated()` with no argument is `SetDesaturated(false)`.
+`SetDesaturated` returns `1` when the client can draw the result, else
+`nil`. `IsDesaturated()` returns `true` while the amount is more than `0`.
 
 - A new image file (`SetTexture(path)`) sets the amount back to `0`, as it
   does for `SetDesaturated`. A solid colour (`SetTexture(r, g, b)`) keeps it.
@@ -3398,6 +5020,22 @@ and `nil` at `0`.
   and half plain grey.
 - With the `ADD` or `MOD` blend modes, the texture is grey from `0.5` and
   up, and in full colour below `0.5`.
+
+### `Texture:SetColorTexture(colorR, colorG, colorB [, a])`
+
+Fills the texture with one solid colour. Each value is a number from `0` to
+`1`. Values outside this range are clamped. Without `a`, the colour is
+opaque. Returns nothing.
+
+```lua
+local bg = frame:CreateTexture(nil, "BACKGROUND")
+bg:SetAllPoints()
+bg:SetColorTexture(0, 0, 0, 0.5)   -- half-transparent black
+```
+
+Each colour value can be a number or a string that holds a number. `a` must
+be a number. Any other value raises
+`Usage: self:SetColorTexture(color [, a])`.
 
 ---
 
@@ -3427,75 +5065,100 @@ between minute boundaries. **Cold-start caveat**: the first reported
 minute lands at :00 (off by up to 59s); subsequent calls are accurate
 within a few hundred ms once we've observed a minute rollover.
 
+### `GetTickTime()`
+
+Returns the elapsed time of the current frame in seconds: the same value
+this frame's `OnUpdate` handlers receive as `elapsed`. `FrameDeltaLerp`
+uses it to make a per-frame lerp independent of the frame rate.
+
+```lua
+local value = FrameDeltaLerp(current, target, 0.25)  -- eases toward target
+```
+
 ### `C_DateAndTime.GetCurrentCalendarTime()`
 
-Returns a fresh `CalendarTime` table for the current server time:
+Returns a `CalendarTime` table for the current server time:
 
 ```lua
 C_DateAndTime.GetCurrentCalendarTime()
--- { year = 2026, month = 5, monthDay = 23, weekday = 6, hour = 14, minute = 37 }
+-- { year = 2026, month = 5, monthDay = 23, weekday = 6, day = 0, hour = 14, minute = 37 }
 ```
 
-CalendarTime field conventions (matching Blizzard's modern
-`TimeDocumentation.lua`):
+A `CalendarTime` table has these fields:
 
-| Field      | Range  | Notes                              |
-|------------|--------|------------------------------------|
-| `year`     | full   | e.g. 2026                          |
-| `month`    | 1..12  | Lua-indexed (Jan = 1)              |
-| `monthDay` | 1..31  | Lua-indexed                        |
-| `weekday`  | 1..7   | Lua-indexed (Sunday = 1)           |
-| `hour`     | 0..23  |                                    |
-| `minute`   | 0..59  |                                    |
+| Field      | Range  | Notes                    |
+|------------|--------|--------------------------|
+| `year`     | full   | For example `2026`       |
+| `month`    | 1..12  | January is `1`           |
+| `monthDay` | 1..31  |                          |
+| `weekday`  | 1..7   | Sunday is `1`            |
+| `day`      | 0      | Always `0`               |
+| `hour`     | 0..23  |                          |
+| `minute`   | 0..59  |                          |
 
 Returns `nil` before login.
 
+Every call below that takes a `CalendarTime` needs all its fields except
+`day` as numbers. An argument that isn't a table raises the call's usage
+error. A missing field, or one out of range, raises it with the field's
+name, for example
+`bad argument #3 to '?' (Current Field: [month], Usage: local newDate = C_DateAndTime.AdjustTimeByDays(date, days))`.
+
+A `month`, `monthDay` or `weekday` of `0`, a `year` before 2000, or a
+negative `hour` or `minute` means "not set". The calls below skip a field
+that isn't set.
+
 ### `C_DateAndTime.GetCalendarTimeFromEpoch(epoch)`
 
-Inverse — decomposes a Unix epoch into a CalendarTime table.
+Returns the `CalendarTime` for `epoch`, a time in **microseconds** since
+1970-01-01 UTC, in your computer's time zone.
 
 ```lua
-C_DateAndTime.GetCalendarTimeFromEpoch(1716123456)
--- { year=2024, month=5, monthDay=19, weekday=1, hour=14, minute=17 }
+C_DateAndTime.GetCalendarTimeFromEpoch(GetServerTime() * 1000000)
 ```
 
 ### `C_DateAndTime.AdjustTimeByDays(t, days)` / `AdjustTimeByMinutes(t, minutes)`
 
-Returns a new CalendarTime table that's `days` (or `minutes`)
-offset from `t`. Negative deltas walk backwards. The math goes
-through epoch conversion, so month/year rollover is handled
-correctly.
+Returns a new `CalendarTime` that is `days` (or `minutes`) after `t`. A
+negative number goes back. Month and year changes are handled, and the
+new `weekday` is correct for the new date. `AdjustTimeByDays` keeps the
+`hour` and `minute`, even across a daylight-saving change. When the
+`year`, `month` or `monthDay` isn't set, the date doesn't move.
 
 ```lua
+local now = C_DateAndTime.GetCurrentCalendarTime()
 local tomorrow = C_DateAndTime.AdjustTimeByDays(now, 1)
 local fiveMinAgo = C_DateAndTime.AdjustTimeByMinutes(now, -5)
 ```
 
 ### `C_DateAndTime.CompareCalendarTime(lhs, rhs)`
 
-Returns `-1` / `0` / `1` for `lhs < rhs` / `==` / `>`. Compares via
-epoch so normalization is consistent — `{month=13, monthDay=1}`
-compares correctly as "January next year".
+Returns `1` when `lhs` is earlier than `rhs`, `-1` when it is later, and
+`0` when they are the same.
+
+```lua
+local now = C_DateAndTime.GetCurrentCalendarTime()
+C_DateAndTime.CompareCalendarTime(now, C_DateAndTime.AdjustTimeByDays(now, 1))   -- 1
+```
+
+The fields are compared in this order: `year`, `month`, `monthDay`,
+`weekday`, `hour`, `minute`. A field that isn't set on either side is
+skipped. Values are not corrected: `{month = 13}` is not January of the
+next year.
 
 ### `C_DateAndTime.GetSecondsUntilDailyReset()`
 
-Returns seconds until the next daily reset, using the engine's own
-reset clock (the same value `GetQuestResetTime` returns). That clock
-is populated by a server-broadcast calendar packet, so it respects
-the actual reset schedule the server uses — 3am server-local on
-retail Wrath, arbitrary on private servers.
+Returns the seconds until the next daily reset, on the reset schedule
+the server uses. This is the same value `GetQuestResetTime` returns.
 
 ```lua
 local s = C_DateAndTime.GetSecondsUntilDailyReset()
-print(string.format("Daily reset in %dh %dm", s/3600, (s%3600)/60))
+print(string.format("Daily reset in %dh %dm", s / 3600, (s % 3600) / 60))
 ```
 
-Returns `nil` if the server hasn't broadcast a reset epoch yet
-(pre-login or very early in the session).
-
-`C_DateAndTime.GetSecondsUntilWeeklyReset` is **not** implemented —
-3.3.5 has no analogous server-broadcast weekly clock. Compute your
-own from the daily reset if you need it.
+Returns `0` before the server has sent its reset time.
+`C_DateAndTime.GetSecondsUntilWeeklyReset` is not available, because the
+server sends no weekly reset time.
 
 ### `C_DateAndTime.GetServerTimeLocal()`
 
@@ -3518,87 +5181,123 @@ local-time formatter), reproduces the server's wall clock.
 
 ## Timer
 
-Modern callback scheduling. Internally a min-heap keyed by fire
-time, drained from a hook on `FrameScript_FireOnUpdate` — same
-tick cadence as Lua-side `OnUpdate` handlers, so a 1.0s timer
-fires on the first frame at-or-after `GetTime() + 1.0`.
-
-3.3.5 ships nothing equivalent natively (no `C_Timer`, no
-`NewTicker`, no `NewTimer` strings anywhere in the binary), so the
-whole namespace is new.
-
 ### `C_Timer.After(seconds, callback)`
 
-Fires `callback` once after `seconds` have elapsed. Returns
-nothing. Use this when you don't need to cancel.
+Calls `callback` one time after `seconds`. Returns nothing. `callback`
+gets no arguments.
 
 ```lua
-C_Timer.After(2.5, function() print("2.5s later") end)
-C_Timer.After(0,   function() print("next frame") end)
+C_Timer.After(0.5, function() print("half a second later") end)
+C_Timer.After(0, function() print("next frame") end)
 ```
 
 ### `C_Timer.NewTimer(seconds, callback)`
 
-One-shot like `After`, but returns a timer object you can cancel
-before it fires:
+Calls `callback` one time after `seconds`, and returns its container
+(`cbObject`). `callback` gets the container as its one argument.
 
 ```lua
-local t = C_Timer.NewTimer(5, function() print("don't see me") end)
-C_Timer.After(1, function() t:Cancel() end)
--- nothing prints
+local timer = C_Timer.NewTimer(10, function() print("never if I cancel") end)
+timer:Cancel()              -- the callback does not run
+print(timer:IsCancelled())  -- true
 ```
-
-Returned table:
-
-| Method | Returns | Notes |
-|--------|---------|-------|
-| `:Cancel()` | nothing | Marks the timer cancelled. Idempotent. |
-| `:IsCancelled()` | boolean | `true` after `:Cancel()`, `false` otherwise. Stays `false` after the timer fires normally (cancellation is the explicit user action, not "did it complete"). |
 
 ### `C_Timer.NewTicker(seconds, callback[, iterations])`
 
-Repeating timer. Fires every `seconds`, optionally limited to
-`iterations` total fires. Omitted / non-positive `iterations`
-means infinite — runs until `:Cancel()` is called.
+Calls `callback` every `seconds`, and returns its container
+(`cbObject`). `callback` gets the container as its one argument, so a
+ticker can stop itself:
 
 ```lua
-local n = 0
-local ticker = C_Timer.NewTicker(1, function()
-    n = n + 1
-    print("tick", n)
-end, 5)
--- prints "tick 1" through "tick 5", one per second, then stops.
+C_Timer.NewTicker(1, function(ticker)
+  if done() then ticker:Cancel() end
+end)
 
-local heartbeat = C_Timer.NewTicker(60, function() Heartbeat() end)
--- runs every minute forever; call heartbeat:Cancel() to stop.
+C_Timer.NewTicker(0.25, function() print("tick") end, 8)  -- 8 calls, 250ms apart
 ```
 
-Same `:Cancel()` / `:IsCancelled()` methods as `NewTimer`.
+`iterations` is the number of calls. Without it, the ticker runs until
+you cancel it. A value of 0 also runs until you cancel it.
 
-Per Blizzard's design note on the original implementation:
-> The one case where you're better off not using the new C_Timer
-> system is when you have a ticker with a very short period —
-> something that's going to fire every couple frames \[...\]
-> you're going to be best served by using an OnUpdate function.
+The next call comes `seconds` after the last call. A long frame does
+not cause extra calls to make up the lost time. A `seconds` of 0 calls
+`callback` one time in each frame.
 
-The heap-per-tick check is cheap (one comparison against the
-top), so sub-frame tickers still work — but if you're scheduling
-literally every frame, a direct `OnUpdate` script is fewer
-indirections.
+#### Rules for the three functions
+
+- `seconds` must be a finite number.
+- `callback` is a Lua function, or a container from
+  [`C_FunctionContainers.CreateCallback`](#c_functioncontainerscreatecallbackfunc).
+  Another value causes the usage error at argument 2.
+- `iterations` must be a number from 0 to 4294967295.
+- A negative `seconds` does not make a timer. It causes the error
+  `After(): C_Timer.After requires a non-negative duration`. NewTimer
+  and NewTicker give the same error with their names, and both use the
+  text `C_Timer.NewTicker`.
+- A `seconds` of more than 4294967.295 does not make a timer. It causes
+  the error `After(): C_Timer.After duration is too large`. NewTimer and
+  NewTicker give this error with the same names as above.
+- Timers count in whole milliseconds. A timer for 0.0005 seconds is the
+  same as a timer for 0. A timer for 0 runs on a later frame, never in
+  the frame that made it.
+- An error in `callback` goes to the error handler. The other timers
+  still run.
+- After a reload, no timer from before the reload runs.
+
+#### The returned container
+
+The container is the one that holds `callback`. If `callback` is a
+container, NewTimer and NewTicker return that same container. Thus
+`C_Timer.NewTimer(1, cb) == cb` is `true`. If `callback` is a function,
+the container is new. The container that `callback` gets is the
+returned container.
+
+- `Cancel()` stops the timer. It also stops each other timer that holds
+  the same container.
+- `IsCancelled()` is `true` only after `Cancel()` or a reload. It stays
+  `false` after the timer makes its last call.
+- `Invoke(...)` calls the function at once, with the arguments.
+
+### `C_FunctionContainers.CreateCallback(func)`
+
+Returns a container for the Lua function `func`. You can give it to the
+`C_Timer` functions as the callback, and cancel it later. `func` must be
+a Lua function. Another value causes the error
+`Usage: C_FunctionContainers.CreateCallback(func)`.
+
+A container has these methods:
+
+- `callback:Invoke(...)` calls `func` with the arguments. It returns no
+  value. An error in `func` goes to the error handler. After `Cancel`, it
+  does nothing.
+- `callback:Cancel()` releases `func`. Every timer that holds the
+  container stops.
+- `callback:IsCancelled()` returns `true` after `Cancel`, and after a
+  reload.
+
+You can set your own fields on a container. You cannot replace a method:
+`callback.Cancel = nil` causes the error
+`Attempted to assign to read-only key Cancel`. Two values are equal only
+when they are the same container. You cannot call a container directly.
+
+```lua
+local cb = C_FunctionContainers.CreateCallback(function() print("tick") end)
+C_Timer.NewTicker(1, cb)
+C_Timer.NewTicker(5, cb)
+cb:Cancel()   -- stops both tickers
+```
 
 ---
 
 ## Tooltip
 
-These are registered as native frame methods on the `GameTooltip`
-method table — same registration path the engine uses for `:SetSpellByID`,
-`:GetSpell`, etc. They are real methods (`:call`), not globals.
+These are methods on every `GameTooltip` (call them with `:`), like
+`:SetSpellByID` and `:GetSpell`.
 
 ### `GameTooltip:HasSpell()`
 
 Returns `true` iff the tooltip is currently displaying a spell.
-Equivalent to `(self:GetSpell()) ~= nil` but cheaper — reads the
-engine's content-state slot directly.
+Equivalent to `(self:GetSpell()) ~= nil` but cheaper.
 
 ```lua
 GameTooltip:SetSpellByID(133)
@@ -3654,6 +5353,32 @@ GameTooltip:HookScript("OnTooltipSetGameObject", function(self)
 end)
 ```
 
+### `GameTooltip:SetUnitAuraByAuraInstanceID(unit, auraInstanceID[, filter])`
+
+Fills the tooltip with an aura on `unit`, named by its
+[instance ID](#aura-instance-ids). The tooltip is the same one
+`SetUnitAura` shows. `SetUnitBuffByAuraInstanceID` and
+`SetUnitDebuffByAuraInstanceID` take the same arguments.
+
+`filter` is an aura [filter](#filters). The tooltip is set only when the aura
+passes it:
+
+- `SetUnitAuraByAuraInstanceID` takes buffs and debuffs, unless `filter`
+  names `HELPFUL` or `HARMFUL`.
+- `SetUnitBuffByAuraInstanceID` takes buffs only.
+- `SetUnitDebuffByAuraInstanceID` takes debuffs only.
+
+Nothing is set when the unit has no aura with that ID, when the aura does not
+pass the filter, or when the aura is one the buff frame never shows. A
+missing `unit` or `auraInstanceID` raises a usage error.
+
+```lua
+button:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+    GameTooltip:SetUnitAuraByAuraInstanceID(self.unit, self.auraInstanceID)
+end)
+```
+
 ---
 
 ## UI Color
@@ -3665,22 +5390,18 @@ snapshot:
 
 ```lua
 {
-  [1] = { baseTag = "NORMAL_FONT_COLOR", color = {r=1.0, g=0.82, b=0.0, a=1.0} },
-  [2] = { baseTag = "WHITE_FONT_COLOR",  color = {r=1.0, g=1.0, b=1.0, a=1.0} },
+  [1] = { baseTag = "NORMAL_FONT_COLOR", color = ColorMixin{r=1.0, g=0.82, b=0.0, a=1.0} },
+  [2] = { baseTag = "WHITE_FONT_COLOR",  color = ColorMixin{r=1.0, g=1.0, b=1.0, a=1.0} },
   ...
 }
 ```
 
-~190 named colors. Modern Blizzard's `Blizzard_SharedXMLBase/Color.lua`
-loops the same shape to build `_G[baseTag]` globals (e.g.
-`_G.NORMAL_FONT_COLOR`). The companion addon
-[`!!!WrathClassicAPI`](https://github.com/brues-code/WrathClassicAPI/blob/v1.9.1/AddOns/!!!WrathClassicAPI/Util/Color.lua)
-does this loop for you so `NORMAL_FONT_COLOR` etc. are populated as
-real `ColorMixin` instances.
+About 190 named colors. Each `color` is a new table with `r`, `g`, `b`, `a`
+and the `ColorMixin` methods. Every call returns new tables.
 
-The inner `color` field is a plain `{r, g, b, a}` table — *not* a
-`ColorMixin`. Consumers re-wrap via `CreateColor(r, g, b, a)` in the
-Lua-side loop.
+Each `baseTag` is also a global `ColorMixin` with that name, for example
+`NORMAL_FONT_COLOR`, and `<baseTag>_CODE` holds its `|c` markup.
+`BAG_ITEM_QUALITY_COLORS` and `PLAYER_FACTION_COLORS` use these colors.
 
 ---
 
@@ -3698,12 +5419,9 @@ UnitClassID("target")    -- depends on selected target
 UnitClassID("partyN")    -- N=1..4
 ```
 
-Why this exists: 3.3.5's `UnitClass(unit)` and `UnitClassBase(unit)`
-both return `(localizedName, englishToken)` — neither returns the
-class ID. Modern Blizzard's `UnitClass` adds it as a third return,
-and `UnitClassBase` returns `(englishToken, classID)`. This call is
-the additive backport so addons can dispatch on the integer ID
-without a token→ID lookup table.
+`UnitClass(unit)` and `UnitClassBase(unit)` both return
+`(localizedName, englishToken)` with no class ID; this call gives the
+integer ID so addons can dispatch on it without a token→ID lookup table.
 
 Accepts any standard unit token (`"player"`, `"target"`, `"partyN"`,
 `"raidN"`, `"mouseover"`, etc.). For `"player"` specifically, reads
@@ -3748,16 +5466,16 @@ UnitRaceBase("target")   -- "Scourge", 5  (undead's file token, not "Undead")
 as its second value, but locale-independent so it's safe as a table key.
 `raceID` matches `UnitRaceID`.
 
-3.3.5's `UnitRace(unit)` returns `(localizedName, raceFile)` with no ID;
-this is the modern additive form that drops the localized name and pairs
-the file token with the numeric ID. Resolves the race the same way
-`UnitRaceID` does (`"player"` login-session fast path, else the unit
-descriptor), and accepts any standard unit token.
+`UnitRace(unit)` returns `(localizedName, raceFile)` with no ID; this call
+drops the localized name and pairs the file token with the numeric ID.
+Resolves the race the same way `UnitRaceID` does, so it too works at the
+first-login window. Accepts any standard unit token.
 
 ### `UnitPosition(unit)`
 
 Returns `(positionX, positionY, positionZ, mapID)` — the unit's world
-position and current map — or `nil` if the unit has no known position.
+position and map — or `nil, nil, nil, nil` if the unit has no known
+position.
 
 ```lua
 local x, y, z, mapID = UnitPosition("player")
@@ -3768,23 +5486,21 @@ Coordinate system:
 - `positionX` — north/south axis; larger is further **north**.
 - `positionY` — east/west axis; larger is further **west**.
 - `positionZ` — altitude (height above the world floor).
-- `mapID` — the current map ID (e.g. `0` Eastern Kingdoms, `1` Kalimdor,
-  `530` Outland, `571` Northrend). Every unit you can query shares the
-  player's map, so this is the same for all of them.
+- `mapID` — the unit's map ID (e.g. `0` Eastern Kingdoms, `1` Kalimdor,
+  `530` Outland, `571` Northrend).
 
-For flat ground distance use `positionX`/`positionY` and drop
-`positionZ` — or let [`UnitDistanceSquared`](#unitdistancesquaredunit) do
-the full 3D calc for you.
-
-Works for any unit the client can currently see. Returns `nil` when the
-position can't be read: an unresolvable token, or a unit outside your
-sync range (for example a party or raid member elsewhere on the map).
-Accepts any standard unit token.
+Works for any unit the client can currently see. A party, raid or arena
+member who is too far away for that still reads back, from the position
+the group roster keeps: whole yards, `positionZ` is `0`, and `mapID` is
+the map of the zone they are in — which may not be yours. Returns four
+`nil`s for an unresolvable token, an offline group member, or any other
+unit the client has no position for. Accepts any standard unit token.
 
 ### `UnitDistanceSquared(unit)`
 
-Returns `(distanceSquared, checkedPosition)` — the **squared** world
-distance in yards from the player to `unit`, center-to-center.
+Returns `(distanceSquared, checkedDistance)` — the **squared** distance
+in yards from the player to `unit` across the ground (height is ignored),
+center-to-center, rounded to a whole number.
 
 ```lua
 local d, ok = UnitDistanceSquared("target")
@@ -3797,13 +5513,15 @@ Squared because most callers compare against a threshold
 (`d <= range * range`) or rank by nearest — neither needs the square
 root. `UnitDistanceSquared("player")` is a legitimate `(0, true)`.
 
-`checkedPosition` is `false` — with `distanceSquared` returned as `0` —
-when the position can't be read: an unresolvable token, or a unit whose
-position the client doesn't currently know (for example a party or raid
-member outside your sync range). Branch on `checkedPosition`, not on the
-number: a real `0` (querying yourself, or exactly co-located units) is
-indistinguishable by value from the miss placeholder. A bad token returns
-`(0, false)` rather than raising an error.
+Party, raid and arena members who are far away are measured from the
+position the group roster keeps, as in [`UnitPosition`](#unitpositionunit).
+
+`checkedDistance` is `false` — with `distanceSquared` returned as `0` —
+when there is no distance to give: an unresolvable token, a unit whose
+position the client doesn't know, or a unit on another map. Branch on
+`checkedDistance`, not on the number: a real `0` (querying yourself, or
+co-located units) is indistinguishable by value from the miss placeholder.
+A bad token returns `(0, false)` rather than raising an error.
 
 Accepts any standard unit token (`"player"`, `"target"`, `"partyN"`,
 `"mouseover"`, etc.).
@@ -3827,7 +5545,7 @@ of visible range) — it reports the same health your group frames show, so the
 deficit is right whether or not the unit is on screen. Accepts any standard
 unit token.
 
-### `UnitPowerMissing(unit[, powerType])`
+### `UnitPowerMissing(unit[, powerType[, unmodified]])`
 
 Returns the unit's missing power — `UnitPowerMax(unit, powerType) -
 UnitPower(unit, powerType)` — as a number, never negative. The power analog
@@ -3843,12 +5561,64 @@ UnitPowerMissing("target")
 happiness, `5` runes, `6` runic power. Omitted, the unit's active power type
 is used, same as `UnitPower`/`UnitPowerMax`. `0` at full power, and `0` for a
 unit that can't be read. For rage and runic power the result is in displayed
-units (0–100), matching `UnitPower`/`UnitPowerMax`.
+units (0–100), matching `UnitPower`/`UnitPowerMax`; pass `unmodified` as `true`
+for the stored value, ten times that.
 
 Works for party and raid members out of visible range (from the roster cache),
 like `UnitHealthMissing` — but the roster caches only the member's active power
 type, so requesting a different explicit type for an out-of-range member reads
 `0`. Accepts any standard unit token.
+
+### `UnitHealthPercent(unit [, usePredicted, curve])`
+
+Returns the unit's health as a part of its maximum health, from `0` to `1`.
+The result is a float, so `1/3` comes back as `0.3333333432674408`. A unit
+with no maximum health, or one that can't be read, gives `0`.
+
+```lua
+UnitHealthPercent("player")    -- e.g. 0.75 at three quarters health
+
+-- color a health bar: red when low, green when high
+local curve = C_CurveUtil.CreateColorCurve()
+curve:AddPoint(0, CreateColor(1, 0, 0, 1))
+curve:AddPoint(1, CreateColor(0, 1, 0, 1))
+local color = UnitHealthPercent("target", true, curve)
+bar:SetStatusBarColor(color:GetRGB())
+```
+
+- `usePredicted` (default `true`) reads the health as `UnitHealth` does,
+  which follows the `predictedHealth` CVar. `false` reads the health the
+  server last sent.
+- With a `curve` (from [`C_CurveUtil`](#curve)), returns the curve's value
+  at the percent instead: a number, or a new `ColorMixin` for a curve of
+  colors.
+
+Like `UnitHealthMissing`, it reads party and raid members who are not near
+you from the group roster. A wrong argument raises an error that shows the
+usage.
+
+### `UnitPowerPercent(unitToken [, powerType, unmodified, curve])`
+
+Returns the unit's power as a part of its maximum power, from `0` to `1`, as
+a float. It gives `0` when the maximum is `0`, and for a unit that can't be
+read.
+
+```lua
+UnitPowerPercent("player")             -- the active power bar
+UnitPowerPercent("player", 0)          -- mana, also in a druid form
+UnitPowerPercent("player", nil, false, curve)
+```
+
+- `powerType` is the same as for `UnitPowerMissing`. `nil` is the unit's
+  active power type. Numbers above `6` give `0`, and a number outside `0` to
+  `29` raises an error.
+- `unmodified` is the same as for `UnitPowerMissing`. For rage and runic
+  power, both sides are in displayed units unless `unmodified` is `true`, so
+  the percent can differ a little between the two.
+- `curve` works as for `UnitHealthPercent`.
+
+It reads power as `UnitPower` does, and reads party and raid members who are
+not near you from the group roster (their active power type only).
 
 ### `UnitTokenFromGUID(guid)`
 
@@ -3881,7 +5651,8 @@ client has cached a name for — group members, plus anyone seen in chat, the
 combat log, or `/who` — whether or not they're on screen, and any unit or
 creature currently in view. `realm` is `nil` for a same-realm player (so,
 everyone on a single-realm server) and for creatures. A GUID the client has no
-name for returns `nil`.
+name for returns `nil`. For a player GUID, that call also asks the server for
+the player, so calling again a moment later returns the name.
 
 ### `UnitCreatedBySpell(unit)`
 
@@ -3989,6 +5760,66 @@ range during the cast, the value changes to false.
 [`INCOMING_RESURRECT_CHANGED`](#incoming_resurrect_changed-event) fires at
 each change.
 
+### `UnitSpellTargetName(unit)` / `UnitSpellTargetClass(unit)`
+
+```
+targetName = UnitSpellTargetName(unit)
+classFilename = UnitSpellTargetClass(unit)
+```
+
+Return the name and the class filename (for example `"MAGE"`) of the unit
+that `unit` casts or channels a spell at. A cast bar can show this target
+under the spell name.
+
+Both return nil when:
+
+- `unit` does not cast or channel a spell, as `UnitCastingInfo` and
+  `UnitChannelInfo` report it.
+- The spell has no unit target: a cast at yourself, at the ground or at an
+  object.
+- Neither the caster nor the target is controlled by a player. A creature
+  that casts at another creature shows no target.
+
+`UnitSpellTargetName` also returns nil when the client does not know the
+name of the target. `UnitSpellTargetClass` also returns nil when it does not
+know the class.
+
+[`UnitShouldDisplaySpellTargetName`](#unitshoulddisplayspelltargetnameunit--playerisspelltargetunit)
+tells you if there is a target to show.
+
+```lua
+local name = UnitSpellTargetName("target")
+if name then
+    local color = RAID_CLASS_COLORS[UnitSpellTargetClass("target") or ""]
+    if color then
+        castBar.targetText:SetTextColor(color.r, color.g, color.b)
+    end
+    castBar.targetText:SetText(name)
+end
+```
+
+### `UnitShouldDisplaySpellTargetName(unit)` / `PlayerIsSpellTarget(unit)`
+
+```
+result = UnitShouldDisplaySpellTargetName(unit)
+result = PlayerIsSpellTarget(unit)
+```
+
+`UnitShouldDisplaySpellTargetName` returns true when `unit` casts or
+channels a spell at a unit, and the caster or that target is controlled by a
+player. These are the casts for which
+[`UnitSpellTargetName`](#unitspelltargetnameunit--unitspelltargetclassunit)
+gives a target. Otherwise it returns false.
+
+`PlayerIsSpellTarget` returns true when you are that target. It returns
+false when `UnitShouldDisplaySpellTargetName` returns false.
+
+```lua
+if PlayerIsSpellTarget("target") then
+    print(UnitName("target"), "is casting at you")
+end
+```
+
 ### `UnitGUID("player")`
 
 Returns your GUID from the moment addons start loading, so main-chunk
@@ -3998,47 +5829,84 @@ code and `ADDON_LOADED` handlers can use it.
 local playerGUID = UnitGUID("player")  -- "0x0000000000000042"
 ```
 
+### `GetPlayerInfoByGUID(guid)`
+
+Returns `localizedClass, englishClass, localizedRace, englishRace, sex, name,
+realm` for a player GUID. For a player the client has no data for yet, it
+returns nothing and asks the server for them, so calling again a moment later
+returns the full set.
+
+```lua
+local _, class, _, _, _, name = GetPlayerInfoByGUID(guid)
+if not name then
+    C_Timer.After(0.5, function() print(GetPlayerInfoByGUID(guid)) end)
+end
+```
+
 ---
 
 ## Unit Auras
 
-The `C_UnitAuras.*` namespace returns rich aura tables — modern's
-`AuraData` shape with most fields populated for real (not just
-defaulted). 3.3.5's wire protocol carries per-aura `duration`,
-`expirationTime`, `stacks`, and `casterGUID` for every unit (not
-just the local player like 1.12), so `sourceUnit`,
-`isFromPlayerOrPlayerPet`, and the timing fields are real data
-for target / party / raid / mouseover too.
+The `C_UnitAuras.*` calls return auras as [`AuraData`](#auradata-table-shape)
+tables. `duration`, `expirationTime`, `sourceUnit` and the caster fields
+are real data for every unit: player, target, party, raid, mouseover and
+the rest.
 
-Filter parsing mirrors modern: `"HELPFUL"` (the default if omitted)
-vs `"HARMFUL"`. The other modern filter tokens
-(`PLAYER` / `RAID` / `CANCELABLE` / `INCLUDE_NAME_PLATE_ONLY`) are
-accepted but no-ops — they'd need source-side caster classification
-we don't surface or modern-only systems (nameplate-only auras)
-that don't exist in 3.3.5.
+A missing argument, or one of the wrong type, raises the call's usage
+error, for example
+`bad argument #1 to 'GetAuraDataByIndex' (Usage: local aura = C_UnitAuras.GetAuraDataByIndex(unit, index [, filter]))`.
+A unit token that names no unit is not an error: the call returns `nil`
+(or an empty result).
 
-Every getter that takes a `filter` also skips **hidden auras** by
-default: secondary-skill tracking (Find Herbs, Track Humanoids, ...)
-and stance/shapeshift-form auras (Defensive Stance, Battle Stance,
-...) are real entries in the unit's aura array, but the client's own
-buff frame never shows an icon for them — `UnitBuff`/`UnitDebuff`
-exclude them the same way. Add `"HIDDEN"` to the filter string to see
-them too:
+### Filters
+
+A `filter` is a list of tokens separated by spaces or `|`, in any case
+(`"HARMFUL|PLAYER"`, `"harmful player"`):
+
+| Token | Keeps |
+|---|---|
+| `HELPFUL` | Buffs. This is the default when the filter names neither `HELPFUL` nor `HARMFUL`. |
+| `HARMFUL` | Debuffs. If both `HELPFUL` and `HARMFUL` are present, the last one wins. |
+| `PLAYER` | Auras cast by you, your pet, or a unit you control. |
+| `RAID` | Buffs you can cast on others, and debuffs you can dispel. |
+| `CANCELABLE` | Auras that can be cancelled. |
+| `NOT_CANCELABLE` | Auras that can't be cancelled. |
+| `INCLUDE_NAME_PLATE_ONLY` | Accepted; no aura is nameplate-only, so it changes nothing. |
+| `HIDDEN` | Also the hidden auras (see below). |
+
+Other tokens are ignored.
 
 ```lua
--- Include tracking / stance auras in the results.
+-- Your own debuffs on the target, as a DoT tracker wants them.
+local i = 1
+local aura = C_UnitAuras.GetAuraDataByIndex("target", i, "HARMFUL|PLAYER")
+while aura do
+    print(aura.name, aura.expirationTime - GetTime())
+    i = i + 1
+    aura = C_UnitAuras.GetAuraDataByIndex("target", i, "HARMFUL|PLAYER")
+end
+```
+
+**Hidden auras.** Secondary-skill tracking (Find Herbs, Track Humanoids,
+...) and stance/shapeshift-form auras (Defensive Stance, Battle Stance,
+...) are real auras on the unit, but the buff frame never shows an icon
+for them, and `UnitBuff`/`UnitDebuff` skip them. Every call that takes a
+`filter` skips them too, unless the filter contains `HIDDEN`:
+
+```lua
 local d = C_UnitAuras.GetAuraDataByIndex("player", 1, "HELPFUL|HIDDEN")
 ```
 
 A by-spellID lookup ([`GetUnitAuraBySpellID`](#c_unitaurasgetunitaurabyspellidunit-spellid-filter),
 [`GetPlayerAuraBySpellID`](#c_unitaurasgetplayeraurabyspellidspellid))
-always finds a hidden aura too — naming the exact spell already says
-you want it, `HIDDEN` isn't needed there.
+always finds a hidden aura: naming the exact spell already says you want
+it.
 
 ### `C_UnitAuras.GetAuraDataByIndex(unit, index[, filter])`
 
 Returns the `index`-th aura on `unit` matching `filter` as an
-[`AuraData`](#auradata-table-shape) table, or `nil` if no such aura.
+[`AuraData`](#auradata-table-shape) table, or `nil` if there is no such
+aura.
 
 ```lua
 -- 1st helpful aura on the player
@@ -4049,22 +5917,15 @@ print(d.name, d.spellId, d.duration, d.expirationTime - GetTime())
 local d = C_UnitAuras.GetAuraDataByIndex("target", 1, "HARMFUL")
 ```
 
-Walks the unit's aura array in the engine's stored order (NOT
-alphabetical / priority-sorted), same way the engine's stock
-`UnitAura(unit, n, "HELPFUL"|"HARMFUL")` does — so the (n)th aura
-returned here matches the (n)th of the corresponding 3.3.5
-`UnitBuff` / `UnitDebuff` call.
-
-Returns `nil` for unresolvable unit tokens, indices `< 1`, or
-indices past the populated-aura count.
+Auras come in the order the unit holds them (not sorted by name or
+priority). Returns `nil` for a token that names no unit, an index below
+`1`, or an index past the last matching aura.
 
 ### `C_UnitAuras.GetBuffDataByIndex(unit, index[, filter])` / `GetDebuffDataByIndex(unit, index[, filter])`
 
-Range-locked variants. Equivalent to
-`GetAuraDataByIndex(unit, index, "HELPFUL")` and
-`GetAuraDataByIndex(unit, index, "HARMFUL")` respectively, plus
-whatever's in `filter` — in practice that just means `"HIDDEN"`,
-since the range is already fixed.
+`GetAuraDataByIndex` with `HELPFUL` or `HARMFUL` forced. The filter's
+other tokens still apply, so `GetDebuffDataByIndex("target", 1, "PLAYER")`
+is your first debuff on the target.
 
 ### `C_UnitAuras.GetAuraSlots(unit[, filter[, maxSlots[, continuationToken]]])`
 
@@ -4079,8 +5940,8 @@ local token, slot1, slot2 = C_UnitAuras.GetAuraSlots("target", "HARMFUL", 2)
 ```
 
 Ids come in the same order the by-index getters visit the auras.
-`maxSlots` caps how many ids one call returns; `nil` or `0` returns all
-of them. When auras remain past the batch, the first return is a token —
+`maxSlots` caps how many ids one call returns; leave it `nil` for all of
+them. When auras remain past the batch, the first return is a token —
 pass it back as `continuationToken` to get the next batch. On the batch
 that reaches the last aura, the first return is `nil`.
 
@@ -4100,14 +5961,13 @@ until not token
 ```
 
 Prefer this over a loop of `GetAuraDataByIndex`: the by-index getters
-walk the unit's aura array from the start on every call, so such a loop
-re-walks it once per index. One `GetAuraSlots` call plus a by-slot fetch
-per aura walks it once.
+walk the unit's auras from the start on every call, so such a loop
+re-walks them once per index. One `GetAuraSlots` call plus a by-slot
+fetch per aura walks them once.
 
-`filter` takes the same tokens as `GetAuraDataByIndex` — the range is
-helpful unless the string contains `"HARMFUL"`. A slot id stays valid
-until the unit's auras change; re-enumerate on `UNIT_AURA` rather than
-storing ids. Unresolvable unit tokens return a lone `nil` (no ids).
+A slot id stays valid until the unit's auras change; re-enumerate on
+`UNIT_AURA` rather than storing ids. A token that names no unit returns a
+lone `nil` (no ids).
 
 ### `C_UnitAuras.GetAuraDataBySlot(unit, slot)` / `UnitAuraBySlot(unit, slot)`
 
@@ -4135,12 +5995,12 @@ local name, icon, count, dispelType, duration, expirationTime, sourceUnit,
 ```
 
 The values are the `AuraData` fields under their positional names:
-`count` is `applications`, `dispelType` is `dispelName`, `sourceUnit`
-and `castByPlayer` are `sourceUnit` and `isFromPlayerOrPlayerPet`.
-`nameplateShowPersonal`, `canApplyAura`, `isBossDebuff`, and
-`nameplateShowAll` are always `false`, and `timeMod` is always `1`
-(see [shape-parity defaults](#auradata-table-shape)). A slot holding no
-aura returns a single `nil`.
+`count` is `applications`, `dispelType` is `dispelName`, and
+`castByPlayer` is `isFromPlayerOrPlayerPet`. `nameplateShowPersonal`,
+`canApplyAura`, `isBossDebuff`, and `nameplateShowAll` are always
+`false`, and `timeMod` is always `1` (see the
+[`AuraData` defaults](#auradata-table-shape)). A slot holding no aura
+returns a single `nil`.
 
 ### `C_UnitAuras.GetUnitAuraBySpellID(unit, spellID[, filter])`
 
@@ -4155,10 +6015,10 @@ if d then
 end
 ```
 
-`filter` restricts the search to one polarity. Omit `filter`
-(default behavior) to match either helpful or harmful — useful for
-spells whose polarity isn't fixed (e.g. polymorph appears as
-either depending on caster vs. target perspective).
+Without `filter` it matches a helpful or a harmful aura. The optional
+`filter` is a WrathClassicAPI addition: it applies the
+[filter tokens](#filters), so `"HARMFUL|PLAYER"` finds only your own
+debuff with that ID.
 
 Spell-ID lookup is exact, not by rank: `139` matches Renew rank 1
 only, not the other ranks. Use the spell's max-rank ID (or a rank
@@ -4169,18 +6029,17 @@ table) for "any rank of Renew".
 Equivalent to `GetUnitAuraBySpellID("player", spellID)`. Saves the
 unit-token arg in the very common "is this buff up on me" case.
 
-### `C_UnitAuras.GetUnitAuras(unit[, filter])`
+### `C_UnitAuras.GetUnitAuras(unit, filter[, maxCount[, sortRule[, sortDirection]]])`
 
-Bulk fetch. Returns an array (1-indexed) of every populated
-[`AuraData`](#auradata-table-shape) on `unit`. With `filter`,
-restricts to one polarity (`"HELPFUL"` or `"HARMFUL"`); without,
-returns helpful + harmful interleaved in the engine's storage
-order. Like the other getters, hidden auras (tracking, stance) are
-excluded unless `filter` contains `"HIDDEN"`.
+Returns an array (1-indexed) of the [`AuraData`](#auradata-table-shape)
+tables for the auras on `unit` matching `filter`, in the order the
+by-index getters visit them. `filter` is required. `maxCount` caps the
+number of auras; leave it `nil` for all of them. `sortRule` and
+`sortDirection` are accepted and change nothing.
 
 ```lua
-for _, aura in ipairs(C_UnitAuras.GetUnitAuras("player")) do
-    print(aura.name, aura.isHelpful and "BUFF" or "DEBUFF")
+for _, aura in ipairs(C_UnitAuras.GetUnitAuras("player", "HARMFUL")) do
+    print(aura.name, aura.dispelName)
 end
 ```
 
@@ -4189,7 +6048,7 @@ unit doesn't exist or has no matching auras.
 
 ### `C_UnitAuras.GetAuraDispelTypeColor(type)`
 
-Returns the dispel-type ColorMixin for an aura's `dispelName`
+Returns the dispel-type color for an aura's `dispelName`
 (`"Magic"`, `"Curse"`, `"Disease"`, `"Poison"`, `"Bleed"`,
 `"Enrage"`), or the `NONE` color for unknown / nil types.
 
@@ -4201,14 +6060,9 @@ if d and d.dispelName then
 end
 ```
 
-Lookup logic mirrors modern: returns `_G["DEBUFF_TYPE_<TYPE>_COLOR"]`
-if some addon has already wrapped the entry as a ColorMixin global,
-otherwise falls back to a plain `{r, g, b, a}` table decoded from
-the embedded `GlobalColor.dbc` snapshot
-([`UI::ColorData`](https://github.com/brues-code/WrathClassicAPI/blob/v1.9.1/src/ui/ColorData.h)). The `Enrage` row is a
-ClassicAPI extension carried in the same data file — Blizzard
-dropped it from `GlobalColor.dbc` in BC Classic, so we re-add it
-so consumers don't get the `NONE` fallback for enrage debuffs.
+Returns `_G["DEBUFF_TYPE_<TYPE>_COLOR"]` when that global is a table (for
+example a ColorMixin an addon set up); otherwise a plain
+`{r, g, b, a}` table with the game's color for that type.
 
 ### `AuraData` table shape
 
@@ -4216,39 +6070,203 @@ Fields populated with real data:
 
 | Field | Type | Notes |
 |-------|------|-------|
-| `name` | string | Locale-resolved spell name from `Spell.dbc`. |
+| `name` | string | Locale-resolved spell name. |
 | `icon` | string | Full texture path (e.g. `Interface\Icons\Spell_Holy_Renew`). |
-| `applications` | number | Stack count; `0` for an aura that doesn't stack (matches the modern call's value for non-stacking auras). |
+| `applications` | number | Stack count; `0` for an aura that doesn't stack. |
 | `spellId` | number | Spell ID. |
 | `dispelName` | string\|nil | `"Magic"`, `"Curse"`, `"Disease"`, `"Poison"`, `"Bleed"`, `"Enrage"`, or `nil` for none. |
 | `isHelpful` | boolean | True for buffs. |
 | `isHarmful` | boolean | True for debuffs (`= not isHelpful`). |
 | `duration` | number | Total duration in seconds, `0` for infinite. |
-| `expirationTime` | number | Absolute `GetTime()` epoch when the aura ends, `0` for infinite. |
-| `sourceUnit` | string\|nil | Unit token of the caster (`"player"`, `"target"`, `"partyN"`, `"pet"`, etc.), or `nil` if no caster GUID. |
-| `isFromPlayerOrPlayerPet` | boolean | True iff `sourceUnit == "player"` or `"pet"`. |
-| `isStealable` | boolean | True iff the local player can Spellsteal this aura off `unit` right now — same predicate the engine's `Script_UnitAura` uses for its 9th return. Always `false` for non-mages, self-auras, non-magic dispel types, and friendly targets. |
-| `timeMod` | number | Always `1` (3.3.5 doesn't expose per-aura time-mod). |
+| `expirationTime` | number | The `GetTime()` value when the aura ends, `0` for infinite. |
+| `sourceUnit` | string\|nil | Unit token of the caster (`"player"`, `"target"`, `"partyN"`, `"pet"`, etc.), or `nil` if no token names the caster. |
+| `isFromPlayerOrPlayerPet` | boolean | True when a player cast the aura, or a unit a player controls or summoned (a pet, guardian, totem or vehicle) — any player, not only you. |
+| `isStealable` | boolean | True when you can Spellsteal this aura off `unit` right now. Always `false` if you have no Spellsteal, and for debuffs, your own auras, and auras on units you can't attack. |
+| `isRaid` | boolean | True when the aura passes the `RAID` [filter](#filters): a buff you can cast on others, or a debuff you can dispel. |
+| `canActivePlayerDispel` | boolean | True for a debuff you can dispel. |
+| `auraInstanceID` | number | The aura's [instance ID](#aura-instance-ids). |
 
-Shape-parity defaults — fields the modern `AuraData` carries that have no
-3.3.5 source, returned with a sensible default so consumers don't read `nil`:
+Fields with fixed values:
 
 | Field | Value |
 |-------|-------|
-| `points` | `{}` (3.3.5 doesn't expose per-effect aura values) |
+| `timeMod` | `1` |
+| `points` | `{}` |
 | `isBossAura` | `false` |
 | `isNameplateOnly` | `false` |
 | `nameplateShowAll` | `false` |
 | `nameplateShowPersonal` | `false` |
 | `hideOnPartyFrames` | `false` |
 | `canApplyAura` | `false` |
-| `canActivePlayerDispel` | `false` |
-| `isRaid` | `false` |
 | `isTankRoleAura`, `isHealerRoleAura`, `isDPSRoleAura` | `false` |
 
-`auraInstanceID` is omitted (reads as `nil`): 3.3.5 has no per-application
-instance-ID system, and the companion calls that would make one meaningful
-don't exist here.
+### Aura instance IDs
+
+Every aura on a unit has an instance ID: a number that names that one
+application of the aura. The ID stays the same while the aura is on the unit,
+also when its stacks or duration change. An aura that is removed and applied
+again gets a new ID. IDs are never used twice.
+
+| Function | Description |
+|---|---|
+| `C_UnitAuras.GetAuraDataByAuraInstanceID(unit, auraInstanceID)` | Returns the [`AuraData`](#auradata-table-shape) of the aura, or `nil` when the unit has no aura with that ID. |
+| `C_UnitAuras.GetUnitAuraInstanceIDs(unit, filter[, maxCount[, sortRule[, sortDirection]]])` | Returns a table of the instance IDs of the auras that `GetUnitAuras` returns, in the same order. |
+| `C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, auraInstanceID, filter)` | Returns `true` when the aura does not pass the [filter](#filters), or when the unit has no aura with that ID. |
+
+A missing or wrong argument raises a usage error.
+
+### `UNIT_AURA_DELTA`
+
+`UNIT_AURA_DELTA(unitTarget, updateInfo)` tells you which auras changed on a
+unit, so you can update only those. It fires at most once per frame for each
+unit whose auras changed, after the frame's `OnUpdate` scripts. It fires for
+every unit token that names the unit, the same tokens `UNIT_AURA` uses. The
+stock `UNIT_AURA` event does not change.
+
+`updateInfo` is a table:
+
+| Field | Type | Description |
+|---|---|---|
+| `isFullUpdate` | boolean | `true` when you must read all the unit's auras again. Then the other fields are `nil`. |
+| `addedAuras` | table\|nil | The [`AuraData`](#auradata-table-shape) of each aura added to the unit. |
+| `updatedAuraInstanceIDs` | table\|nil | The instance IDs of the auras whose stacks, duration or other values changed. |
+| `removedAuraInstanceIDs` | table\|nil | The instance IDs of the auras removed from the unit. |
+
+A list is `nil` when it would be empty. A unit that comes into view gets an
+update with `isFullUpdate` set. All the tokens of one unit get the same
+`updateInfo` table in one frame.
+
+```lua
+local buffs = {}
+
+local f = CreateFrame("Frame")
+f:RegisterUnitEvent("UNIT_AURA_DELTA", "player")
+f:SetScript("OnEvent", function(_, _, unit, info)
+    if info.isFullUpdate then
+        wipe(buffs)
+        for _, aura in ipairs(C_UnitAuras.GetUnitAuras(unit, "HELPFUL")) do
+            buffs[aura.auraInstanceID] = aura
+        end
+        return
+    end
+    for _, aura in ipairs(info.addedAuras or {}) do
+        if not C_UnitAuras.IsAuraFilteredOutByInstanceID(unit, aura.auraInstanceID, "HELPFUL") then
+            buffs[aura.auraInstanceID] = aura
+        end
+    end
+    for _, id in ipairs(info.updatedAuraInstanceIDs or {}) do
+        if buffs[id] then
+            buffs[id] = C_UnitAuras.GetAuraDataByAuraInstanceID(unit, id)
+        end
+    end
+    for _, id in ipairs(info.removedAuraInstanceIDs or {}) do
+        buffs[id] = nil
+    end
+end)
+```
+
+---
+
+## Voice Chat
+
+Text to speech, spoken with the voices installed on the computer.
+
+### `C_VoiceChat.GetTtsVoices()` / `GetRemoteTtsVoices()`
+
+Returns an array of the installed text-to-speech voices. Each entry is
+`{ voiceID = number, name = string }`. The first voice has `voiceID` `0`.
+The array is empty when the computer has no speech engine. Both functions
+return the same voices, because all speech plays on this computer.
+
+When the installed voices change, a call fires
+`VOICE_CHAT_TTS_VOICES_UPDATE`.
+
+### `C_VoiceChat.SpeakText(voiceID, text, rate, volume [, overlap])`
+
+Speaks `text` with the voice `voiceID`.
+
+- `rate` is from `-10` (slowest) to `10` (fastest); `0` is normal.
+  `volume` is from `0` to `100`. Values outside these ranges are clamped.
+  `Constants.TTSConstants` holds the limits and the defaults.
+- Without `overlap`, the text replaces the speech that is playing. With
+  `overlap` `true`, the text plays at the same time as other speech.
+- `text` can contain SAPI XML tags, for example
+  `<bookmark mark="name"/>`, `<silence msec="500"/>` or
+  `<rate absspeed="5">`.
+- Empty text speaks nothing and fires no event.
+
+Each call gets a new utterance ID. The events give the ID of the speech
+they are about:
+
+| Event | Payload | When |
+|---|---|---|
+| `VOICE_CHAT_TTS_SPEAK_TEXT_UPDATE` | `status, utteranceID` | at once, with `status` `Enum.VoiceTtsStatusCode.InputTextEnqueued` |
+| `VOICE_CHAT_TTS_PLAYBACK_STARTED` | `utteranceID` | the speech starts to play |
+| `VOICE_CHAT_TTS_PLAYBACK_BOOKMARK` | `utteranceID, bookmarkName` | the speech reaches a `<bookmark>` tag |
+| `VOICE_CHAT_TTS_PLAYBACK_FINISHED` | `utteranceID` | the speech has played to its end |
+| `VOICE_CHAT_TTS_PLAYBACK_FAILED` | `utteranceID, status` | the speech cannot play: `status` is `EngineAllocationFailed` (no speech engine), `InvalidArgument` (no voice with that ID) or `InternalError` |
+
+Speech that is replaced or stopped fires no more events.
+
+### `C_VoiceChat.StopSpeakingText()`
+
+Stops all speech that is playing.
+
+```lua
+local voices = C_VoiceChat.GetTtsVoices()
+if voices[1] then
+    C_VoiceChat.SpeakText(voices[1].voiceID, "Pull in five seconds", 0, 100)
+end
+```
+
+### `C_TTSSettings`
+
+The saved text-to-speech settings. `C_VoiceChat.SpeakText` does not read
+them: an addon that narrates reads them and passes them to `SpeakText`.
+
+There are two sets of settings, one for the account and one for each
+character. The CVar `TTSUseCharacterSettings` (default `0`, saved per
+character) selects the set: `0` the account's, `1` the character's. Every
+function below reads and changes the selected set, and every change is
+saved at once.
+
+| Function | Returns / does |
+|---|---|
+| `GetSpeechRate()` / `SetSpeechRate(newVal)` | The rate, from `-10` to `10` (default `0`). A value outside the range changes nothing. |
+| `GetSpeechVolume()` / `SetSpeechVolume(newVal)` | The volume, from `0` to `100` (default `100`). A value outside the range changes nothing. |
+| `GetVoiceOptionID(voiceType)` / `SetVoiceOption(voiceType, voiceID)` | The voice for `Enum.TtsVoiceType.Standard` or `Alternate`. Set changes nothing for a `voiceID` that no installed voice has. |
+| `GetVoiceOptionName(voiceType)` / `SetVoiceOptionName(voiceType, voiceName)` | The same voice by its name, as `C_VoiceChat.GetTtsVoices` gives it. |
+| `GetSetting(setting)` / `SetSetting(setting [, newVal])` | A switch of `Enum.TtsBoolSetting`. |
+| `GetChatTypeEnabled(chatName)` / `SetChatTypeEnabled(chatName [, newVal])` | Whether messages of a chat type are narrated, by its name without `CHAT_MSG_` (for example `"SAY"`). |
+| `GetChannelEnabled(channelInfo)` / `SetChannelEnabled(channelInfo [, newVal])` | Whether a chat channel is narrated. `channelInfo` is a table with `channelType`, and `zoneChannelID` for a zone channel (`channelType` `1`) or `name` for another. |
+| `SetChannelKeyEnabled(channelKey [, newVal])` | The same, by the channel's key: `"1:<zoneChannelID>"` for a zone channel, `"<channelType>:<name>"` for another. |
+| `SetDefaultSettings()` | Sets the selected set back to the defaults. |
+| `GetCharacterSettingsSaved()` / `MarkCharacterSettingsSaved()` | A flag for the character that an addon sets once it has saved the character's settings. |
+| `ShouldOverrideMessage(language, messageText)` | `true` when the player cannot read `language` (a language ID from a chat event), so the message shows in a form different from the sent text. `false` for language `0`. |
+
+A missing `newVal` is `false`.
+
+The defaults:
+
+- Voices: the first installed voice is the standard voice and the second
+  is the alternate voice.
+- Switches: `PlaySoundSeparatingChatLineBreaks`, `AddCharacterNameToSpeech`,
+  `PlayActivitySoundWhenNotFocused` and `AlternateSystemVoice` on;
+  `NarrateMyMessages` off.
+- Chat types on: `SYSTEM`, `SAY`, `PARTY`, `PARTY_LEADER`, `RAID`,
+  `RAID_LEADER`, `RAID_WARNING`, `GUILD`, `OFFICER`, `YELL`, `WHISPER`,
+  `EMOTE`, `LOOT`, `MONEY`, `CURRENCY`, `ACHIEVEMENT`, `GUILD_ACHIEVEMENT`,
+  `BN_WHISPER`, `INSTANCE_CHAT`, `INSTANCE_CHAT_LEADER` and
+  `ENCOUNTER_EVENT`. The other chat types are `MONSTER_SAY`,
+  `MONSTER_YELL`, `MONSTER_EMOTE`, `MONSTER_WHISPER`, `RAID_BOSS_EMOTE`,
+  `RAID_BOSS_WHISPER`, `CHANNEL`, `AFK`, `DND`, `BN`,
+  `BN_WHISPER_INFORM` and `VOICE_TEXT`. Other names are always off.
+- No channels.
+
+```lua
+local voiceID = C_TTSSettings.GetVoiceOptionID(Enum.TtsVoiceType.Standard)
+C_VoiceChat.SpeakText(voiceID, "Hello", C_TTSSettings.GetSpeechRate(), C_TTSSettings.GetSpeechVolume())
+```
 
 ---
 
@@ -4310,13 +6328,15 @@ The functions below look up the virtual frame templates
 (`<Frame virtual="true">` and others) that `inherits=` and the template
 argument of `CreateFrame` use.
 
-### `C_XMLUtil.DoesTemplateExist(templateName)`
+### `DoesTemplateExist(templateName)` / `C_XMLUtil.DoesTemplateExist(templateName)`
 
 Returns `true` if a virtual frame template of that name is registered,
-`false` otherwise. Case-insensitive.
+`false` otherwise. Case-insensitive. A `templateName` that is not a
+string raises `Usage: DoesTemplateExist("template")` (the
+`C_XMLUtil` form: `Usage: C_XMLUtil.DoesTemplateExist("name")`).
 
 ```lua
-C_XMLUtil.DoesTemplateExist("UIPanelButtonTemplate")  -- true
+DoesTemplateExist("UIPanelButtonTemplate")            -- true
 C_XMLUtil.DoesTemplateExist("NopeNotReal")            -- false
 ```
 
@@ -4361,12 +6381,12 @@ print(templates[1].name, templates[1].type)        -- FriendsFrameTabTemplate  B
 
 ### `LE_EXPANSION_*`
 
-Numeric constants for the modern Blizzard expansion enum, matching
-`Enum.ExpansionLevel`:
+Numeric expansion constants, matching `Enum.ExpansionLevel`:
 
 | Constant | Value |
 |----------|-------|
-| `LE_EXPANSION_LEVEL_CURRENT` | 2 (fixed for this WotLK build) |
+| `LE_EXPANSION_LEVEL_CURRENT` | 2 (Wrath of the Lich King) |
+| `LE_EXPANSION_LEVEL_PREVIOUS` | 1 (The Burning Crusade) |
 | `LE_EXPANSION_CLASSIC` | 0 |
 | `LE_EXPANSION_BURNING_CRUSADE` | 1 |
 | `LE_EXPANSION_WRATH_OF_THE_LICH_KING` | 2 |
@@ -4397,8 +6417,8 @@ The `groupType` values for [`IsInGroup`](#isingroupgrouptype) and
 
 ## Behavioral extensions
 
-WrathClassicAPI changes the behavior of two existing engine functions
-without changing their signatures. Existing callers see the new
+WrathClassicAPI changes how some existing parts of the game behave,
+without changing any function's signature. Existing callers see the new
 behavior automatically.
 
 ### `GetItemInfo` — auto cache warmup
@@ -4413,15 +6433,10 @@ as modern WoW (5.4+).
 
 ### `GameTooltip:SetSpellByID` — works for unknown spells
 
-3.3.5's stock `SetSpellByID` gates tooltip building on a spellbook+
-petbar walk and silently no-ops for any spell not in those
-displayable structures (profession recipes, item-granted spells,
-anything else the engine tracks only in the player-spell bitmap).
-We hook the gate function to allow any non-zero spellID — matches
-modern WoW (5.4+) where Blizzard removed the gate. The downstream
-tooltip builder handles unknown spells gracefully: it produces a
-static tooltip from `Spell.dbc` with no player-specific state
-(cooldown remaining, charges) filled in.
+`SetSpellByID` shows a tooltip for any spell ID, including spells you
+don't know and spells the spellbook doesn't list (profession recipes,
+item-granted spells). For a spell you don't know, the tooltip has no
+player-specific lines such as the cooldown remaining.
 
 ```lua
 -- Works for any valid spellID, even if the player hasn't learned it:
@@ -4430,28 +6445,32 @@ GameTooltip:SetSpellByID(2657)  -- Smelt Copper — populates even on a non-mine
 GameTooltip:Show()
 ```
 
+### Copy and paste keep every character
+
+Ctrl+C, Ctrl+X and Ctrl+V in edit boxes, and `CopyToClipboard`, keep
+every character, whatever the language of Windows: Cyrillic, Chinese,
+Korean, accented letters and symbols copy and paste as they are, not as
+`?`.
+
 ---
 
 ## Argument shapes
 
 ### `itemLocation`
 
-Three accepted forms for any `C_Item.*` call without the `ByID`
-suffix:
+Accepted forms for any `C_Item.*` call without the `ByID` suffix — an
+`ItemLocation` object or a plain table with the same fields, or an item
+GUID string:
 
 ```lua
-{ equipmentSlotIndex = N }       -- character-pane slot, 1..19
-{ bagID = 0, slotIndex = N }     -- backpack slot, 1..16
-{ bagID = 1..4, slotIndex = N }  -- equipped bag at INVSLOT_BAG1+bagID-1, slot 1..bag size
-"0xHHHHHHHHLLLLLLLL"             -- engine GUID string (with or without "0x" prefix)
+{ equipmentSlotIndex = N }        -- character-pane slot, 1..19
+{ bagID = 0, slotIndex = N }      -- backpack slot, 1..16
+{ bagID = 1..4, slotIndex = N }   -- equipped bag, slot 1..bag size
+{ bagID = -2, slotIndex = N }     -- keyring, 1..32
+{ bagID = -1, slotIndex = N }     -- bank, 1..28 (bank open)
+{ bagID = 5..11, slotIndex = N }  -- bank bag, slot 1..bag size (bank open)
+"0xHHHHHHHHLLLLLLLL"              -- item GUID string (with or without "0x" prefix)
 ```
 
-Non-supported in this build:
-
-- Negative `bagID` (keyring, bank) — these correspond to slots
-  outside the standard equipment+bag range and use different invMgr
-  paths in the engine. Add when an addon actually needs it; deferred
-  per [TODO §3](https://github.com/brues-code/WrathClassicAPI/blob/v1.9.1/TODO.md).
-- Non-item GUIDs — `C_Item.*` calls type-check the GUID against
-  `TYPEMASK_ITEM | TYPEMASK_CONTAINER`, so a unit/player GUID
-  passed here returns `nil` (the wrong thing for the call type).
+Bank slots resolve only while the bank window is open. A GUID of something
+other than an item resolves to no item.
