@@ -30,6 +30,8 @@ Conventions:
 - [Camera](#camera)
   - [Field of view (`cameraFov`)](#field-of-view-camerafov)
   - [Indirect visibility (`cameraIndirectVisibility`)](#indirect-visibility-cameraindirectvisibility)
+- [Character List](#character-list)
+  - [`SaveCharacterOrder(translationTable)`](#savecharacterordertranslationtable)
 - [Chat Bubbles](#chat-bubbles)
   - [`C_ChatBubbles.GetAllChatBubbles([includeForbidden])`](#c_chatbubblesgetallchatbubblesincludeforbidden)
 - [Client](#client)
@@ -151,6 +153,13 @@ Conventions:
   - [`C_Item.GetItemSpell(item)`](#c_itemgetitemspellitem)
   - [`GetInventoryItemRepairCost(invSlot)`](#getinventoryitemrepaircostinvslot)
   - [`ContinuableContainer`](#continuablecontainer)
+- [Login](#login)
+  - [Cached credentials](#cached-credentials)
+  - [`C_Login.Login(accountName, passwordEditBox)`](#c_loginloginaccountname-passwordeditbox)
+  - [`C_Login.CachedLogin(accountName)`](#c_logincachedloginaccountname)
+  - [`C_Login.GetCachedCredentials()`](#c_logingetcachedcredentials)
+  - [`C_Login.GetLastLoginTime(accountName)`](#c_logingetlastlogintimeaccountname)
+  - [`C_Login.DeleteCachedCredentials(accountName)`](#c_logindeletecachedcredentialsaccountname)
 - [Loss of Control](#loss-of-control)
   - [`C_LossOfControl.GetActiveLossOfControlDataCount()` / `GetActiveLossOfControlDataCountByUnit(unitToken)`](#c_lossofcontrolgetactivelossofcontroldatacount--getactivelossofcontroldatacountbyunitunittoken)
   - [`C_LossOfControl.GetActiveLossOfControlData(index)` / `GetActiveLossOfControlDataByUnit(unitToken, index)`](#c_lossofcontrolgetactivelossofcontroldataindex--getactivelossofcontroldatabyunitunittoken-index)
@@ -456,6 +465,39 @@ a ceiling.
 
 ```lua
 SetCVar("cameraIndirectVisibility", 1)
+```
+
+---
+
+## Character List
+
+For login-screen code (GlueXML); not available in the world.
+
+### `SaveCharacterOrder(translationTable)`
+
+Saves the order of the character list for the current realm.
+
+- `translationTable` — one entry for each character. Entry `i` is the
+  index (as `GetCharacterInfo` takes it) of the character shown at
+  position `i`.
+
+Saves nothing unless the table has a valid index for every character.
+The list on screen does not change: the order applies the next time the
+character list loads, for example after **Change Realm** or after
+leaving the world. From then on, `GetCharacterInfo(1)` is the first
+character in the saved order, and `SelectCharacter`, `DeleteCharacter`
+and `EnterWorld` use the same indices.
+
+The last character that entered the world is selected when the list
+loads, also after the order changes. Characters that are not in the
+saved order, such as a new character, come after the saved ones.
+
+The order is saved per realm in
+`WTF\Account\<ACCOUNT>\character-list-order.txt`.
+
+```lua
+-- After a drag-to-reorder: translationTable[i] is the index shown at i.
+SaveCharacterOrder(translationTable)
 ```
 
 ---
@@ -1052,6 +1094,19 @@ A missing `name` or `index`, or one of the wrong type, raises the call's
 usage error, for example
 `bad argument #1 to '?' (Usage: local value = C_CVar.GetCVarBool(name))`.
 A name that isn't a cvar is not an error. A console command isn't a cvar.
+
+**Interface Options.** The AddOns tab of Interface Options has a
+**WrathClassicAPI** page. It lists every cvar that WrathClassicAPI adds,
+in sections, with what it does, its default and its value. An on/off cvar
+has a check box, a cvar with a few named values has a dropdown, and any other
+cvar has a box: type a value and press Enter. The change is immediate, and
+Okay and Cancel do not undo it. A value that differs from its default shows
+in green, with a button that sets that cvar back to its default. **Defaults**
+sets every cvar on the page back to its default. The search box shows only
+the cvars whose name or description holds the text. A value that holds
+control characters, such as that of `nameplateStackingTypes`, shows each one
+as `\N` (its byte value) and can't be changed on the page. The page is in
+English only.
 
 ### `C_CVar.GetCVar(name)` / `C_CVar.SetCVar(name, value [, scriptCVar])` / `C_CVar.GetCVarDefault(name)` / `C_CVar.RegisterCVar(name [, value])`
 
@@ -2667,6 +2722,107 @@ end)
 
 If the server has no such item for one of the added items, the callback
 never runs.
+
+---
+
+## Login
+
+These functions log in from the login screen and keep cached credentials, so
+that a player can log in again without the password. They are available only
+on the login screen. In the world, `C_Login` does not exist.
+
+### Cached credentials
+
+Cached credentials are not the password. They are a hash that the game makes
+from the account name and the password, and the login server accepts it in
+place of the password. The hash cannot log in to a different server, and it
+does not show the password. Anyone who reads the hash can still log in to
+this server with it.
+
+The game caches the credentials of an account only after a login with a typed
+password succeeds. The login must also remember the account name: after the
+login call, `GetSavedAccountName()` must return that account. The "Remember
+account name" check box on the login screen sets this name. If the login
+fails, the game caches nothing. If the cached credentials are already
+correct, the game does not write them again.
+
+Each realmlist has its own cached credentials. The realmlist is the address
+in `realmlist.wtf`, not the realm name. An account that has cached
+credentials on one realmlist does not show on a different realmlist.
+
+Cached credentials are kept in the Windows Credential Manager, under
+"Generic Credentials", with names that start with `WrathClassicAPI/SRP6/`.
+Windows encrypts them for your Windows user. Other Windows users cannot read
+them. Programs that run as your Windows user can read them. You can remove
+them there, or with `C_Login.DeleteCachedCredentials`.
+
+Accounts that log in with an email address (`name@example.com`) are not
+cached.
+
+### `C_Login.Login(accountName, passwordEditBox)`
+
+Logs in with `accountName` and the text of the edit box `passwordEditBox`.
+The function reads the password from the edit box and then empties the edit
+box. The password does not go through Lua as a string.
+
+If the account name or the password is empty, the login screen shows the
+usual error. If `accountName` is not a string or `passwordEditBox` is not an
+edit box, the call is an error.
+
+```lua
+function AccountLogin_Login()
+    C_Login.Login(AccountLoginAccountEdit:GetText(), AccountLoginPasswordEdit)
+    if AccountLoginSaveAccountName:GetChecked() then
+        SetSavedAccountName(AccountLoginAccountEdit:GetText())
+    else
+        SetSavedAccountName("")
+    end
+end
+```
+
+### `C_Login.CachedLogin(accountName)`
+
+Logs in with the cached credentials of `accountName` on the current
+realmlist. The login screen shows the same dialogs as for a typed login. If
+the account has no cached credentials, nothing occurs.
+
+```lua
+C_Login.CachedLogin(self.account)
+```
+
+### `C_Login.GetCachedCredentials()`
+
+Returns a table with the names of the accounts that have cached credentials
+on the current realmlist. The names are in upper case and in alphabetical
+order. If there are none, the table is empty.
+
+```lua
+for _, account in ipairs(C_Login.GetCachedCredentials()) do
+    print(account)
+end
+```
+
+### `C_Login.GetLastLoginTime(accountName)`
+
+Returns the time of the last login of `accountName` on the current
+realmlist, in seconds since 1970-01-01 UTC. The game records this time for
+each login that succeeds with an account that has cached credentials. The
+time comes from the clock of your computer. If no time is recorded, the
+function returns `nil`.
+
+The time is kept in the Windows registry of your Windows user, under
+`HKEY_CURRENT_USER\Software\WrathClassicAPI\CachedLogins`.
+`C_Login.DeleteCachedCredentials` also removes the time.
+
+### `C_Login.DeleteCachedCredentials(accountName)`
+
+Removes the cached credentials of `accountName` on the current realmlist.
+The case of `accountName` is not important. If the account has no cached
+credentials, nothing occurs.
+
+```lua
+C_Login.DeleteCachedCredentials("OLDACCOUNT")
+```
 
 ---
 
