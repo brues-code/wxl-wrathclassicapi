@@ -23,10 +23,20 @@ Conventions:
 
 ## Contents
 
+- [Action Bar](#action-bar)
+  - [`C_ActionBar` action reads](#c_actionbar-action-reads)
+  - [`C_ActionBar` pages and bonus bars](#c_actionbar-pages-and-bonus-bars)
+  - [Special bar events](#special-bar-events)
+  - [Range and usable events](#range-and-usable-events)
+  - [Action bar globals](#action-bar-globals)
+  - [`ActionButtonUseKeyDown`](#actionbuttonusekeydown)
+  - [`C_ActionBar` spell and pet action search](#c_actionbar-spell-and-pet-action-search)
 - [AddOns](#addons)
   - [`C_AddOns.GetAddOnLocalTable(name)`](#c_addonsgetaddonlocaltablename)
   - [`C_AddOns.IsAddOnLoaded(name)`](#c_addonsisaddonloadedname)
   - [`C_AddOns.GetAddOnOptionalDependencies(name)`](#c_addonsgetaddonoptionaldependenciesname)
+- [Buttons](#buttons)
+  - [`Button:SetEnabled([enabled])`](#buttonsetenabledenabled)
 - [Camera](#camera)
   - [Field of view (`cameraFov`)](#field-of-view-camerafov)
   - [Indirect visibility (`cameraIndirectVisibility`)](#indirect-visibility-cameraindirectvisibility)
@@ -53,6 +63,28 @@ Conventions:
   - [`C_Container.MoveItem(srcBag, srcSlot, dstBag, dstSlot, count)`](#c_containermoveitemsrcbag-srcslot-dstbag-dstslot-count)
   - [`C_Container.GetContainerItemRepairCost(bagID, slot)`](#c_containergetcontaineritemrepaircostbagid-slot)
   - [`C_Container.CalculateTotalNumberOfFreeBagSlots()`](#c_containercalculatetotalnumberoffreebagslots)
+  - [`Enum.BagIndex`](#enumbagindex)
+  - [`C_Container.GetContainerNumSlots(bagID)`](#c_containergetcontainernumslotsbagid)
+  - [`C_Container.GetContainerItemInfo(bagID, slot)`](#c_containergetcontaineriteminfobagid-slot)
+  - [`C_Container.GetContainerItemID` / `HasContainerItem` / `GetContainerItemLink`](#c_containergetcontaineritemidbagid-slot--hascontaineritembagid-slot--getcontaineritemlinkbagid-slot)
+  - [`C_Container.GetContainerItemDurability(bagID, slot)`](#c_containergetcontaineritemdurabilitybagid-slot)
+  - [`C_Container.GetContainerItemGems(bagID, slot)`](#c_containergetcontaineritemgemsbagid-slot)
+  - [`C_Container.GetContainerItemQuestInfo(bagID, slot)`](#c_containergetcontaineritemquestinfobagid-slot)
+  - [`C_Container.GetContainerItemCooldown` / `GetItemCooldown`](#c_containergetcontaineritemcooldownbagid-slot--getitemcooldownitemid)
+  - [`C_Container.GetContainerNumFreeSlots` / `GetContainerFreeSlots`](#c_containergetcontainernumfreeslotsbagid--getcontainerfreeslotsbagid)
+  - [`C_Container.ContainerIDToInventoryID(bagID)`](#c_containercontaineridtoinventoryidbagid)
+  - [`C_Container.GetBagName(bagID)`](#c_containergetbagnamebagid)
+  - [`C_Container.GetContainerItemPurchaseInfo(bagID, slot, isEquipped)`](#c_containergetcontaineritempurchaseinfobagid-slot-isequipped)
+  - [`C_Container.GetContainerItemPurchaseItem` / `GetContainerItemPurchaseCurrency`](#c_containergetcontaineritempurchaseitembagid-slot-index-isequipped--getcontaineritempurchasecurrencybagid-slot-index-isequipped)
+  - [`C_Container.ContainerRefundItemPurchase(bagID, slot [, isEquipped])`](#c_containercontainerrefunditempurchasebagid-slot--isequipped)
+  - [`C_Container.PickupContainerItem(bagID, slot)`](#c_containerpickupcontaineritembagid-slot)
+  - [`C_Container.SplitContainerItem(bagID, slot, amount)`](#c_containersplitcontaineritembagid-slot-amount)
+  - [`C_Container.UseContainerItem(bagID, slot [, unitToken, bankType, reagentBankOpen])`](#c_containerusecontaineritembagid-slot--unittoken-banktype-reagentbankopen)
+  - [`C_Container.SocketContainerItem(bagID, slot)`](#c_containersocketcontaineritembagid-slot)
+  - [`C_Container.ShowContainerSellCursor(bagID, slot)`](#c_containershowcontainersellcursorbagid-slot)
+  - [`C_Container.SetBagPortraitTexture(texture, bagID)`](#c_containersetbagportraittexturetexture-bagid)
+  - [`C_Container.SetItemSearch(searchString)`](#c_containersetitemsearchsearchstring)
+  - [`C_Container.IsContainerFiltered(bagID)`](#c_containeriscontainerfilteredbagid)
 - [Cooldown](#cooldown)
   - [`Cooldown` frame methods](#cooldown-frame-methods)
   - [Countdown numbers](#countdown-numbers)
@@ -91,6 +123,7 @@ Conventions:
   - [`QUEST_TURNED_IN` event](#quest_turned_in-event)
   - [`QUEST_REMOVED` event](#quest_removed-event)
   - [`BAG_UPDATE_DELAYED` event](#bag_update_delayed-event)
+  - [`INVENTORY_SEARCH_UPDATE` event](#inventory_search_update-event)
   - [`PLAYER_SWING` event](#player_swing-event)
   - [`PLAYER_SWING_RANGE_UPDATE` event](#player_swing_range_update-event)
   - [`SOUNDKIT_FINISHED` event](#soundkit_finished-event)
@@ -151,6 +184,30 @@ Conventions:
   - [`C_Item.IsLocked(itemLocation)`](#c_itemislockeditemlocation)
   - [`C_Item.IsBound(itemLocation)`](#c_itemisbounditemlocation)
   - [`C_Item.GetItemSpell(item)`](#c_itemgetitemspellitem)
+  - [`C_Item.GetItemIDForItemInfo(item)`](#c_itemgetitemidforiteminfoitem)
+  - [`C_Item.GetItemFamily(item)`](#c_itemgetitemfamilyitem)
+  - [Item checks](#item-checks)
+  - [`C_Item.GetItemUniqueness(item)` / `GetItemUniquenessByID(item)`](#c_itemgetitemuniquenessitem--getitemuniquenessbyiditem)
+  - [`C_Item.GetItemGem(link, index)` / `GetItemGemID(item, index)`](#c_itemgetitemgemlink-index--getitemgemiditem-index)
+  - [`C_Item.GetItemNumSockets(item)` / `GetItemNumAddedSockets(item)`](#c_itemgetitemnumsocketsitem--getitemnumaddedsocketsitem)
+  - [`C_Item.GetItemQualityColor(quality)`](#c_itemgetitemqualitycolorquality)
+  - [`C_Item.GetItemClassInfo(classID)` / `GetItemSubClassInfo(classID, subClassID)`](#c_itemgetitemclassinfoclassid--getitemsubclassinfoclassid-subclassid)
+  - [`C_Item.GetItemInventorySlotInfo(inventoryType)` / `GetItemInventorySlotKey(inventoryType)`](#c_itemgetiteminventoryslotinfoinventorytype--getiteminventoryslotkeyinventorytype)
+  - [`C_Item.GetItemSetInfo(setID)`](#c_itemgetitemsetinfosetid)
+  - [`C_Item.GetItemCount(item [, includeBank, includeUses])`](#c_itemgetitemcountitem--includebank-includeuses)
+  - [`C_Item.GetStackCount(itemLocation)`](#c_itemgetstackcountitemlocation)
+  - [`C_Item.IsEquippedItem(item)` / `IsEquippedItemType(type)`](#c_itemisequippeditemitem--isequippeditemtypetype)
+  - [`C_Item.IsUsableItem(item)`](#c_itemisusableitemitem)
+  - [`C_Item.IsCurrentItem(item)`](#c_itemiscurrentitemitem)
+  - [`C_Item.IsItemInRange(item, unit)`](#c_itemisiteminrangeitem-unit)
+  - [`C_Item.UseItemByName(item [, target])`](#c_itemuseitembynameitem--target)
+  - [`C_Item.EquipItemByName(item [, slot])`](#c_itemequipitembynameitem--slot)
+  - [`C_Item.PickupItem(item)`](#c_itempickupitemitem)
+  - [`C_Item.DropItemOnUnit(unit)`](#c_itemdropitemonunitunit)
+  - [`C_Item.LockItem(itemLocation)` / `UnlockItem(itemLocation)` / `LockItemByGUID(itemGUID)` / `UnlockItemByGUID(itemGUID)`](#c_itemlockitemitemlocation--unlockitemitemlocation--lockitembyguiditemguid--unlockitembyguiditemguid)
+  - [Item confirmations](#item-confirmations)
+  - [`C_Item.CanBeRefunded(itemLocation)`](#c_itemcanberefundeditemlocation)
+  - [Item globals](#item-globals)
   - [`GetInventoryItemRepairCost(invSlot)`](#getinventoryitemrepaircostinvslot)
   - [`ContinuableContainer`](#continuablecontainer)
 - [Login](#login)
@@ -160,14 +217,32 @@ Conventions:
   - [`C_Login.GetCachedCredentials()`](#c_logingetcachedcredentials)
   - [`C_Login.GetLastLoginTime(accountName)`](#c_logingetlastlogintimeaccountname)
   - [`C_Login.DeleteCachedCredentials(accountName)`](#c_logindeletecachedcredentialsaccountname)
+- [Loot History](#loot-history)
+  - [`C_LootHistory.GetNumItems()`](#c_loothistorygetnumitems)
+  - [`C_LootHistory.GetItem(itemIdx)`](#c_loothistorygetitemitemidx)
+  - [`C_LootHistory.GetPlayerInfo(itemIdx, playerIdx)`](#c_loothistorygetplayerinfoitemidx-playeridx)
+  - [`C_LootHistory.SetExpiration(numItemsToSave, secondsToSave)` / `GetExpiration()`](#c_loothistorysetexpirationnumitemstosave-secondstosave--getexpiration)
+  - [`C_LootHistory.CanMasterLoot(itemIdx, playerIdx)` / `GiveMasterLoot(itemIdx, playerIdx)`](#c_loothistorycanmasterlootitemidx-playeridx--givemasterlootitemidx-playeridx)
+  - [`LOOT_HISTORY_*` events](#loot_history_-events)
 - [Loss of Control](#loss-of-control)
   - [`C_LossOfControl.GetActiveLossOfControlDataCount()` / `GetActiveLossOfControlDataCountByUnit(unitToken)`](#c_lossofcontrolgetactivelossofcontroldatacount--getactivelossofcontroldatacountbyunitunittoken)
   - [`C_LossOfControl.GetActiveLossOfControlData(index)` / `GetActiveLossOfControlDataByUnit(unitToken, index)`](#c_lossofcontrolgetactivelossofcontroldataindex--getactivelossofcontroldatabyunitunittoken-index)
   - [`C_LossOfControl.GetActiveLossOfControlDuration(unitToken, index)`](#c_lossofcontrolgetactivelossofcontroldurationunittoken-index)
   - [`LOSS_OF_CONTROL_ADDED` / `LOSS_OF_CONTROL_UPDATE`](#loss_of_control_added--loss_of_control_update)
   - [Loss of control on a spell or action](#loss-of-control-on-a-spell-or-action)
+- [Lua](#lua)
+  - [`xpcall(f, msgh, ...)`](#xpcallf-msgh-)
+  - [`mapvalues(func, ...)`](#mapvaluesfunc-)
+  - [`strsplittable(separators, str [, pieces])`](#strsplittableseparators-str--pieces)
+  - [`strcmputf8i(string1, string2)`](#strcmputf8istring1-string2)
+  - [`table.count(tbl)`](#tablecounttbl)
+  - [`table.create(arraySizeHint [, nodeSizeHint])`](#tablecreatearraysizehint--nodesizehint)
+  - [`C_TableUtil.FindIndexedMismatch(t1, t2)`](#c_tableutilfindindexedmismatcht1-t2)
+  - [Error call stack heights](#error-call-stack-heights)
 - [Macro](#macro)
   - [`GetMacroIcons` / `GetMacroItemIcons` / `GetLooseMacroIcons` / `GetLooseMacroItemIcons`](#getmacroicons--getmacroitemicons--getloosemacroicons--getloosemacroitemicons)
+  - [Macro conditionals](#macro-conditionals)
+  - [Slash commands](#slash-commands)
 - [Mixins](#mixins)
   - [`Mixin(object, ...)` / `CreateFromMixins(...)`](#mixinobject--createfrommixins)
   - [`CreateAndInitFromMixin(mixin, ...)`](#createandinitfrommixinmixin-)
@@ -187,6 +262,11 @@ Conventions:
   - [`C_NamePlate.SetNamePlateSize(width, height)` / `GetNamePlateSize()`](#c_nameplatesetnameplatesizewidth-height--getnameplatesize)
   - [`C_NamePlateManager.SetNamePlateHitTestInsets(type, left, right, top, bottom)` / `GetNamePlateHitTestInsets(type)`](#c_nameplatemanagersetnameplatehittestinsetstype-left-right-top-bottom--getnameplatehittestinsetstype)
   - [`NAME_PLATE_CREATED` / `NAME_PLATE_UNIT_ADDED` / `NAME_PLATE_UNIT_REMOVED` events](#name_plate_created--name_plate_unit_added--name_plate_unit_removed-events)
+- [Numbers](#numbers)
+  - [`BreakUpLargeNumbers(number[, natural])`](#breakuplargenumbersnumber-natural)
+  - [`AbbreviateNumbers(number[, options])`](#abbreviatenumbersnumber-options)
+  - [`AbbreviateLargeNumbers(number[, options])`](#abbreviatelargenumbersnumber-options)
+  - [`C_StringUtil.GetDefaultAbbreviationBreakpoints([locale])`](#c_stringutilgetdefaultabbreviationbreakpointslocale)
 - [Player Info](#player-info)
   - [`C_PlayerInfo.CanUseItem(item)`](#c_playerinfocanuseitemitem)
   - [`C_PlayerInfo.GetAlternateFormInfo()`](#c_playerinfogetalternateforminfo)
@@ -209,6 +289,10 @@ Conventions:
   - [`C_Reputation.GetLastStandingChange()`](#c_reputationgetlaststandingchange)
   - [`FACTION_STANDING_CHANGED` event](#faction_standing_changed-event)
   - [`FactionData` table shape](#factiondata-table-shape)
+- [Secure Calls](#secure-calls)
+  - [`securecallfunction(func, ...)`](#securecallfunctionfunc-)
+  - [`securecallmethod(object, method, ...)`](#securecallmethodobject-method-)
+  - [`secureexecuterange(tbl, func, ...)`](#secureexecuterangetbl-func-)
 - [Soft Targeting](#soft-targeting)
   - [Soft interact (`softinteract` / `anyinteract`)](#soft-interact-softinteract--anyinteract)
   - [Soft enemy and soft friend (`softenemy` / `softfriend` / `anyenemy` / `anyfriend`)](#soft-enemy-and-soft-friend-softenemy--softfriend--anyenemy--anyfriend)
@@ -246,13 +330,27 @@ Conventions:
   - [`C_Spell.IsSelfBuff(spellID)`](#c_spellisselfbuffspellid)
   - [`CanDualWield()`](#candualwield)
   - [`GetSpellBaseCooldown(spell)`](#getspellbasecooldownspell)
-  - [The `"cursor"` target](#the-cursor-target)
+  - [`C_Spell.GetSpellCooldown` / `GetSpellCooldownDuration`](#c_spellgetspellcooldownspellidentifier--getspellcooldowndurationspellidentifier--ignoregcd)
+  - [Ground spells at a unit or the cursor](#ground-spells-at-a-unit-or-the-cursor)
 - [Status Bar](#status-bar)
   - [`StatusBar` fill methods](#statusbar-fill-methods)
   - [`StatusBar` easing](#statusbar-easing)
   - [`StatusBar` timer](#statusbar-timer)
 - [String Util](#string-util)
   - [`C_StringUtil.CreateNumericRuleFormatter()`](#c_stringutilcreatenumericruleformatter)
+  - [`C_StringUtil.CreateAbbreviatedNumberFormatter()`](#c_stringutilcreateabbreviatednumberformatter)
+  - [`C_StringUtil.CreateSecondsFormatter()`](#c_stringutilcreatesecondsformatter)
+  - [`C_StringUtil.EscapeDecimalNonPrintables(text)`](#c_stringutilescapedecimalnonprintablestext)
+  - [`C_StringUtil.EscapeLuaFormatString(text)`](#c_stringutilescapeluaformatstringtext)
+  - [`C_StringUtil.EscapeLuaPatterns(text)`](#c_stringutilescapeluapatternstext)
+  - [`C_StringUtil.EscapeQuotedCodes(text)`](#c_stringutilescapequotedcodestext)
+  - [`C_StringUtil.FloorToNearestString(number)`](#c_stringutilfloortoneareststringnumber)
+  - [`C_StringUtil.RoundToNearestString(number)`](#c_stringutilroundtoneareststringnumber)
+  - [`C_StringUtil.TruncateWhenZero(number)`](#c_stringutiltruncatewhenzeronumber)
+  - [`C_StringUtil.RemoveContiguousSpaces(text, maxAllowedSpaces)`](#c_stringutilremovecontiguousspacestext-maxallowedspaces)
+  - [`C_StringUtil.WrapString(infix[, prefix, suffix])`](#c_stringutilwrapstringinfix-prefix-suffix)
+  - [`C_StringUtil.StripHyperlinks(text[, ...])`](#c_stringutilstriphyperlinkstext-maintaincolor-maintainbrackets-stripnewlines-maintainatlases-maintaintextures)
+  - [`C_StringUtil.StripTextureMarkupForLooseFiles(text)`](#c_stringutilstriptexturemarkupforloosefilestext)
 - [Swing Timer](#swing-timer)
   - [`C_SwingTimer.EnableRangeCheck(swingType, enable)`](#c_swingtimerenablerangecheckswingtype-enable)
   - [`C_SwingTimer.IsTargetWithinSwingRange(swingType)`](#c_swingtimeristargetwithinswingrangeswingtype)
@@ -315,6 +413,8 @@ Conventions:
   - [`UnitShouldDisplaySpellTargetName(unit)` / `PlayerIsSpellTarget(unit)`](#unitshoulddisplayspelltargetnameunit--playerisspelltargetunit)
   - [`UnitGUID("player")`](#unitguidplayer)
   - [`GetPlayerInfoByGUID(guid)`](#getplayerinfobyguidguid)
+  - [`UnitThreatPercentageOfLead(unit, mobGUID)`](#unitthreatpercentageofleadunit-mobguid)
+  - [`UnitThreatLeadSituation(unit, mobGUID)`](#unitthreatleadsituationunit-mobguid)
 - [Unit Auras](#unit-auras)
   - [Filters](#filters)
   - [`C_UnitAuras.GetAuraDataByIndex(unit, index[, filter])`](#c_unitaurasgetauradatabyindexunit-index-filter)
@@ -349,6 +449,180 @@ Conventions:
   - [Copy and paste keep every character](#copy-and-paste-keep-every-character)
 - [Argument shapes](#argument-shapes)
   - [`itemLocation`](#itemlocation)
+
+---
+
+## Action Bar
+
+An action slot is a number from `1` to `144`. Slots `1` to `120` are the
+six pages of the main bar and the bonus bars, `121` to `132` are the bar a
+vehicle, a possessed unit or a special form gives you, and `133` to `144`
+are the totem bar.
+
+### `C_ActionBar` action reads
+
+Each function below takes the slot as `actionID`. A missing argument, or
+one that is not a number from `0` to `4294967295`, raises the usage error.
+For a slot outside `1` to `144`, a function returns nothing unless its
+row says otherwise.
+
+| Function | Returns |
+|---|---|
+| `C_ActionBar.HasAction(actionID)` | `true` when the slot holds an action. A macro that was deleted does not count |
+| `C_ActionBar.GetActionTexture(actionID)` | the icon's texture path; `nil` for an empty slot |
+| `C_ActionBar.GetActionText(actionID)` | the name of the slot's macro or equipment set; nothing for any other action |
+| `C_ActionBar.UsesActionText(actionID)` | `true` when the slot holds a macro or an equipment set |
+| `C_ActionBar.GetSpell(actionID)` | the spell the slot casts: its spell, its macro's spell, its item's use spell or its pet spell. `0` for none, and for a slot outside `1` to `144` |
+| `C_ActionBar.IsItemAction(actionID)` | `true` when the slot holds an item, or a macro that shows an item |
+| `C_ActionBar.GetItemActionOnEquipSpellID(actionID)` | the first spell the slot's item gives while you wear it; `nil` when there is none, the item is not cached yet, or the slot is outside `1` to `144` |
+| `C_ActionBar.GetActionUseCount(actionID)` | how many of the slot's item you carry; `0` when the slot has no item |
+| `C_ActionBar.GetActionDisplayCount(actionID [, maxDisplayCount, replacementString])` | the count text an action button shows (see below) |
+| `C_ActionBar.GetActionCharges(actionID)` | a `SpellChargeInfo` table. No action has charges: `currentCharges`, `maxCharges`, `cooldownStartTime` and `cooldownDuration` are `0`, `chargeModRate` is `1`, `isActive` is `false` |
+| `C_ActionBar.GetActionChargeDuration(actionID)` | a [duration object](#duration) of zero length |
+| `C_ActionBar.GetActionCooldown(actionID)` | a [`SpellCooldownInfo`](#c_spellgetspellcooldownspellidentifier--getspellcooldowndurationspellidentifier--ignoregcd) table: the cooldown of the slot's item, or else of the spell it casts. An item's cooldown has no `activeCategory`, `timeUntilEndOfStartRecovery` or `isOnGCD` |
+| `C_ActionBar.GetActionCooldownDuration(actionID [, ignoreGCD])` | the same cooldown as a duration object. It has zero length when the cooldown is not active, or when `ignoreGCD` is `true` and the cooldown is the global cooldown |
+| `C_ActionBar.IsUsableAction(actionID)` | `isUsable, isLackingResources`. `isUsable` is `true` when you can use the action now. `isLackingResources` is `true` when only your mana, rage, energy or runic power stops you |
+| `C_ActionBar.IsActionInRange(actionID [, target])` | `true` or `false` for whether `target` is in range of the action. Without `target`, the macro's unit or your target is used. `nil` when there is no answer, for example with no target or an action that has no range. `target` is a unit token; any type but a string or a number raises the usage error |
+| `C_ActionBar.HasRangeRequirements(actionID)` | `true` when the action's spell has a minimum or a maximum range |
+| `C_ActionBar.IsCurrentAction(actionID)` | `true` while the action is in progress: its spell is cast or waits for a target, its item is in use, auto attack is on, or its pet mode or order is set |
+| `C_ActionBar.IsAutoRepeatAction(actionID)` | `true` while the action's spell repeats, for example Auto Shot |
+| `C_ActionBar.IsAttackAction(actionID)` | `true` when the action is the melee Attack |
+| `C_ActionBar.IsEquippedAction(actionID)` | `true` when you wear the action's item |
+| `C_ActionBar.IsConsumableAction(actionID)` | `true` when using the action uses up something: ammunition, a thrown weapon, an item's last charge, or a reagent |
+| `C_ActionBar.IsStackableAction(actionID)` | `true` when the action's item stacks |
+| `C_ActionBar.GetActionAutocast(actionID)` | `autocastAllowed, autocastEnabled` for a pet spell on the slot; `false, false` for any other action |
+| `C_ActionBar.IsHelpfulAction(actionID, useNeutral)`, `C_ActionBar.IsHarmfulAction(actionID, useNeutral)` | `true` when the spell of a spell or item action is cast at friends (helpful) or at enemies (harmful). `IsHarmfulAction` also counts the Attack action and the repeating ranged attacks (Auto Shot, Shoot). When `useNeutral` is `true`, a spell that is neither also counts. `useNeutral` is required. `false` for a slot outside `1` to `144` |
+
+`GetActionDisplayCount` shows a count for a consumable action, a stacking
+item, or an action with no item that has a count. Above `maxDisplayCount`
+(default `9999`) it shows `replacementString` (default `"*"`) instead. Any
+other action shows `""`. `maxDisplayCount` must be a whole number and
+`replacementString` a string or a number, else the call raises the usage
+error.
+
+```lua
+local actionID = 1
+if C_ActionBar.HasAction(actionID) then
+    icon:SetTexture(C_ActionBar.GetActionTexture(actionID))
+    count:SetText(C_ActionBar.GetActionDisplayCount(actionID))
+    local isUsable, isLackingResources = C_ActionBar.IsUsableAction(actionID)
+    icon:SetVertexColor(isUsable and 1 or 0.4, isUsable and 1 or 0.4, isLackingResources and 1 or 0.4)
+end
+```
+
+The loss-of-control cooldown of an action is in
+[Loss of Control](#loss-of-control-on-a-spell-or-action).
+
+### `C_ActionBar` pages and bonus bars
+
+| Function | Returns |
+|---|---|
+| `C_ActionBar.GetActionBarPage()` | the main bar page you chose, `1` to `6`. A bonus bar or the vehicle bar does not change it |
+| `C_ActionBar.SetActionBarPage(pageIndex)` | nothing. Shows page `pageIndex` and fires `ACTIONBAR_PAGE_CHANGED` when the page changes. A page outside `1` to `6` raises an error. Addon code cannot change the page in combat |
+| `C_ActionBar.GetBonusBarOffset()` | `0` with no bonus bar, `1` to `4` for a stance or form bar, `5` for the vehicle or possess bar |
+| `C_ActionBar.HasBonusActionBar()` | `true` when `GetBonusBarOffset()` is not `0` |
+| `C_ActionBar.IsPossessBarVisible()` | `true` while you possess a unit, other than by entering a vehicle |
+| `C_ActionBar.GetBonusBarIndex()` | the page of the bonus bar, `7` to `11`; `0` with no bonus bar |
+| `C_ActionBar.GetVehicleBarIndex()`, `C_ActionBar.GetTempShapeshiftBarIndex()`, `C_ActionBar.GetOverrideBarIndex()` | `11`: the vehicle, possess, form and override bars all use slots `121` to `132` |
+| `C_ActionBar.GetMultiCastBarIndex()` | `12`: the totem bar, slots `133` to `144` |
+| `C_ActionBar.GetExtraBarIndex()` | `19`. No action slots belong to it, and there is never an extra bar |
+| `C_ActionBar.HasVehicleActionBar()` | `true` while a vehicle or a possessed unit gives you its abilities |
+| `C_ActionBar.HasTempShapeshiftActionBar()` | `true` while your form gives you a bar of its own abilities |
+| `C_ActionBar.HasOverrideActionBar()` | `true` while a spell set replaces your bar |
+| `C_ActionBar.HasExtraActionBar()` | always `false` |
+| `C_ActionBar.GetOverrideBarSkin()` | always `nil` |
+| `C_ActionBar.ShouldOverrideBarShowHealthBar()`, `C_ActionBar.ShouldOverrideBarShowManaBar()` | always `false` |
+
+To show the bar that is active, read the slots of its page: page `p`
+holds slots `(p - 1) * 12 + 1` to `p * 12`.
+
+### Special bar events
+
+| Event | Payload | Fires |
+|---|---|---|
+| `UPDATE_POSSESS_BAR` | *(none)* | When you start or stop possessing a unit |
+| `UPDATE_VEHICLE_ACTIONBAR` | *(none)* | Each time the vehicle and possess bar is updated, for example when you enter or leave a vehicle or change seats |
+| `UPDATE_OVERRIDE_ACTIONBAR`, `UPDATE_EXTRA_ACTIONBAR` | *(none)* | Once at the end of a frame in which the spell set that replaces your bar changed |
+
+The events fire only while you are in the world.
+
+### Range and usable events
+
+`C_ActionBar.EnableActionRangeCheck(actionID, enable)` turns
+`ACTION_RANGE_CHECK_UPDATE` on (`enable` `true`) or off (`false`) for an
+action slot. Each call with `true` counts, so call it once for each button
+that shows the slot, and once with `false` as each button stops. After a
+call with `true` the event fires once for the slot, changed or not, so the
+button gets its first state. Both arguments are required; a slot outside
+`1` to `144` is ignored.
+
+| Event | Payload | Fires |
+|---|---|---|
+| `ACTION_RANGE_CHECK_UPDATE` | `slot, isInRange, checksRange` | When an enabled slot goes in or out of range of its target, or a range check stops or starts being possible. `isInRange` has no meaning when `checksRange` is `false`, for example with no target |
+| `ACTION_USABLE_CHANGED` | `changes` | When the game refreshes which actions you can use and one or more changed, just before `ACTIONBAR_UPDATE_USABLE`. `changes` is a list of tables `{ slot, usable, noMana }`, one for each changed slot. `usable` is `true` when you can use the action now; `noMana` is `true` when only your mana, rage, energy or runic power stops you |
+
+```lua
+local frame = CreateFrame("Frame")
+frame:RegisterEvent("ACTION_RANGE_CHECK_UPDATE")
+frame:SetScript("OnEvent", function(_, _, slot, isInRange, checksRange)
+    local color = (checksRange and not isInRange) and 0.5 or 1
+    buttons[slot].icon:SetVertexColor(1, color, color)
+end)
+C_ActionBar.EnableActionRangeCheck(1, true)
+```
+
+### Action bar globals
+
+These globals call the `C_ActionBar` function of the same name and
+return its result: `IsItemAction`, `GetBonusBarIndex`, `GetExtraBarIndex`,
+`GetMultiCastBarIndex`, `GetOverrideBarIndex`, `GetOverrideBarSkin`,
+`GetTempShapeshiftBarIndex`, `GetVehicleBarIndex`, `HasBonusActionBar`,
+`HasExtraActionBar`, `HasOverrideActionBar`, `HasTempShapeshiftActionBar`
+and `HasVehicleActionBar`. `GetActionCharges(actionID)` returns the fields
+of `C_ActionBar.GetActionCharges` in order: `currentCharges, maxCharges,
+cooldownStartTime, cooldownDuration, chargeModRate`.
+
+### `ActionButtonUseKeyDown`
+
+A setting for the action-bar key bindings: the main bar, the side and
+bottom bars, the vehicle bar, the totem bar and the pet bar. `1` uses the
+action when the key is pressed. `0` (the default) uses it when the key is
+released. Mouse clicks always use the action when the button is released.
+
+```
+/console ActionButtonUseKeyDown 1
+```
+
+### `C_ActionBar` spell and pet action search
+
+`spellID` is a spell ID, name or link. A missing argument, or one of
+another type, raises the usage error. A slot holds a spell when it is the
+spell itself, or a macro that casts the spell. An item that casts the
+spell does not count.
+
+| Function | Returns |
+|---|---|
+| `C_ActionBar.FindSpellActionButtons(spellID)` | a table of the action slots that hold the spell; nothing when no slot does |
+| `C_ActionBar.HasSpellActionButtons(spellID)` | `true` when an action slot holds the spell |
+| `C_ActionBar.IsOnBarOrSpecialBar(spellID)` | `true` when an action slot holds the spell, or the spell is on the stance or form bar |
+| `C_ActionBar.GetPetActionPetBarIndices(petActionID)` | a table of the pet bar slots, `1` to `10`, that hold the pet action; nothing when none does or you have no pet. `petActionID` is the pet action's ID: for a pet spell, `0x01000000 + spellID`. Its autocast state does not count |
+| `C_ActionBar.HasPetActionPetBarIndices(petActionID)` | `true` when a pet bar slot holds the pet action |
+| `C_ActionBar.FindPetActionButtons(petActionID)`, `C_ActionBar.HasPetActionButtons(petActionID)` | nothing, and `false`: pet actions are found only on the pet bar |
+| `C_ActionBar.IsAutoCastPetAction(slotID)`, `C_ActionBar.IsEnabledAutoCastPetAction(slotID)` | always `false`. Use `GetActionAutocast` for a pet spell on an action slot |
+| `C_ActionBar.ToggleAutoCastPetAction(slotID)` | nothing; it changes nothing |
+| `C_ActionBar.IsEquippedGearOutfitAction(slotID)` | always `false`: no action is a gear outfit |
+
+`petActionID` must be a number from `0` to `4294967295`, and `slotID` an
+action slot number, else the call raises the usage error.
+
+```lua
+local slots = C_ActionBar.FindSpellActionButtons(133) -- Fireball
+if slots then
+    for _, slot in ipairs(slots) do
+        print("Fireball is on action slot", slot)
+    end
+end
+```
 
 ---
 
@@ -428,6 +702,26 @@ local deps = { C_AddOns.GetAddOnOptionalDependencies("MyAddon") }
 Returns nothing for an addon without optional dependencies or one that
 isn't installed. The required list (`## Dependencies`) comes from the
 stock `GetAddOnDependencies`.
+
+---
+
+## Buttons
+
+### `Button:SetEnabled([enabled])`
+
+Enables the button when `enabled` is true, and disables it when `enabled` is
+false, `nil` or missing. Any value other than `false` and `nil` counts as
+true. This works on buttons and check buttons.
+
+```lua
+acceptButton:SetEnabled(GetMoney() >= cost)
+nextPageButton:SetEnabled(page < numPages)
+```
+
+It does what `Enable` and `Disable` do: when the state changes, the button's
+`OnEnable` or `OnDisable` script runs. A protected button obeys the same rules
+as `Enable` and `Disable`: during combat, addon code cannot enable or disable
+it, and the attempt raises `ADDON_ACTION_BLOCKED`.
 
 ---
 
@@ -828,6 +1122,337 @@ Only general-purpose bags count. Profession bags (herb, mining, soul
 shard, quiver, ammo pouch and so on) are left out, since most items can't
 go in them. The bank isn't included.
 
+### `Enum.BagIndex`
+
+The numbers the bag functions use for each container:
+
+| Field | Value | Container |
+|---|---|---|
+| `Keyring` | `-2` | Keyring |
+| `Bank` | `-1` | Bank, main window |
+| `Backpack` | `0` | Backpack |
+| `Bag_1` – `Bag_4` | `1` – `4` | Equipped bags |
+| `BankBag_1` – `BankBag_7` | `5` – `11` | Bank bags |
+
+Bank bags are only visible while the bank window is open. Until then they read
+as empty bag slots.
+
+### `C_Container.GetContainerNumSlots(bagID)`
+
+Returns how many slots a container has: 16 for the backpack, 28 for the bank,
+32 for the keyring, and the bag's own size for a bag. Returns `0` for an empty
+bag slot and for a number that names no container.
+
+```lua
+for bag = Enum.BagIndex.Backpack, NUM_TOTAL_BAG_FRAMES do
+    for slot = 1, C_Container.GetContainerNumSlots(bag) do
+        -- ...
+    end
+end
+```
+
+`NUM_TOTAL_BAG_FRAMES` is the number of equipped bags (4), and
+`ContainerFrame_GetContainerNumSlots(bagID)` returns the same as
+`C_Container.GetContainerNumSlots`.
+
+### `C_Container.GetContainerItemInfo(bagID, slot)`
+
+Returns a table describing the item in a bag slot, or nothing for an empty
+slot:
+
+| Field | Meaning |
+|---|---|
+| `iconFileID` | The item's icon texture |
+| `stackCount` | How many items are in the stack |
+| `isLocked` | The item is locked by a move, trade or mail in progress |
+| `quality` | The item's quality (`Enum.ItemQuality`); `nil` while the item isn't cached |
+| `isReadable` | The item has text to read |
+| `hasLoot` | The item can be opened to loot it |
+| `hyperlink` | The item's link, with its enchant, gems and suffix |
+| `isFiltered` | The bag search (`SetItemSearch`) hides the item |
+| `hasNoValue` | The item has no sell price |
+| `itemID` | The item's ID |
+| `isBound` | The item is soulbound or bound to your account |
+| `itemName` | The item's name, with its random suffix; `""` while the item isn't cached |
+
+An item that isn't cached yet is requested, so `GET_ITEM_INFO_RECEIVED` follows.
+
+```lua
+local info = C_Container.GetContainerItemInfo(0, 1)
+if info then
+    print(info.hyperlink, info.stackCount)
+end
+```
+
+### `C_Container.GetContainerItemID(bagID, slot)` / `HasContainerItem(bagID, slot)` / `GetContainerItemLink(bagID, slot)`
+
+- `GetContainerItemID` returns the item's ID, or nothing for an empty slot.
+- `HasContainerItem` returns `true` when the slot holds an item.
+- `GetContainerItemLink` returns the item's link, with its enchant, gems and
+  suffix, or `nil` for an empty slot.
+
+### `C_Container.GetContainerItemDurability(bagID, slot)`
+
+Returns `durability, maxDurability` for the item in a bag slot. Returns nothing
+for an empty slot and for an item without durability.
+
+### `C_Container.GetContainerItemGems(bagID, slot)`
+
+Returns a table of the gems socketed into the item in a bag slot: keys `1` to
+`3` are the sockets, each holding the gem's itemID, or `nil` when that socket
+is empty. The table is empty for an empty slot.
+
+```lua
+local gems = C_Container.GetContainerItemGems(0, 1)
+for socket = 1, 3 do
+    if gems[socket] then
+        print(socket, GetItemInfo(gems[socket]))
+    end
+end
+```
+
+### `C_Container.GetContainerItemQuestInfo(bagID, slot)`
+
+Returns a table with the quest state of the item in a bag slot:
+
+| Field | Meaning |
+|---|---|
+| `isQuestItem` | The item is a quest item |
+| `questID` | The quest the item starts, or `nil` |
+| `isActive` | That quest is already in your quest log |
+
+The table is always returned. An empty slot, or an item that isn't cached yet,
+gives `false`, `nil`, `false`; the item is requested.
+
+### `C_Container.GetContainerItemCooldown(bagID, slot)` / `GetItemCooldown(itemID)`
+
+Both return `startTime, duration, enable`, the same values as
+`GetSpellCooldown`: `startTime` and `duration` are in seconds on `GetTime()`'s
+clock, and `enable` is `0` while the cooldown waits for something to end. They
+return `0, 0, 0` when there is no cooldown.
+
+`GetContainerItemCooldown` reads the item in a bag slot. An item whose charges
+have run out has no cooldown. `GetItemCooldown` takes an itemID: it uses an
+equipped item of that ID if it has an on-use enchant, and otherwise the item's
+own spell.
+
+### `C_Container.GetContainerNumFreeSlots(bagID)` / `GetContainerFreeSlots(bagID)`
+
+`GetContainerNumFreeSlots` returns `numFreeSlots, bagFamily`. `bagFamily` is
+the bag's item family (`0` for a general-purpose bag, the backpack, the bank
+and the keyring). For a container that isn't there, it returns `0, nil`.
+
+`GetContainerFreeSlots` returns a table of the empty slots' numbers, in order.
+The table is empty for an empty bag slot.
+
+```lua
+local free = C_Container.GetContainerFreeSlots(0)
+if #free > 0 then
+    C_Container.SwapItems(1, 1, 0, free[1])
+end
+```
+
+The bank counts only while the bank window is open: until then
+`GetContainerNumFreeSlots(-1)` returns `0, nil` and `GetContainerFreeSlots(-1)`
+returns nothing.
+
+### `C_Container.ContainerIDToInventoryID(bagID)`
+
+Returns the inventory slot an equipped bag or bank bag sits in, for use with
+the `*InventoryItem*` functions: `20`–`23` for bags `1`–`4`, and `68`–`74` for
+bank bags `5`–`11`. Returns nothing for any other container.
+
+```lua
+local slot = C_Container.ContainerIDToInventoryID(1)
+print(GetInventoryItemLink("player", slot))  -- your first bag
+```
+
+### `C_Container.GetBagName(bagID)`
+
+Returns the name of a container: "Backpack" for the backpack, and the bag
+item's name for an equipped bag or bank bag. Returns `nil` for the bank, the
+keyring, an empty bag slot, and a bag that isn't cached yet.
+
+### `C_Container.GetContainerItemPurchaseInfo(bagID, slot, isEquipped)`
+
+Returns what you paid for an item you can still sell back for a full refund:
+
+| Field | Meaning |
+|---|---|
+| `money` | The copper it cost |
+| `itemCount` | How many kinds of item it cost (see `GetContainerItemPurchaseItem`) |
+| `refundSeconds` | Seconds of played time left to sell it back |
+| `currencyCount` | How many currencies it cost: honor points, arena points, or both (see `GetContainerItemPurchaseCurrency`) |
+| `hasEnchants` | Always `false`: an enchanted item can't be refunded |
+
+Returns nothing for an item that can't be refunded: one bought without a
+refund, one you enchanted, or one whose two-hour refund window has passed.
+With `isEquipped` set to `true`, `slot` is an equipment slot (1–19) and `bagID`
+is not used. `isEquipped` is required.
+
+### `C_Container.GetContainerItemPurchaseItem(bagID, slot, index, isEquipped)` / `GetContainerItemPurchaseCurrency(bagID, slot, index, isEquipped)`
+
+The parts of a refundable item's price, by `index` from 1:
+
+- `GetContainerItemPurchaseItem` returns the `index`th item it cost, as
+  `{ iconFileID, itemCount, hyperlink }`. `hyperlink` is `""` while that item
+  isn't cached; the call requests it.
+- `GetContainerItemPurchaseCurrency` returns the `index`th currency it cost, as
+  `{ iconFileID, currencyCount, name }`: honor points first, then arena points.
+
+Both return nothing for an `index` past the last cost and for an item that
+can't be refunded.
+
+```lua
+local function DescribeRefund(bag, slot)
+    local info = C_Container.GetContainerItemPurchaseInfo(bag, slot, false)
+    if not info then return end
+    print(GetCoinTextureString(info.money))
+    for i = 1, info.itemCount do
+        local cost = C_Container.GetContainerItemPurchaseItem(bag, slot, i, false)
+        print(cost.itemCount, cost.hyperlink)
+    end
+    for i = 1, info.currencyCount do
+        local cost = C_Container.GetContainerItemPurchaseCurrency(bag, slot, i, false)
+        print(cost.currencyCount, cost.name)
+    end
+end
+```
+
+### `C_Container.ContainerRefundItemPurchase(bagID, slot [, isEquipped])`
+
+Sells a refundable item back to the merchant whose window is open, for a full
+refund. With `isEquipped` set to `true`, `slot` is an equipment slot (1–19).
+With no merchant open, or an item that was bought without a refund, it shows an
+error message instead.
+
+### `C_Container.PickupContainerItem(bagID, slot)`
+
+Clicks a bag slot with the cursor, as a click on a bag button does:
+
+- With an item on the cursor, the item goes into the slot. It changes places
+  with an item already there, or the two stacks merge. A stack split with
+  `SplitContainerItem` moves only the split part. Clicking the slot the item
+  came from puts it back.
+- With an item from a merchant's window on the cursor, buys one into the slot.
+  With an item from the guild vault, withdraws it into the slot. Onto a stack
+  of the same item, it withdraws only as many as the stack has room for.
+- With an empty cursor, picks up the item in the slot. With the repair cursor
+  at a merchant who repairs, it repairs the item instead, or says you can't
+  pay for it. While you are wrapping a gift, it wraps the item.
+
+The bank's own slots (`bagID` `-1`) need the bank window open. A locked item
+(one that a move, trade or mail has not finished with) stays where it is.
+
+```lua
+-- Move the first backpack item into bag 1, slot 1.
+C_Container.PickupContainerItem(0, 1)
+C_Container.PickupContainerItem(1, 1)
+```
+
+### `C_Container.SplitContainerItem(bagID, slot, amount)`
+
+Puts `amount` items from the stack in a slot on the cursor. Drop them with
+`PickupContainerItem`. An `amount` equal to the stack picks up the whole stack.
+Nothing happens for an `amount` below 1 or above the stack, or for a locked
+item.
+
+### `C_Container.UseContainerItem(bagID, slot [, unitToken, bankType, reagentBankOpen])`
+
+Right-clicks a bag item. First the cursor is cleared. Then, in this order:
+
+1. A spell that waits for an item target (an enchant, for example) takes the
+   item.
+2. The repair cursor at a merchant who repairs repairs the item.
+3. A bank item (`bagID` `-1` or `5`–`11`) goes into your bags. With the bank
+   open, an item in your bags goes into the bank.
+4. An open merchant buys the item.
+5. The send tab of an open mailbox attaches the item to the mail.
+6. The auctions tab of an open auction house puts the item in the sell slot.
+7. An open trade adds the item. When the other player has an item in the
+   "will not be traded" slot, an enchanting item (an enchant scroll or oil,
+   or something that opens a lock) is used on that item instead.
+8. An open guild vault takes the item.
+9. Gear that you can equip and that starts no quest is equipped.
+10. Any other item is used on the unit `unitToken` names, or on your target
+    without one.
+
+A `unitToken` that names no unit makes the call do nothing. `bankType`
+(`Enum.BankType`: `0` to `2`) and `reagentBankOpen` are read but change
+nothing: your character has only one bank. Nothing happens for a locked item.
+
+```lua
+C_Container.UseContainerItem(0, 1)           -- use or equip the first backpack item
+C_Container.UseContainerItem(0, 2, "focus")  -- use the second one on your focus
+```
+
+### `C_Container.SocketContainerItem(bagID, slot)`
+
+Opens the socketing window on an item that has sockets. Returns `true` when
+it opens the window. Returns `false` for an empty slot, a locked item, and an
+item with no sockets.
+
+### `C_Container.ShowContainerSellCursor(bagID, slot)`
+
+Shows the merchant's sell cursor while the mouse is over a bag item. Call it
+from the item button's `OnEnter` while a merchant's window is open. Nothing
+changes for an empty slot or a locked item, while a spell waits for a target,
+or while the cursor shows anything other than the normal pointer.
+
+### `C_Container.SetBagPortraitTexture(texture, bagID)`
+
+Puts the round portrait of a bag's icon on `texture`, a `Texture`. `bagID` is
+an equipped bag (`1`–`4`), or a bank bag (`5`–`11`) while the bank window is
+open. The texture is cleared first, so an empty bag slot leaves it empty.
+Any other `bagID` changes nothing.
+
+```lua
+C_Container.SetBagPortraitTexture(MyBagFramePortrait, 1)
+```
+
+### `C_Container.SetItemSearch(searchString)`
+
+Sets the bag search, one search for every bag and the bank. `""` clears it.
+When the search changes, `INVENTORY_SEARCH_UPDATE` fires. The search stays set
+through `/reload` and is cleared when you log out.
+
+An item matches when the search text is part of any of these:
+
+- the name of an equipment set that holds that very item;
+- the item's name, with its random suffix;
+- its subclass ("Bow", "Cloth"), except for cloaks and for axes, maces,
+  polearms, swords, staves, fist weapons, daggers and spears;
+- a stat that `GetItemStats` reports for it ("Stamina", "Red Socket");
+- a bag type it can go in ("Herbs", "Keys");
+- its equip slot ("Head", "Two-Hand").
+
+Case does not matter, and in French, German, Spanish and Russian clients
+neither do accents. An item that isn't cached yet always matches. The search
+does not run again when the item's data arrives: read the bags again on
+`BAG_UPDATE` and `INVENTORY_SEARCH_UPDATE`.
+
+`GetContainerItemInfo`'s `isFiltered` is `true` for an item the search hides.
+
+```lua
+local box = CreateFrame("EditBox", nil, MyBagFrame, "InputBoxTemplate")
+box:SetScript("OnTextChanged", function(self) C_Container.SetItemSearch(self:GetText()) end)
+
+local f = CreateFrame("Frame")
+f:RegisterEvent("INVENTORY_SEARCH_UPDATE")
+f:SetScript("OnEvent", function()
+    for slot = 1, C_Container.GetContainerNumSlots(0) do
+        local info = C_Container.GetContainerItemInfo(0, slot)
+        MyBagFrame.buttons[slot]:SetAlpha(info and info.isFiltered and 0.3 or 1)
+    end
+end)
+```
+
+### `C_Container.IsContainerFiltered(bagID)`
+
+Returns `true` when a bag search is set and no item in the container matches
+it. An empty bag, the bank while its window is closed, and a `bagID` that
+names no container all return `true`. Returns `false` while no search is set.
+
 ---
 
 ## Cooldown
@@ -877,7 +1502,7 @@ no argument, they turn the flag off. `SetPaused` needs its argument.
 | `SetCountdownAbbrevThreshold(seconds)` / `GetCountdownAbbrevThreshold()` | Between one minute and one hour, time left under this shows as `m:ss`, and above it as whole minutes. Default `120`. |
 | `SetCountdownMillisecondsThreshold(seconds)` / `GetCountdownMillisecondsThreshold()` | Time left under this shows tenths, such as `4.3`. Default `0`. |
 | `SetMinimumCountdownDuration(milliseconds)` / `GetMinimumCountdownDuration()` | Only a cooldown longer than this shows numbers. It is compared with the whole duration, not the time left. Default `2000`. |
-| `SetCountdownFormatter([formatter])` / `GetCountdownFormatter()` | Lets a [`NumericRuleFormatter`](#c_stringutilcreatenumericruleformatter) write the numbers from the seconds left. `nil` goes back to the built-in numbers. |
+| `SetCountdownFormatter([formatter])` / `GetCountdownFormatter()` | Lets a formatter from [`C_StringUtil.CreateNumericRuleFormatter`](#c_stringutilcreatenumericruleformatter), [`CreateAbbreviatedNumberFormatter`](#c_stringutilcreateabbreviatednumberformatter) or [`CreateSecondsFormatter`](#c_stringutilcreatesecondsformatter) write the numbers from the seconds left. `nil` goes back to the built-in numbers. |
 
 The three texture setters take a file path, or `""` for a solid colour.
 Without `r, g, b` the colour stays as it was. A file that does not load
@@ -915,7 +1540,8 @@ A countdown formatter gets the seconds left without rounding, and writes
 the whole text. The frame shares the formatter, so later changes to its
 breakpoints show. A format error shows no numbers.
 `GetCountdownFormatter()` returns a new object for the same formatter
-each time.
+each time. The object is a `NumericFormatter`, which has only
+`FormatNumber`.
 
 ```lua
 local tenths = C_StringUtil.CreateNumericRuleFormatter()
@@ -1273,7 +1899,7 @@ d:GetElapsedPercent()      -- 0 to 1
 | `HasStarted([modifier])` / `HasExpired([modifier])` / `IsActive([modifier])` | Returns `true` at or after the start, at or after the end, and between the two. A zero span has started and expired. |
 | `IsZero()` | Returns `true` when the length is `0`. |
 | `GetModRate()` | Returns the mod rate. |
-| `FormatElapsedDuration(formatter [, modifier])` / `FormatRemainingDuration(...)` / `FormatTotalDuration(...)` | Returns the time gone, the time left or the length as text, made by a `NumericRuleFormatter` (see [`C_StringUtil.CreateNumericRuleFormatter`](#c_stringutilcreatenumericruleformatter)). |
+| `FormatElapsedDuration(formatter [, modifier])` / `FormatRemainingDuration(...)` / `FormatTotalDuration(...)` | Returns the time gone, the time left or the length as text, made by a formatter from [`C_StringUtil.CreateNumericRuleFormatter`](#c_stringutilcreatenumericruleformatter), [`CreateAbbreviatedNumberFormatter`](#c_stringutilcreateabbreviatednumberformatter) or [`CreateSecondsFormatter`](#c_stringutilcreatesecondsformatter). |
 | `EvaluateElapsedDuration(curve [, modifier])` / `EvaluateRemainingDuration(...)` / `EvaluateTotalDuration(...)` / `EvaluateElapsedPercent(...)` / `EvaluateRemainingPercent(...)` | Returns the value of `curve` (from [`C_CurveUtil`](#curve)) at the time gone, the time left, the length, or the part gone or left (`0` to `1`). A curve of numbers gives a number, and a curve of colors gives a new `ColorMixin`. The curve is necessary. |
 | `GetClock()` | Returns `nil`: the span runs on `GetTime()`. |
 | `GetClockTime()` | Returns `GetTime()`. |
@@ -1591,6 +2217,14 @@ f:SetScript("OnEvent", function() RescanBags() end)   -- runs at most once per f
 
 During a loading screen the event holds; the first in-world frame fires it once
 for the settled inventory. Same coalescing behavior as modern WoW.
+
+### `INVENTORY_SEARCH_UPDATE` event
+
+Payload: *(none)*
+
+Fires when `C_Container.SetItemSearch` changes the bag search. Read
+`isFiltered` from `C_Container.GetContainerItemInfo` again to show the new
+result.
 
 ### `PLAYER_SWING` event
 
@@ -2674,6 +3308,268 @@ C_Item.IsBound({bagID = 0, slotIndex = 1}) -- backpack slot 1
 
 Heirlooms count as bound, since they can't leave the account.
 
+### `C_Item.GetItemIDForItemInfo(item)`
+
+Returns the itemID that `item` names. `item` is an itemID, an item link or the
+name of an item in the item cache. A name the cache doesn't have returns `0`.
+
+```lua
+C_Item.GetItemIDForItemInfo("|cffffffff|Hitem:6948:0:0:0:0:0:0:0:80|h[Hearthstone]|h|r")  -- 6948
+```
+
+### `C_Item.GetItemFamily(item)`
+
+Returns the bag families the item can go in, as bit flags (for example `32`
+for a herb). `0` means the item goes only in ordinary bags. For an item that
+isn't cached yet it returns `nil` and requests the item.
+
+### Item checks
+
+Each of these takes an `item` (itemID, link or name) and returns `true` or
+`false`:
+
+| Function | `true` when |
+|---|---|
+| `C_Item.IsConsumableItem(item)` | Using the item uses it up: ammo, thrown weapons, and items whose use spell has limited charges or takes reagents |
+| `C_Item.IsEquippableItem(item)` | The item can be equipped |
+| `C_Item.IsDressableItem(item)` | The item can be tried on in the dressing room: equippable items, and recipes that make one |
+| `C_Item.IsHelpfulItem(item)` | The item's spell is cast at friendly targets |
+| `C_Item.IsHarmfulItem(item)` | The item's spell is cast at hostile targets |
+| `C_Item.ItemHasRange(item)` | The item's spell has a range |
+
+An item that isn't cached yet returns `false`, and the call requests the item.
+`IsEquippableItem` answers at once for every item the game client ships.
+
+### `C_Item.GetItemUniqueness(item)` / `GetItemUniquenessByID(item)`
+
+`GetItemUniqueness` returns `limitCategory, limitMax`:
+
+- `-1, 1` for a unique-equipped item.
+- The limit category's ID and how many items of that category you can have,
+  for an item in a limit category (such as Jeweler's Gems).
+- Nothing for any other item.
+
+`GetItemUniquenessByID` returns
+`isUnique, limitCategoryName, limitCategoryCount, limitCategoryID`:
+
+- `true, nil, nil, nil` for a unique-equipped item.
+- `true` and the category's name, count and ID for an item in a limit
+  category.
+- `false, nil, nil, nil` for any other item.
+
+Both return nothing for an item that isn't cached yet, and request it.
+
+### `C_Item.GetItemGem(link, index)` / `GetItemGemID(item, index)`
+
+`GetItemGem` returns `gemName, gemLink` for the gem in socket `index` (1 to 3).
+`link` is an item link, or the name of an item you carry (the first one with
+that name). It returns nothing for an empty socket or a gem that isn't cached
+yet.
+
+`GetItemGemID` returns the itemID of the gem in socket `index` of an item link.
+It returns nothing for an empty socket, or for an `item` that isn't a link.
+
+### `C_Item.GetItemNumSockets(item)` / `GetItemNumAddedSockets(item)`
+
+`GetItemNumSockets` returns how many sockets the item has: its own sockets,
+plus the ones an enchant in the link adds (such as an Eternal Belt Buckle).
+`GetItemNumAddedSockets` returns only the added sockets. The item's own
+sockets count only once the item is cached; the call requests it.
+
+### `C_Item.GetItemQualityColor(quality)`
+
+Returns `r, g, b, qualityString` for an item quality from `0` to `8`.
+`qualityString` is the color as `"ffRRGGBB"`, with no `"|c"` in front. Any
+other `quality` raises a usage error.
+
+```lua
+C_Item.GetItemQualityColor(4)  -- 0.639, 0.208, 0.933, "ffa335ee"
+```
+
+### `C_Item.GetItemClassInfo(classID)` / `GetItemSubClassInfo(classID, subClassID)`
+
+`GetItemClassInfo` returns the name of an item class, or `nil` for an unknown
+class. `GetItemSubClassInfo` returns `subClassName, subClassUsesInvType`, or
+nothing for an unknown subclass. `subClassUsesInvType` is `true` for the armor
+subclasses the auction house divides by slot.
+
+```lua
+C_Item.GetItemClassInfo(2)        -- "Weapon"
+C_Item.GetItemSubClassInfo(2, 7)  -- "One-Handed Swords", false
+C_Item.GetItemSubClassInfo(4, 1)  -- "Cloth", true
+```
+
+### `C_Item.GetItemInventorySlotInfo(inventoryType)` / `GetItemInventorySlotKey(inventoryType)`
+
+`GetItemInventorySlotKey` returns the global string name of an inventory type
+from `0` to `34`, such as `"INVTYPE_HEAD"`. `GetItemInventorySlotInfo` returns
+that string's text, such as `"Head"`, or `""` when the game has no text for
+it. Any other `inventoryType` raises a usage error.
+
+### `C_Item.GetItemSetInfo(setID)`
+
+Returns the name of an item set, or `nil` for an unknown set.
+
+```lua
+C_Item.GetItemSetInfo(209)  -- "Battlegear of Might"
+```
+
+### `C_Item.GetItemCount(item [, includeBank, includeUses])`
+
+Returns how many of the item you have in your bags and equipment.
+
+- `includeBank`: also count the bank.
+- `includeUses`: for an item that doesn't stack, count the uses left instead.
+  An item whose charges run out counts its charges. An item whose spell takes
+  reagents counts how many casts your reagents allow.
+
+`C_Item.GetItemCount` also accepts the two flags `includeReagentBank` and
+`includeAccountBank` after these. They change nothing, because the game has no
+reagent bank or account bank. Each flag counts as set for any value except
+`false` and `nil`.
+
+```lua
+C_Item.GetItemCount(6948)          -- 1 (Hearthstone)
+C_Item.GetItemCount(2589, true)    -- Linen Cloth in bags and bank
+```
+
+### `C_Item.GetStackCount(itemLocation)`
+
+Returns the stack size of the item at `itemLocation`. An empty or invalid
+location raises a usage error.
+
+```lua
+C_Item.GetStackCount({bagID = 0, slotIndex = 1})
+```
+
+### `C_Item.IsEquippedItem(item)` / `IsEquippedItemType(type)`
+
+`IsEquippedItem` returns `true` when you wear an item with the itemID that
+`item` names.
+
+`IsEquippedItemType` returns `true` when you wear an item of type `type`. The
+type can be:
+
+- An inventory type, by its global string name (`"INVTYPE_HEAD"`) or its text
+  (`"Head"`).
+- An item class or subclass name (`"Mail"`, `"Shields"`).
+
+Case is ignored.
+
+### `C_Item.IsUsableItem(item)`
+
+Returns `usable, noMana`. `usable` is `true` when you carry the item and can
+use it now. `noMana` is `true` when only the spell's cost is missing. An item
+that has no spell is usable when you carry it. In an arena, items with limited
+charges or a cooldown of more than 15 minutes are not usable.
+
+### `C_Item.IsCurrentItem(item)`
+
+Returns `true` while a cast you started with the item is in progress.
+
+### `C_Item.IsItemInRange(item, unit)`
+
+Returns `true` when `unit` is in range of the item's spell, `false` when it is
+not. It returns `nil` when there is no answer: the item has no spell, `unit`
+names no unit, or the spell has no range check.
+
+```lua
+C_Item.IsItemInRange(6450, "target")  -- Silk Bandage: true, false, or nil with no target
+```
+
+### `C_Item.UseItemByName(item [, target])`
+
+Uses an item you carry, preferring one you wear. `target` is a unit token,
+`"cursor"`, or nothing for your current target. A token that names no unit
+uses nothing. An item that places a spell on the ground places it at the unit,
+or at the cursor for `"cursor"`, with no click.
+
+Using an item that casts a spell is protected: only secure code can do it, and
+an addon that calls it is blocked.
+
+```lua
+C_Item.UseItemByName(6948)                      -- Hearthstone
+C_Item.UseItemByName("Silk Bandage", "player")  -- bandage yourself
+```
+
+### `C_Item.EquipItemByName(item [, slot])`
+
+Equips an item you carry, preferring one in your bags. With no `slot`, the item
+goes to its own slot. `slot` is an equipment slot from `1` to `19`; any other
+value raises an error. Nothing happens for a locked item, or one already in
+that slot. Equipping is protected in combat.
+
+```lua
+C_Item.EquipItemByName(ringID)       -- to its own slot
+C_Item.EquipItemByName(ringID, 12)   -- to the second ring slot
+```
+
+### `C_Item.PickupItem(item)`
+
+Clears the cursor and puts the item on it as a link, the way you drag an item
+to an action bar. The item does not need to be in your bags.
+
+### `C_Item.DropItemOnUnit(unit)`
+
+Drops the item on the cursor on a unit:
+
+- On yourself, it equips the item.
+- On a friendly player, it starts a trade with the item, or adds the item to
+  the trade you have open with that player.
+- On your pet, it feeds the item to the pet.
+
+### `C_Item.LockItem(itemLocation)` / `UnlockItem(itemLocation)` / `LockItemByGUID(itemGUID)` / `UnlockItemByGUID(itemGUID)`
+
+Lock or unlock an item on this client, by location or by item GUID. A locked
+item shows greyed out, `C_Item.IsLocked` and `GetContainerItemInfo` report it as
+locked, and `ITEM_LOCK_CHANGED` fires. The server does not know about the lock.
+
+The game also locks an item while it moves, trades or mails it, and unlocks it
+when that finishes. Both kinds of lock are the same: an unlock clears either.
+
+An empty or invalid location raises a usage error. A GUID that names no loaded
+item changes nothing.
+
+```lua
+local location = ItemLocation:CreateFromBagAndSlot(0, 1)
+C_Item.LockItem(location)
+C_Item.IsLocked(location)   -- true
+C_Item.UnlockItem(location)
+```
+
+### Item confirmations
+
+These answer the dialogs the game opens before it does something to an item
+that you might not want: bind it, replace its enchant, or end its refund or
+trade window. Each takes effect on the item the dialog is about. They are the
+calls the standard dialogs make when you click Accept.
+
+| Function | Dialog it answers |
+|---|---|
+| `C_Item.ConfirmBindOnUse()`, `C_Item.ConfirmOnUse()`, `C_Item.ConfirmNoRefundOnUse()` | Using the item binds it to you (`USE_BIND_CONFIRM`). Uses the item. |
+| `C_Item.BindEnchant()`, `C_Item.ActionBindsItem()` | The enchant binds the item to you (`BIND_ENCHANT`). Applies the enchant. |
+| `C_Item.ReplaceEnchant()` | The enchant replaces the item's enchant (`REPLACE_ENCHANT`). |
+| `C_Item.ReplaceTradeEnchant()` | The same, on the item in the trade window (`TRADE_REPLACE_ENCHANT`). |
+| `C_Item.EndRefund(type)` | The change ends the item's refund window (`END_REFUND`). `type` is the event's argument: `1` for an enchant, `2` for gems. |
+| `C_Item.EndBoundTradeable(type)` | The change ends the item's trade window (`END_BOUND_TRADEABLE`). `type` is the event's argument: `"itemenchant"`, `"gem"` or `"spellenchant"`. |
+
+Applying an enchant casts a spell, so these are protected like
+`C_Item.UseItemByName`.
+
+### `C_Item.CanBeRefunded(itemLocation)`
+
+Returns `true` while you can still sell the item back to a vendor for a full
+refund: you bought it with a refund, it has no enchant, and less than two hours
+of play time have passed since you bought it. An empty or invalid location
+raises a usage error.
+
+### Item globals
+
+`GetItemInfoInstant`, `GetDetailedItemLevelInfo`, `GetItemClassInfo`,
+`GetItemSubClassInfo`, `GetItemInventorySlotInfo`, `GetItemSetInfo`,
+`ActionBindsItem`, `ConfirmOnUse` and `ConfirmNoRefundOnUse` are the same
+functions as their `C_Item` versions.
+
 ### `GetInventoryItemRepairCost(invSlot)`
 
 Returns the copper it costs to repair the item you have equipped in
@@ -2826,6 +3722,95 @@ C_Login.DeleteCachedCredentials("OLDACCOUNT")
 
 ---
 
+## Loot History
+
+The history of group-loot rolls while you are in a party or raid. Each
+item that a roll starts on is added at index `1`, so the indexes of the
+older items move up by one. Each item has a list of the players in your
+group when the roll started.
+
+The history keeps at least `numItemsToSave` items. An item past that
+number is removed when it is older than `secondsToSave` (see
+[`SetExpiration`](#c_loothistorysetexpirationnumitemstosave-secondstosave--getexpiration)).
+The history is cleared when you log out.
+
+The `LOOT_ROLL_TYPE_PASS` (`0`), `LOOT_ROLL_TYPE_NEED` (`1`),
+`LOOT_ROLL_TYPE_GREED` (`2`) and `LOOT_ROLL_TYPE_DISENCHANT` (`3`)
+globals name the roll types.
+
+### `C_LootHistory.GetNumItems()`
+
+Returns the number of items in the history.
+
+### `C_LootHistory.GetItem(itemIdx)`
+
+Returns `rollID, itemLink, numPlayers, isDone, winnerIdx, isMasterLoot,
+isCurrency` for the item at `itemIdx`, or nothing when there is no item at
+that index.
+
+| Value | Meaning |
+|---|---|
+| `rollID` | the roll's ID, the same ID that `START_LOOT_ROLL` gives. Unlike `itemIdx`, it does not change |
+| `itemLink` | the item's link |
+| `numPlayers` | the number of players in the item's list |
+| `isDone` | `true` when the item has a winner, or when all players passed |
+| `winnerIdx` | the winner's index in the player list; `nil` while the roll is open and when all players passed |
+| `isMasterLoot` | always `false` |
+| `isCurrency` | always `false` |
+
+### `C_LootHistory.GetPlayerInfo(itemIdx, playerIdx)`
+
+Returns `name, class, rollType, roll, isWinner, isMe` for a player in the
+item's list, or nothing when either index is out of range.
+
+| Value | Meaning |
+|---|---|
+| `name` | the player's name, as `Name-Realm` for a player from a different realm. `nil` when the client does not know the player yet |
+| `class` | the class token, for example `"PRIEST"`; `nil` when `name` is `nil` |
+| `rollType` | a `LOOT_ROLL_TYPE_*` value. `nil` while the roll is open and the player has not selected; `LOOT_ROLL_TYPE_PASS` for that player after the roll ends |
+| `roll` | the dice result, from `1` to `100`; `nil` while the roll is open and for a player with no dice result |
+| `isWinner` | `true` for the winner |
+| `isMe` | `true` for you |
+
+When the roll ends, the list is sorted: the winner first, then need,
+greed, then pass and disenchant, then the higher dice result.
+
+### `C_LootHistory.SetExpiration(numItemsToSave, secondsToSave)` / `GetExpiration()`
+
+`SetExpiration` sets how many items the history keeps, and for how long it
+keeps the items past that number. It removes the items that are now too
+old. `GetExpiration` returns the two values. The defaults are `10` items
+and `600` seconds.
+
+### `C_LootHistory.CanMasterLoot(itemIdx, playerIdx)` / `GiveMasterLoot(itemIdx, playerIdx)`
+
+No item in the history is master loot, so `CanMasterLoot` returns nothing
+and `GiveMasterLoot` does nothing.
+
+### `LOOT_HISTORY_*` events
+
+| Event | Payload | When |
+|---|---|---|
+| `LOOT_HISTORY_FULL_UPDATE` | *(none)* | An item was added to the history, or old items were removed. Every index can be different: read the full history again |
+| `LOOT_HISTORY_ROLL_CHANGED` | `historyIndex, playerIndex` | A player selected need, greed, disenchant or pass, or rolled the dice |
+| `LOOT_HISTORY_ROLL_COMPLETE` | *(none)* | An item has a winner, or all players passed. The item's player list is now sorted |
+| `LOOT_HISTORY_AUTO_SHOW` | `rollID, isMasterLoot` | A roll started on an item that binds when picked up. `isMasterLoot` is always `false` |
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterEvent("LOOT_HISTORY_ROLL_COMPLETE")
+f:SetScript("OnEvent", function()
+    for i = 1, C_LootHistory.GetNumItems() do
+        local _, itemLink, _, isDone, winnerIdx = C_LootHistory.GetItem(i)
+        if isDone and winnerIdx then
+            print(itemLink, "->", (C_LootHistory.GetPlayerInfo(i, winnerIdx)))
+        end
+    end
+end)
+```
+
+---
+
 ## Loss of Control
 
 The effects that take control away from the player: stuns, fears,
@@ -2943,6 +3928,156 @@ end
 
 ---
 
+## Lua
+
+Additions to the Lua language and its libraries. They are available in
+the glue screens too.
+
+### `xpcall(f, msgh, ...)`
+
+Calls `f(...)` in protected mode, with `msgh` as the message handler.
+Returns `true` and the results of `f`, or `false` and the return of `msgh`
+after an error.
+
+- The values after `msgh` go to `f` as its arguments.
+- `msgh` must be given (`nil` is accepted). Without it, the error is
+  `bad argument #2 to 'xpcall' (value expected)`.
+
+```lua
+local ok, settings = xpcall(LoadProfile, CallErrorHandler, profileName)
+```
+
+### `mapvalues(func, ...)`
+
+Calls `func` with each value and returns the results, in the order of the
+values.
+
+- Each value gives exactly one result: the first value that `func`
+  returns, or `nil` when it returns nothing.
+- `func` must be a function. An error in `func` stops `mapvalues`, and the
+  error goes to the caller.
+
+```lua
+local a, b, c = mapvalues(tostring, 1, nil, true) -- "1", "nil", "true"
+```
+
+### `strsplittable(separators, str [, pieces])`
+
+Splits `str` as `strsplit` does, and returns the pieces in a new table,
+from index 1.
+
+- Each character of `str` that is one of the characters of `separators`
+  ends a piece.
+- `pieces` limits the number of pieces. The last piece holds the rest of
+  `str`, with its separators. `0` or no value means no limit. `1` or a
+  negative number gives all of `str` as one piece.
+- A table has no limit on the number of pieces. Use this function for text
+  that has too many pieces for `strsplit` to return.
+
+```lua
+local fields = strsplittable(",", "a,b,,c") -- { "a", "b", "", "c" }
+```
+
+### `strcmputf8i(string1, string2)`
+
+Compares two UTF-8 strings and ignores case. Returns a number: negative
+when `string1` sorts first, `0` when the strings are equal, and positive
+when `string2` sorts first.
+
+- Case is ignored for the Latin letters, the Latin-1 letters, `œ` and the
+  Cyrillic alphabet. Other characters compare by their code points.
+- Both values must be strings or numbers. Another value causes the error
+  `Usage: strcmputf8i(string1, string2)`.
+
+```lua
+table.sort(names, function(a, b) return strcmputf8i(a, b) < 0 end)
+```
+
+### `table.count(tbl)`
+
+Returns `numTableNodes, numArrayNodes, maxArrayIndex`, which count the
+entries of `tbl`:
+
+| Value | Meaning |
+|---|---|
+| `numTableNodes` | The number of entries. |
+| `numArrayNodes` | The number of entries whose key is a whole number from 1 to 2147483647. |
+| `maxArrayIndex` | The largest of those keys, or `0` when there is none. |
+
+- Only the entries of `tbl` count, not the values that its metatable
+  supplies.
+- A value that is not a table returns nothing. `nil` or no value causes a
+  usage error.
+
+```lua
+table.count({ 1, 2, 3, x = true, [10] = 5 }) -- 5, 4, 10
+```
+
+### `table.create(arraySizeHint [, nodeSizeHint])`
+
+Returns a new empty table with space for `arraySizeHint` entries at the
+indexes 1, 2, 3 and so on, and for `nodeSizeHint` other entries. To fill
+the table up to those sizes, Lua does not have to make it larger.
+
+- Each hint is a whole number. A negative hint is `0`. An
+  `arraySizeHint` larger than `1048575` is `1048575`, and a
+  `nodeSizeHint` larger than `262144` is `262144`.
+- `nodeSizeHint` is `0` when it is not given.
+
+```lua
+local list = table.create(#items)
+```
+
+### `C_TableUtil.FindIndexedMismatch(t1, t2)`
+
+Returns the first index from 1 where `t1` and `t2` hold values that are
+not equal, or `nil` when all the values are equal.
+
+- The comparison is `==`, so `__eq` metamethods apply. Keys that are not
+  indexes are not compared.
+- The comparison continues up to the larger length (`#`). An index past
+  the end of the shorter table compares against `nil`.
+
+```lua
+if C_TableUtil.FindIndexedMismatch(oldOrder, newOrder) then
+    -- the order changed
+end
+```
+
+### Error call stack heights
+
+`GetCallstackHeight()`, `GetErrorCallstackHeight()` and
+`SetErrorCallstackHeight([height])` let an error handler find the code
+that caused the error.
+
+- `GetCallstackHeight()` returns the height of the function that calls
+  it: the number of call levels from the bottom of the stack up to that
+  function. A function that it calls has a height 1 larger.
+- `GetErrorCallstackHeight()` returns the height of the function that
+  caused the error that is being handled: the Lua function nearest to the
+  error, so `error` and `assert` do not count. It returns `nil` when no
+  error is being handled.
+- `SetErrorCallstackHeight(height)` sets the height that
+  `GetErrorCallstackHeight()` returns. The set height also applies during
+  an error, until `SetErrorCallstackHeight(nil)` clears it.
+
+In an error handler, this `debugstack` starts at the function that caused
+the error:
+
+```lua
+seterrorhandler(function(message)
+    local errorHeight = GetErrorCallstackHeight()
+    if errorHeight then
+        print(message, debugstack(GetCallstackHeight() - (errorHeight - 1)))
+    end
+end)
+```
+
+`CallErrorHandler(...)` sets the height to its caller before it calls the
+error handler, and clears it after. Use it as the `msgh` of `xpcall`.
+
+---
+
 ## Macro
 
 ### `GetMacroIcons` / `GetMacroItemIcons` / `GetLooseMacroIcons` / `GetLooseMacroItemIcons`
@@ -2971,6 +4106,49 @@ Entries are full `Interface\Icons\<Name>` **path strings**, usable directly
 with `texture:SetTexture`. The `INV_Misc_QuestionMark`
 placeholder that the engine seeds each list with is filtered out, so an icon
 picker can supply its own leading "?" without it appearing twice.
+
+### Macro conditionals
+
+Macros, `SecureCmdOptionParse` and secure state drivers accept these
+conditionals as well. Each takes the `no` prefix, like the others.
+
+| Conditional | True when |
+|---|---|
+| `[known:spell]` | You know the spell. Give a spell ID or a spell name. Separate alternatives with `/`: the conditional is true when you know any of them. A name can end in `(Rank N)`. With no spell given, it is false. |
+| `[resting]` | You are resting (in an inn or a city). |
+| `[canexitvehicle]` | You can leave the vehicle seat you are in. |
+| `[petbattle]` | You are in a pet battle. This is never true. |
+| `[possessbar]` | The action bar shows the abilities of a unit you control: a possessed unit, or a vehicle seat that shows its abilities. |
+| `[shapeshift]` | The action bar shows the spells of your form (a form that brings its own spells). |
+| `[overridebar]` | The action bar shows a set of spells that replaces yours for an encounter or a quest. |
+| `[extrabar]` | An extra action button is shown. This is never true. |
+
+```lua
+/cast [known:Frostfire Bolt] Frostfire Bolt; Frostbolt
+/cast [known:48785/48784] Flash of Light
+/use [resting] Hearthstone
+/click [canexitvehicle] VehicleMenuBarLeaveButton
+/run RegisterStateDriver(MyBar, "visibility", "[overridebar][possessbar] hide; show")
+```
+
+### Slash commands
+
+| Command | What it does |
+|---|---|
+| `/stopspelltarget [conditions]` | Cancels the spell that waits for you to pick a target or a place. |
+| `/petdismiss` | Dismisses your pet. A hunter's pet is dismissed with the Dismiss Pet spell. |
+| `/tm [conditions] marker` or `/targetmarker` | Sets raid target marker `marker` (1 to 8) on your target, or on the unit that `[@unit]` names, as `SetRaidTarget` does. `/tm 0` clears the unit's marker. `/tm !N` does nothing when the unit already has marker N. `/tm ~N` does nothing when the unit has any marker. |
+| `/randompet [conditions]` | Summons one of your companions at random. |
+
+`/stopspelltarget` and `/petdismiss` work in macros during combat, as `/cast`
+does. `Constants.SpellBookSpellIDs.SPELL_ID_DISMISS_PET` is the spell ID of
+Dismiss Pet (2641).
+
+```lua
+/stopspelltarget
+/tm [@mouseover] 8
+/tm ~1
+```
 
 ---
 
@@ -3460,6 +4638,127 @@ C_NamePlateManager.SetNamePlateHitTestInsets(1, 0, 0, height / 2, 0)
 
 ---
 
+## Numbers
+
+Functions that write numbers as text, with the separators, words and
+abbreviations of the client's language.
+
+### `BreakUpLargeNumbers(number[, natural])`
+
+Returns `number` as text. The `breakUpLargeNumbers` setting changes the
+result. It is `0` by default.
+
+When `breakUpLargeNumbers` is `1`, a number from 1000 up (or from -1000
+down) gets a separator between each group of three digits, and loses its
+fraction. In English the separator is `,`. A smaller number keeps one
+decimal when it has a fraction.
+
+When `breakUpLargeNumbers` is `0`, the result has no separators and no
+minus sign.
+
+```lua
+-- /console breakUpLargeNumbers 1
+BreakUpLargeNumbers(1234567)   -- "1,234,567"
+BreakUpLargeNumbers(-1234.9)   -- "-1,234"
+BreakUpLargeNumbers(5.26)      -- "5.3"
+-- /console breakUpLargeNumbers 0
+BreakUpLargeNumbers(-1234567)  -- "1234567"
+BreakUpLargeNumbers(1234.5)    -- "1234.5"
+```
+
+When `natural` is `true`, the function first removes the fraction. Then,
+when `breakUpLargeNumbers` is `1`, a number of a million or more becomes a
+number word. When the whole part has fewer than three digits, the text
+keeps one decimal, cut and not rounded. A decimal of 0 does not show. A
+smaller number, and every negative number, is written as above. In Korean
+and Chinese, the words count ten thousands and hundred millions. When
+`breakUpLargeNumbers` is `0`, the result is the whole number.
+
+```lua
+BreakUpLargeNumbers(1234567, true)    -- "1.2 million"
+BreakUpLargeNumbers(1050000, true)    -- "1 million"
+BreakUpLargeNumbers(123456789, true)  -- "123 million"
+BreakUpLargeNumbers(999999, true)     -- "999,999"
+```
+
+The result has at most 31 characters. When `number` is not a number, the
+function raises `Usage: BreakUpLargeNumbers(number[, natural])`.
+
+### `AbbreviateNumbers(number[, options])`
+
+Returns `number` shortened with an abbreviation. The function uses the
+first breakpoint that `number` reaches. It divides `number` by the
+breakpoint's `significandDivisor`, rounds the result down, divides it by
+`fractionDivisor` and adds the abbreviation. Below every breakpoint, the
+result is `number` as `tostring` writes it.
+
+```lua
+AbbreviateNumbers(1234)     -- "1.2K"
+AbbreviateNumbers(12345)    -- "12K"
+AbbreviateNumbers(1999999)  -- "1.9M"
+AbbreviateNumbers(-12345)   -- "-12345"
+```
+
+The default breakpoints are the ones that
+[`C_StringUtil.GetDefaultAbbreviationBreakpoints`](#c_stringutilgetdefaultabbreviationbreakpointslocale)
+returns. `options` is an optional table:
+
+| Field | Description |
+|---|---|
+| `breakpointData` | A list of breakpoints to use in place of the defaults, largest first. An empty list uses no breakpoints. |
+| `locale` | Use the defaults of this locale, such as `"zhCN"`. Korean and Chinese have their own. When this field is missing, or names no locale, the client's locale is used. |
+
+A breakpoint is a table:
+
+| Field | Description |
+|---|---|
+| `breakpoint` | Required. The smallest number that the breakpoint applies to. |
+| `abbreviation` | Required. The name of a global string, such as `"FIRST_NUMBER_CAP_NO_SPACE"`, or the text itself. A name with no global string adds nothing. |
+| `significandDivisor` | Required. The number is divided by this and rounded down. |
+| `fractionDivisor` | Required. The rounded result is divided by this, which gives its decimals. |
+| `abbreviationIsGlobal` | `false` to add `abbreviation` as it is. Default `true`. |
+
+```lua
+local hours = { breakpoint = 100, abbreviation = "h", significandDivisor = 10,
+    fractionDivisor = 10, abbreviationIsGlobal = false }
+AbbreviateNumbers(123456, { breakpointData = { hours } })  -- "1234.5h"
+```
+
+A field with the wrong type raises an error that names the field, such as
+`Current Field: [breakpointData,significandDivisor]`. The `config` field is
+not supported: a value other than `nil` raises the usage error.
+
+### `AbbreviateLargeNumbers(number[, options])`
+
+Works as [`AbbreviateNumbers`](#abbreviatenumbersnumber-options), with
+other default breakpoints: whole thousands from 100000 and whole millions
+from 100 million. The result is rounded to a whole number. In Korean and
+Chinese, a breakpoint with a `fractionDivisor` above 1 keeps two decimals.
+Below every breakpoint, the result is `BreakUpLargeNumbers(number)`.
+
+```lua
+AbbreviateLargeNumbers(123456)     -- "123 K"
+AbbreviateLargeNumbers(12345678)   -- "12345 K"
+AbbreviateLargeNumbers(123456789)  -- "123 M"
+AbbreviateLargeNumbers(1234.5)     -- "1,234" when breakUpLargeNumbers is 1
+```
+
+### `C_StringUtil.GetDefaultAbbreviationBreakpoints([locale])`
+
+Returns the default breakpoints of `AbbreviateNumbers`, largest first, for
+`locale` or for the client's locale. Each breakpoint is a table with all
+five fields. The locales are `enUS`, `koKR`, `frFR`, `deDE`, `zhCN`, `zhTW`,
+`esES`, `esMX`, `ruRU`, `ptBR` and `itIT`, in upper or lower case. Another
+string raises an error that starts `Invalid locale name`.
+
+```lua
+local breakpoints = C_StringUtil.GetDefaultAbbreviationBreakpoints()
+-- breakpoints[1]: breakpoint 1e13, abbreviation "FOURTH_NUMBER_CAP_NO_SPACE",
+-- significandDivisor 1e12, fractionDivisor 1, abbreviationIsGlobal true
+```
+
+---
+
 ## Player Info
 
 ### `C_PlayerInfo.CanUseItem(item)`
@@ -3788,6 +5087,69 @@ end)
 | `isChild` | boolean | A sub-faction under a header. |
 | `hasBonusRepGain` | boolean | Always `false`. |
 | `isAccountWide` | boolean | Always `false`. |
+
+---
+
+## Secure Calls
+
+These global functions call code for you and keep its problems away from
+you. An error in the called code goes to the error handler and does not
+stop your code. The called code starts with your taint. After the call,
+you have your own taint again, so the called code cannot taint your code.
+The results of the call have your taint.
+
+The functions are available in the glue screens too.
+
+### `securecallfunction(func, ...)`
+
+Calls `func(...)` and returns its results.
+
+- If `func` has an error, the error goes to the error handler and
+  `securecallfunction` returns nothing.
+- `func` must be a value that you can call. The call does not find a
+  function by its name: a string is an error, which goes to the error
+  handler.
+
+```lua
+local value = securecallfunction(rawget, someTable, "key")
+```
+
+### `securecallmethod(object, method, ...)`
+
+Calls `object[method](object, ...)` and returns its results.
+
+- `object` must be a table and `method` a string. Another value causes an
+  error such as `bad argument #1 to 'securecallmethod' (table expected,
+  got nil)`.
+- The call reads `object[method]` without the metatable of `object`. A
+  method that `object` gets only through `__index` is not found.
+- If `object[method]` is not a function, or the method has an error, the
+  error goes to the error handler and `securecallmethod` returns nothing.
+
+```lua
+if securecallmethod(pool, "Release", object) then
+    -- released
+end
+```
+
+### `secureexecuterange(tbl, func, ...)`
+
+Calls `func(key, value, ...)` for each key and value of `tbl`, in the
+order that `next` gives. Returns nothing.
+
+- `tbl` must be a table and `func` a function. Another value causes the
+  error `Usage: secureexecuterange(table, callback)`.
+- An error in one call goes to the error handler. The calls for the other
+  entries still occur.
+- `func` can change or remove the values of keys that `tbl` has. Do not
+  add keys to `tbl` during the calls: as with `next`, the entries that
+  follow are then not known.
+
+```lua
+secureexecuterange(callbacks, function(owner, callback, ...)
+    callback(owner, ...)
+end, event, arg1)
+```
 
 ---
 
@@ -4780,13 +6142,57 @@ GetSpellBaseCooldown(871)    -- 300000, 0     (Shield Wall)
 GetSpellBaseCooldown(133)    -- 0, 1500       (Fireball)
 ```
 
-### The `"cursor"` target
+### `C_Spell.GetSpellCooldown(spellIdentifier)` / `GetSpellCooldownDuration(spellIdentifier [, ignoreGCD])`
+
+`C_Spell.GetSpellCooldown` returns a `SpellCooldownInfo` table for the
+spell's current cooldown. `C_Spell.GetSpellCooldownDuration` returns the
+same cooldown as a [duration object](#duration). Both return nothing for
+a spell that does not exist. A spell in your pet's spellbook or on its bar
+gives the pet's cooldown.
+
+`SpellCooldownInfo`:
+
+| Field | Value |
+|---|---|
+| `startTime` | when the cooldown started, in `GetTime()` seconds; `0` when no cooldown runs |
+| `duration` | the cooldown's length in seconds; `0` when no cooldown runs |
+| `isEnabled` | `false` while the cooldown waits to start, for example while Stealth is on |
+| `isActive` | `true` when `isEnabled` is `true` and the cooldown has a start and a duration |
+| `modRate` | always `1` |
+| `activeCategory` | the cooldown category that set this cooldown: the spell's shared category, or `133` for the global cooldown. `nil` when the spell's own cooldown set it, and for an item |
+| `timeUntilEndOfStartRecovery` | the seconds left on the cooldown; `nil` when no cooldown runs, and for an item |
+| `isOnGCD` | `true` when the cooldown is the global cooldown: `activeCategory` is `133` and at most 1.5 seconds are left. `nil` when `activeCategory` is `nil` |
+
+The duration object has zero length when the cooldown is not active.
+When `ignoreGCD` is `true`, it also has zero length while `isOnGCD` is
+`true`, so a button shows only real cooldowns.
+
+```lua
+local info = C_Spell.GetSpellCooldown(1953) -- Blink
+if info.isActive and not info.isOnGCD then
+    print(("Blink is ready in %.1f s"):format(info.startTime + info.duration - GetTime()))
+end
+cooldownFrame:SetCooldownDuration(C_Spell.GetSpellCooldownDuration(1953, true))
+```
+
+### Ground spells at a unit or the cursor
 
 `CastSpellByName`, `CastSpellByID`, `UseItemByName` and `UseInventoryItem`
-accept `"cursor"` (any case) as their target. A spell or item that needs a
-place on the ground goes there at once: the place is the ground under the
-mouse cursor, so you do not click to place the circle. Any other spell or
-item is cast or used with no target, as when you give no target.
+can put a spell or item that needs a place on the ground there at once, so
+you do not click to place the circle. The target argument says where.
+
+**At a unit.** When the target is a unit (`"player"`, `"target"`,
+`"focus"`, `"party1"` and so on), the place is the ground under that unit.
+
+- The place is the floor under the unit, also when the unit is in the air
+  (up to 20 yards below it).
+- When the unit is not near enough for your client to see it, the circle
+  stays up for you to click.
+- A spell that needs a unit, not a place, is cast at the unit as before.
+
+**At the cursor.** `"cursor"` (any case) as the target puts the spell or item
+on the ground under the mouse cursor. Any other spell or item is cast or used
+with no target, as when you give no target.
 
 - The place is the ground under the cursor, also when the cursor is
   hidden while you turn the camera with the mouse. Units and interface
@@ -4800,10 +6206,17 @@ item is cast or used with no target, as when you give no target.
   place is at least `spellClampingMinRange` yards away (1.75 yards when the
   CVar is `0`, the default).
 
-Macros and secure buttons get the same result with the `@cursor` target,
-because they call these functions:
+When a circle is already up, a call with a unit or the cursor as the target
+cancels it first, so the new spell or item goes to its place, even when it is
+the spell that was waiting.
+
+Macros and secure buttons get the same result with the `@unit` and
+`@cursor` targets, because they call these functions. `UseAction` does not
+place a ground spell, so action buttons still show the circle.
 
 ```lua
+/cast [@player] Death and Decay
+/cast [@focus] Blizzard
 /cast [@cursor] Blizzard
 /use [@cursor] Saronite Bomb
 ```
@@ -4920,7 +6333,7 @@ end
 Returns a `NumericRuleFormatter`, which turns numbers into text by rules
 for ranges of values. Each rule is a breakpoint, and
 `formatter:FormatNumber(value)` uses the breakpoint with the largest
-`threshold` that `value` reaches.
+`threshold` that is equal to or less than `value`.
 
 ```lua
 local f = C_StringUtil.CreateNumericRuleFormatter()
@@ -4941,39 +6354,329 @@ A breakpoint is a table:
 
 | Field | Description |
 |---|---|
-| `threshold` | Required. The smallest value the breakpoint applies to. |
-| `format` | Required. A `string.format` format, with one specifier, or one for each component. |
+| `threshold` | Required. The smallest value that the breakpoint applies to. |
+| `format` | Required. A format, with one specifier, or one for each component. See the notes on the format below. |
 | `step` | Rounds the value to a multiple of this first. `0` or less rounds nothing. |
 | `rounding` | How `step` rounds: an `Enum.NumericRuleFormatRounding`. Default `Nearest`. |
 | `min` / `max` | Then raise a smaller value to `min`, and lower a larger one to `max`. |
 | `components` | A list of components. Each one makes one format argument from the value. Without components, the value is the one argument. |
 
 A component is a table of `div` (divide by this), then `mod` (take the
-remainder of a division by this), then `step` and `rounding`, as above.
-Each field is optional. A `div` or `mod` of `0` does nothing.
+remainder of a division by this, with the sign of the value: `-65` with
+`mod = 60` gives `-5`), then `step` and `rounding`, as above. Each field is
+optional. A `div` or `mod` of `0` or less does nothing. Each component starts
+from the value after the `step`, `min` and `max` of its breakpoint.
 
-`Enum.NumericRuleFormatRounding`: `Nearest` (0, a half rounds up), `Up`
-(1), `Down` (2).
+Each number field must be a finite number. `rounding` cuts a fraction to a
+whole number, so `1.7` is `Up`.
+
+`Enum.NumericRuleFormatRounding`:
+
+| Name | Value | Description |
+|---|---|---|
+| `Nearest` | `0` | To the nearest multiple. A positive value halfway between two multiples goes up: `2.5` gives `3`. A negative value goes to the multiple nearer to zero: `-2.5` and `-2.6` give `-2`. |
+| `Up` | `1` | To the next larger multiple. |
+| `Down` | `2` | To the next multiple nearer to zero: `2.5` gives `2`, and `-2.5` gives `-2`. |
+
+The formatter selects the breakpoint before it rounds: with breakpoints at
+`0` (`step = 1`, `Up`) and at `60`, `59.5` uses the first one and gives
+`"60"`.
+
+Notes on the format:
+
+- It takes `%d`, `%i`, `%o`, `%u`, `%x`, `%X`, `%c`, `%e`, `%E`, `%f`, `%g`,
+  `%G`, `%s` and `%%`. `%t`, `%F` and `%T` are the same as `%f`. Any other
+  option is an error.
+- `%1$` to `%9$` select a value by its position, for example `"%2$d %1$d"`.
+- `%d` cuts a fraction: `4.7` gives `"4"`. `%s` writes a number as
+  `tostring` does. Color codes such as `"|cffff3333%d|r"` pass through.
+- The text stops at 1023 characters, and at a zero byte from `%c`.
 
 | Method | Description |
 |---|---|
-| `AddBreakpoint(breakpoint)` | Adds a breakpoint. Breakpoints with equal thresholds keep the order you add them in. |
-| `SetBreakpoints(breakpoints)` | Replaces every breakpoint with the list. If any entry is wrong, none change. |
-| `GetBreakpoints()` | Returns new tables for the breakpoints, largest threshold first, with every field filled in. `min` and `max` are there only when set. |
+| `AddBreakpoint(breakpoint)` | Adds a breakpoint, after every breakpoint with the same or a larger threshold. |
+| `SetBreakpoints(breakpoints)` | Replaces every breakpoint with the list, sorted from the largest threshold to the smallest. If any entry is wrong, none change. With more than 32 breakpoints, the order of equal thresholds is not known. |
+| `GetBreakpoints()` | Returns new tables for the breakpoints, largest threshold first. `step` and `rounding` are `0` when not set, and `components` is an empty table. `min` and `max` are there only when set. |
 | `ClearBreakpoints()` | Removes every breakpoint. |
 | `Copy()` | Returns a new formatter with the same breakpoints. |
 | `FormatNumber(value)` | Returns the text for `value`, which must be a finite number. Below every threshold, `value` is written as `tostring` writes it. |
 
-A wrong breakpoint field raises an error that names the field. A format
-that asks for more arguments than there are raises an error that starts
-`NumericFormatter:FormatNumber(): `. `tostring(formatter)` gives
-`"NumericRuleFormatter: <address>"`, and `getmetatable(formatter)` is
-`false`. You can store your own values on a formatter, except under its
-method names, which are read-only. `Copy` does not copy them. Two values of
-the same formatter are equal (`==`), so the formatter that
-`Cooldown:GetCountdownFormatter` returns is equal to the one you set.
+A wrong breakpoint field raises an error that names the field, such as
+`Current Field: [components,div]`. A format that asks for more values than
+the breakpoint gives, or has an option that is not in the list, raises an
+error that starts `NumericFormatter:FormatNumber(): `.
+`tostring(formatter)` gives `"NumericRuleFormatter: <address>"`, and
+`getmetatable(formatter)` is `false`. You can store your own values on a
+formatter, except under its method names, which are read-only. `Copy` does
+not copy them. Two values of the same formatter are equal (`==`).
 `Cooldown:SetCountdownFormatter` takes a formatter; see
 [Countdown numbers](#countdown-numbers).
+
+### `C_StringUtil.CreateAbbreviatedNumberFormatter()`
+
+Returns an `AbbreviatedNumberFormatter`, which shortens numbers with an
+abbreviation as [`AbbreviateNumbers`](#abbreviatenumbersnumber-options)
+does. Its breakpoints are tables of the same five fields. A new formatter
+has the default breakpoints for the client's language.
+
+```lua
+local formatter = C_StringUtil.CreateAbbreviatedNumberFormatter()
+formatter:FormatNumber(1234)    -- "1.2K"
+formatter:FormatNumber(12345)   -- "12K"
+formatter:FormatNumber(999)     -- "999"
+formatter:SetBreakpoints({
+    { breakpoint = 100, abbreviation = "h", significandDivisor = 10, fractionDivisor = 10,
+      abbreviationIsGlobal = false },
+})
+formatter:FormatNumber(1234)    -- "12.3h"
+```
+
+| Method | Description |
+|---|---|
+| `AddBreakpoint(breakpoint)` | Adds a breakpoint, after every breakpoint with the same or a larger `breakpoint`. |
+| `SetBreakpoints(breakpoints)` | Replaces every breakpoint with the list, sorted from the largest `breakpoint` to the smallest. If any entry is wrong, none change. |
+| `GetBreakpoints()` | Returns new tables for the breakpoints, largest first, with all five fields. |
+| `ClearBreakpoints()` | Removes every breakpoint. |
+| `ResetBreakpoints()` | Puts back the default breakpoints for the client's language. |
+| `Copy()` | Returns a new formatter with the same breakpoints. |
+| `FormatNumber(value)` | Returns the text for `value`, which must be a finite number, as `AbbreviateNumbers` writes it. |
+
+`breakpoint`, `significandDivisor` and `fractionDivisor` must be more than
+`0`. If one is not, `AddBreakpoint` and `SetBreakpoints` raise an error
+that starts `AbbreviatedNumberFormatter:`. You can store your own values on
+the formatter, as on a `NumericRuleFormatter`. Two values of the same
+formatter are equal (`==`). `Cooldown:SetCountdownFormatter` takes this
+formatter too.
+
+### `C_StringUtil.CreateSecondsFormatter()`
+
+Returns a `SecondsFormatter`, which writes a number of seconds as a
+duration. In a font string, `93` shows as `"1 Minute 33 Seconds"`.
+
+```lua
+local A = Enum.SecondsFormatterAbbreviation
+local formatter = C_StringUtil.CreateSecondsFormatter()
+formatter:Format(93)                 -- "1 |4Minute:Minutes; 33 |4Second:Seconds;"
+formatter:Format(93, A.Truncate)     -- "1 |4Min:Min; 33 |4Sec:Sec;"
+formatter:Format(93, A.OneLetter)    -- "1 m 33 s"
+formatter:Format(3661)               -- 1 hour 1 minute: two units by default
+formatter:SetApproximationSeconds(60)
+formatter:Format(30)                 -- "< 1 |4Minute:Minutes;"
+```
+
+The text comes from the global strings `D_SECONDS`, `D_MINUTES`, `D_HOURS`
+and `D_DAYS`, and for the abbreviations from `SECONDS_ABBR` and
+`SECOND_ONELETTER_ABBR` and the related strings. Their `|4` codes select
+the singular or the plural when the text shows.
+
+How `Format` works:
+
+1. If `seconds` is less than the milliseconds threshold, the text is the
+   number with one decimal, for example `"3.1"`. The default threshold is
+   `0`, so a negative number gives text such as `"-5.0"`.
+2. Otherwise the formatter rounds `seconds` up to a whole number.
+3. If the result is `0`, the text is the zero text: `0` of the minimum
+   interval.
+4. If the result is less than the approximation seconds, the text is
+   `"< "` and the count of one unit, rounded up. The unit is minutes or
+   larger.
+5. Otherwise the formatter writes units from the maximum interval down to
+   the minimum interval, and stops after the desired unit count. It rounds
+   each count down. With `CanRoundUpLastUnit`, it rounds the last count up.
+
+With `CanRoundUpIntervals`, a count equal to the number of seconds in its
+own unit changes to one more of the next unit. As a result, 60 minutes
+change to 1 hour, but 1 second also changes to 1 more minute: `61` gives
+`"2 Minutes"`.
+
+| Method | Description |
+|---|---|
+| `Format(seconds [, abbreviation])` | Returns the text. Without `abbreviation`, the formatter uses its default abbreviation. |
+| `FormatZero([abbreviation])` | Returns the zero text. |
+| `FormatNumber(seconds)` | The same as `Format` with the default abbreviation. |
+| `SetDefaultAbbreviation(abbreviation)` / `GetDefaultAbbreviation()` | An `Enum.SecondsFormatterAbbreviation`. The default is `None`. |
+| `SetMinInterval(interval)` / `GetMinInterval()` | The smallest unit, an `Enum.SecondsFormatterInterval`. The default is `Seconds`. |
+| `SetMaxInterval(interval)` / `GetMaxInterval()` | The largest unit. The default is `Days`. When the minimum interval is larger, the formatter uses the minimum interval. |
+| `SetDesiredUnitCount(count)` / `GetDesiredUnitCount()` | The number of units, from `0` to `255`. The default is `2`. |
+| `SetMinIntervalCurve(curve)` / `GetMinIntervalCurve()` | Gets the minimum interval from a curve. See below. |
+| `SetMaxIntervalCurve(curve)` / `GetMaxIntervalCurve()` | Gets the maximum interval from a curve. |
+| `SetDesiredUnitCountCurve(curve)` / `GetDesiredUnitCountCurve()` | Gets the unit count from a curve. |
+| `EvaluateMinInterval(seconds)` / `EvaluateMaxInterval(seconds)` / `EvaluateDesiredUnitCount(seconds)` | Return the value that the formatter uses for `seconds`. |
+| `SetApproximationSeconds(seconds)` / `GetApproximationSeconds()` | Below this number, the text is `"< "` and one unit. The default is `0`. |
+| `CanApproximate(seconds)` | Returns `true` when `seconds` is more than `0` and less than the approximation seconds. |
+| `SetMillisecondsThreshold(threshold)` / `GetMillisecondsThreshold()` | Below this number, the text is the number with one decimal. The default is `0`. |
+| `SetCanRoundUpLastUnit(canRound)` / `CanRoundUpLastUnit()` | Rounds the last count up. The default is `false`. |
+| `SetCanRoundUpIntervals(canRound)` / `CanRoundUpIntervals()` | Changes a full unit to the next unit. The default is `false`. |
+| `SetConvertToLower(convert)` / `GetConvertToLower()` | Writes the unit text in lowercase. The default is `false`. |
+| `SetStripIntervalWhitespace(strip)` / `GetStripIntervalWhitespace()` | An `Enum.SecondsFormatterIntervalWhitespace`. The default is `Preserve`. |
+| `Reset()` | Sets all values to their defaults. |
+
+A setter that ends in `Curve` takes a
+[`LuaCurveObject`](#c_curveutilcreatecurve). The formatter keeps the curve
+itself, not a copy, so a change to the curve changes the formatter. For each
+duration, the formatter gets the value of the curve at the number of seconds
+and cuts the fraction. An interval past `Days` changes to `Seconds`. While a
+curve is set, the getter without `Curve` returns `nil`. A setter without
+`Curve` removes the curve. The getter with `Curve` returns a new object of
+the same curve, which is equal (`==`) to the curve that you set.
+
+`Strip` removes the spaces in the unit text, but not on German and Russian
+clients. `StripIgnoreLocale` always removes them. The spaces between units
+stay.
+
+`Enum.SecondsFormatterAbbreviation`: `None` (`0`), `Truncate` (`1`),
+`OneLetter` (`2`).
+`Enum.SecondsFormatterInterval`: `Seconds` (`0`), `Minutes` (`1`), `Hours`
+(`2`), `Days` (`3`).
+`Enum.SecondsFormatterIntervalWhitespace`: `Preserve` (`0`), `Strip`
+(`1`), `StripIgnoreLocale` (`2`).
+
+You can store your own values on the formatter, as on a
+`NumericRuleFormatter`. Two values of the same formatter are equal (`==`).
+`Cooldown:SetCountdownFormatter` takes this formatter too.
+
+The functions that follow change text and write numbers as text. Each
+function raises an error when an argument has the wrong type. A `text`
+argument can also be a number.
+
+### `C_StringUtil.EscapeDecimalNonPrintables(text)`
+
+Returns `text` with each control character written as a decimal escape: a
+`\` and three digits. Bytes that are not valid UTF-8 and zero bytes also
+change to escapes. Tab, line feed and carriage return do not change.
+
+```lua
+C_StringUtil.EscapeDecimalNonPrintables("a\1b\200")  -- the text a\001b\200
+C_StringUtil.EscapeDecimalNonPrintables("a\tb")      -- the text does not change
+```
+
+### `C_StringUtil.EscapeLuaFormatString(text)`
+
+Returns `text` with each `%` written two times. As a result,
+`string.format` writes the text without a change. The text stops at its
+first zero byte.
+
+```lua
+C_StringUtil.EscapeLuaFormatString("50%")  -- "50%%"
+```
+
+### `C_StringUtil.EscapeLuaPatterns(text)`
+
+Returns `text` with a `%` before each character that has a special meaning
+in a Lua pattern: `%`, `(`, `)`, `*`, `+`, `-`, `.`, `?`, `[` and `]`. A `^`
+gets a `%` only as the first character. A `$` gets a `%` only as the last
+character.
+
+```lua
+C_StringUtil.EscapeLuaPatterns("1.5 (max)")  -- "1%.5 %(max%)"
+```
+
+### `C_StringUtil.EscapeQuotedCodes(text)`
+
+Returns `text` with each `|` written two times. As a result, color codes
+and links show as plain text. The text stops at its first zero byte.
+
+```lua
+C_StringUtil.EscapeQuotedCodes("|cffff0000Red|r")  -- "||cffff0000Red||r"
+```
+
+### `C_StringUtil.FloorToNearestString(number)`
+
+Returns `number` as a whole number in text. The function cuts the fraction,
+so a negative number moves toward zero.
+
+```lua
+C_StringUtil.FloorToNearestString(2.7)   -- "2"
+C_StringUtil.FloorToNearestString(-1.5)  -- "-1"
+```
+
+### `C_StringUtil.RoundToNearestString(number)`
+
+Returns `number` rounded to a whole number, in text. A number halfway
+between two whole numbers moves away from zero.
+
+```lua
+C_StringUtil.RoundToNearestString(2.5)   -- "3"
+C_StringUtil.RoundToNearestString(-2.5)  -- "-3"
+C_StringUtil.RoundToNearestString(2.4)   -- "2"
+```
+
+### `C_StringUtil.TruncateWhenZero(number)`
+
+Returns `number` as a whole number in text, as
+[`FloorToNearestString`](#c_stringutilfloortoneareststringnumber) does.
+When `number` is between `-0.000001` and `0.000001`, the result is an empty
+string.
+
+```lua
+C_StringUtil.TruncateWhenZero(12.9)  -- "12"
+C_StringUtil.TruncateWhenZero(0)     -- ""
+C_StringUtil.TruncateWhenZero(0.5)   -- "0"
+```
+
+### `C_StringUtil.RemoveContiguousSpaces(text, maxAllowedSpaces)`
+
+Returns `text` with each series of spaces cut to `maxAllowedSpaces` spaces.
+Only the space character counts, not tabs or line feeds.
+`maxAllowedSpaces` is a whole number from `0` to `4294967295`. With `0`,
+the function removes all spaces.
+
+```lua
+C_StringUtil.RemoveContiguousSpaces("a    b  c", 1)  -- "a b c"
+```
+
+### `C_StringUtil.WrapString(infix[, prefix, suffix])`
+
+Returns `prefix`, `infix` and `suffix` as one string. When `infix` is
+empty, the result is an empty string, without `prefix` and `suffix`.
+
+```lua
+C_StringUtil.WrapString("12", "(", ")")  -- "(12)"
+C_StringUtil.WrapString("", "(", ")")    -- ""
+```
+
+### `C_StringUtil.StripHyperlinks(text[, maintainColor, maintainBrackets, stripNewlines, maintainAtlases, maintainTextures])`
+
+Returns `text` without links and other display codes. All options are
+`false` by default.
+
+```lua
+local link = "|cff1eff00|Hitem:2589:0:0:0|h[Linen Cloth]|h|r"
+C_StringUtil.StripHyperlinks(link)              -- "Linen Cloth"
+C_StringUtil.StripHyperlinks(link, true, true)  -- "|cff1eff00[Linen Cloth]|r"
+```
+
+| Code | What the function does |
+|---|---|
+| `\|H...\|h` and the closing `\|h` of a link | Removes them. The function also removes the brackets around the text of the link, unless `maintainBrackets` is `true`. Brackets outside a link do not change. |
+| `\|cAARRGGBB` and `\|r` | Removes them, unless `maintainColor` is `true`. |
+| `\|A...\|a` | Removes the atlas, unless `maintainAtlases` is `true`. |
+| `\|T...\|t` | Removes the texture, unless `maintainTextures` is `true`. |
+| `\|W...\|w` | Removes the code and the text between. |
+| `\|n` | Removes it only when `stripNewlines` is `true`. |
+| `\|\|` | Does not change. |
+
+When a code has no closing code, the function removes the rest of the
+text. The text stops at its first zero byte.
+
+### `C_StringUtil.StripTextureMarkupForLooseFiles(text)`
+
+Returns `text` without the `|T...|t` textures that come from loose files.
+A loose file is a file on the disk, for example in the folder of an addon,
+and not a file in the archives of the game. Other textures and other text
+do not change.
+
+```lua
+C_StringUtil.StripTextureMarkupForLooseFiles(
+    "|TInterface\\Icons\\INV_Misc_QuestionMark:16|t |TInterface\\AddOns\\MyAddon\\icon:16|t")
+-- "|TInterface\\Icons\\INV_Misc_QuestionMark:16|t ", when the icon of MyAddon is on the disk
+```
+
+For each texture, the function looks for the same files as
+`texture:SetTexture`: `X.blp`, then `X.tga`. A texture that the game
+cannot find stays in the text. When a `|T` has no closing `|t`, the text
+before the `|T` appears two times in the result. The text stops at its
+first zero byte.
 
 ---
 
@@ -5998,6 +7701,50 @@ if not name then
     C_Timer.After(0.5, function() print(GetPlayerInfoByGUID(guid)) end)
 end
 ```
+
+### `UnitThreatPercentageOfLead(unit, mobGUID)`
+
+Returns `unit`'s threat on a mob as a percentage of the highest threat that
+any other unit has on that mob. Above `100` means `unit` is ahead of everyone
+else, by that margin. Below `100` shows how close `unit` is to catching the
+leader.
+
+```lua
+local pct = UnitThreatPercentageOfLead("player", "target")
+if pct and pct > 90 then
+    print("Close to pulling aggro: " .. math.floor(pct) .. "%")
+end
+```
+
+`mobGUID` is a unit token for the mob, such as `"target"` or a `nameplateN`
+token. The result is `0` when `unit` has no threat on the mob, when no other
+unit has any, and when the mob is not fighting. Returns `nil` when `mobGUID`
+names no unit. Both arguments must be strings, or it raises
+`Usage: local result = UnitThreatPercentageOfLead(unit, mobGUID)`.
+
+### `UnitThreatLeadSituation(unit, mobGUID)`
+
+Returns how secure `unit`'s lead on a mob is, on the same `0`–`3` scale as
+`UnitThreatSituation`. When `unit` has the most threat on the mob, the
+result is the situation of the closest other unit:
+
+| Value | Meaning |
+|---|---|
+| `0` | Nobody else is near `unit`'s threat |
+| `1` | Another unit has more threat than `unit` and is about to pull the mob |
+| `3` | `unit` does not have the most threat on the mob |
+
+```lua
+local lead = UnitThreatLeadSituation("player", "target")
+if lead == 1 then
+    print("Someone is about to pull your target")
+end
+```
+
+`mobGUID` is a unit token for the mob, such as `"target"`. Returns `nil`
+when `mobGUID` names no unit, or when the mob has no threat list (it is not
+fighting). Both arguments must be strings, or it raises
+`Usage: local result = UnitThreatLeadSituation(unit, mobGUID)`.
 
 ---
 
