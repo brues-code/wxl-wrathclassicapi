@@ -47,6 +47,7 @@ Conventions:
 - [Client](#client)
   - [`CopyToClipboard(text [, removeMarkup])`](#copytoclipboardtext--removemarkup)
   - [`FlashClientIcon([briefly])`](#flashclienticonbriefly)
+  - [`IsKeyDown(keyOrMouseName [, excludeCurrentBindingState])`](#iskeydownkeyormousename--excludecurrentbindingstate)
 - [Color](#color)
   - [`C_ColorUtil.ConvertRGBToHSV` / `ConvertHSVToRGB`](#c_colorutilconvertrgbtohsv--converthsvtorgb)
   - [`C_ColorUtil.ConvertHSVToHSL` / `ConvertHSLToHSV`](#c_colorutilconverthsvtohsl--converthsltohsv)
@@ -104,6 +105,10 @@ Conventions:
   - [`C_CVar.AreCVarsLoaded()`](#c_cvararecvarsloaded)
   - [`C_CVar.GetCVarBitfield(name, index)` / `C_CVar.SetCVarBitfield(name, index, value)`](#c_cvargetcvarbitfieldname-index--c_cvarsetcvarbitfieldname-index-value)
   - [`C_CVar.SetTempCVar(name, value)` / `C_CVar.RemoveTempCVar(name)`](#c_cvarsettempcvarname-value--c_cvarremovetempcvarname)
+  - [`CVAR_UPDATE(cvarName, value)`](#cvar_updatecvarname-value)
+  - [`CVarCallbackRegistry`](#cvarcallbackregistry)
+  - [`CreateCVarAccessor(cvar, variableType)`](#createcvaraccessorcvar-variabletype)
+  - [CVar helper globals](#cvar-helper-globals)
 - [Duration](#duration)
   - [`C_DurationUtil.CreateDuration()`](#c_durationutilcreateduration)
   - [`UnitCastingDuration(unit)` / `UnitChannelDuration(unit)`](#unitcastingdurationunit--unitchanneldurationunit)
@@ -155,6 +160,11 @@ Conventions:
   - [`C_FriendList.IsFriend(token)`](#c_friendlistisfriendtoken)
   - [`C_FriendList.IsIgnored(token)`](#c_friendlistisignoredtoken)
   - [`C_FriendList.IsIgnoredByGuid(guid)`](#c_friendlistisignoredbyguidguid)
+- [Glyphs](#glyphs)
+  - [`GetGlyphSocketInfo(socket [, talentGroup])` — glyphID](#getglyphsocketinfosocket--talentgroup--glyphid)
+  - [`C_GlyphInfo.GetGlyphInfoByID(glyphID)`](#c_glyphinfogetglyphinfobyidglyphid)
+  - [`C_GlyphInfo.GetGlyphLink(glyphIndex, glyphID)`](#c_glyphinfogetglyphlinkglyphindex-glyphid)
+  - [`GetPendingGlyphInfo()`](#getpendingglyphinfo)
 - [Gossip](#gossip)
   - [`C_GossipInfo.GetText()`](#c_gossipinfogettext)
   - [`C_GossipInfo.GetOptions()`](#c_gossipinfogetoptions)
@@ -239,6 +249,8 @@ Conventions:
   - [`table.create(arraySizeHint [, nodeSizeHint])`](#tablecreatearraysizehint--nodesizehint)
   - [`C_TableUtil.FindIndexedMismatch(t1, t2)`](#c_tableutilfindindexedmismatcht1-t2)
   - [Error call stack heights](#error-call-stack-heights)
+  - [`StringToBoolean(text [, default])` / `ValueToBoolean(value [, unused, default])`](#stringtobooleantext--default--valuetobooleanvalue--unused-default)
+  - [`KeyCommand`](#keycommand)
 - [Macro](#macro)
   - [`GetMacroIcons` / `GetMacroItemIcons` / `GetLooseMacroIcons` / `GetLooseMacroItemIcons`](#getmacroicons--getmacroitemicons--getloosemacroicons--getloosemacroitemicons)
   - [Macro conditionals](#macro-conditionals)
@@ -246,6 +258,7 @@ Conventions:
 - [Mixins](#mixins)
   - [`Mixin(object, ...)` / `CreateFromMixins(...)`](#mixinobject--createfrommixins)
   - [`CreateAndInitFromMixin(mixin, ...)`](#createandinitfrommixinmixin-)
+  - [`CreateSecureMixinCopy(mixin)`](#createsecuremixincopymixin)
 - [Model Scene](#model-scene)
   - [`ModelScene` frame methods](#modelscene-frame-methods)
   - [`ModelSceneActor` methods](#modelsceneactor-methods)
@@ -258,10 +271,16 @@ Conventions:
   - [`nameplateN` unit tokens](#nameplaten-unit-tokens)
   - [Nameplate distance (`nameplateMaxDistance`)](#nameplate-distance-nameplatemaxdistance)
   - [Which units have nameplates](#which-units-have-nameplates)
+  - [Class-coloured friendly names (`nameplateUseClassColorForFriendlyPlayerUnitNames`)](#class-coloured-friendly-names-nameplateuseclasscolorforfriendlyplayerunitnames)
   - [Nameplate stacking (`nameplateStackingTypes`)](#nameplate-stacking-nameplatestackingtypes)
   - [`C_NamePlate.SetNamePlateSize(width, height)` / `GetNamePlateSize()`](#c_nameplatesetnameplatesizewidth-height--getnameplatesize)
   - [`C_NamePlateManager.SetNamePlateHitTestInsets(type, left, right, top, bottom)` / `GetNamePlateHitTestInsets(type)`](#c_nameplatemanagersetnameplatehittestinsetstype-left-right-top-bottom--getnameplatehittestinsetstype)
   - [`NAME_PLATE_CREATED` / `NAME_PLATE_UNIT_ADDED` / `NAME_PLATE_UNIT_REMOVED` events](#name_plate_created--name_plate_unit_added--name_plate_unit_removed-events)
+- [New Items](#new-items)
+  - [`C_NewItems.IsNewItem(containerIndex, slotIndex)`](#c_newitemsisnewitemcontainerindex-slotindex)
+  - [`C_NewItems.RemoveNewItem(containerIndex, slotIndex)`](#c_newitemsremovenewitemcontainerindex-slotindex)
+  - [`C_NewItems.ClearAll()`](#c_newitemsclearall)
+  - [`BAG_NEW_ITEMS_UPDATED` event](#bag_new_items_updated-event)
 - [Numbers](#numbers)
   - [`BreakUpLargeNumbers(number[, natural])`](#breakuplargenumbersnumber-natural)
   - [`AbbreviateNumbers(number[, options])`](#abbreviatenumbersnumber-options)
@@ -273,13 +292,23 @@ Conventions:
   - [`C_Glue.IsOnGlueScreen()`](#c_glueisongluescreen)
   - [`GetSheathState()`](#getsheathstate)
   - [`GetShapeshiftFormID()`](#getshapeshiftformid)
+  - [`GetAverageItemLevel()`](#getaverageitemlevel)
+  - [`PLAYER_AVG_ITEM_LEVEL_UPDATE` event](#player_avg_item_level_update-event)
 - [Quest Log](#quest-log)
   - [`C_QuestLog.GetQuestIDForLogIndex(questLogIndex)`](#c_questloggetquestidforlogindexquestlogindex)
   - [`C_QuestLog.ReadyForTurnIn(questID)`](#c_questlogreadyforturninquestid)
   - [`C_QuestLog.GetTitleForQuestID(questID)`](#c_questloggettitleforquestidquestid)
   - [`C_QuestLog.RequestLoadQuestByID(questID)`](#c_questlogrequestloadquestbyidquestid)
+  - [`C_QuestLog.IsQuestFlaggedCompleted(questID)`](#c_questlogisquestflaggedcompletedquestid)
+  - [`C_QuestLog.GetAllCompletedQuestIDs()`](#c_questloggetallcompletedquestids)
 - [Regions](#regions)
   - [`Region:SetShown([shown])`](#regionsetshownshown)
+  - [`Region:GetSourceLocation()`](#regiongetsourcelocation)
+  - [`GetSourceLocation()`](#getsourcelocation)
+  - [`AddSourceLocationExclude(fileName)`](#addsourcelocationexcludefilename)
+  - [`Region:GetDebugName([preferParentKey])`](#regiongetdebugnamepreferparentkey)
+  - [`Region:IsForbidden()` / `CanAccessObject(object)`](#regionisforbidden--canaccessobjectobject)
+  - [`C_Widget.IsWidget(value)` / `IsFrameWidget(value)` / `IsRenderableWidget(value)`](#c_widgetiswidgetvalue--isframewidgetvalue--isrenderablewidgetvalue)
 - [Reputation](#reputation)
   - [`GetFactionIDByIndex(factionIndex)`](#getfactionidbyindexfactionindex)
   - [`C_Reputation.GetFactionDataByIndex(factionSortIndex)`](#c_reputationgetfactiondatabyindexfactionsortindex)
@@ -307,6 +336,7 @@ Conventions:
   - [`PLAYER_SOFT_TARGET_INTERACTION` event](#player_soft_target_interaction-event)
 - [Sound](#sound)
   - [`PlaySound(soundKitID [, channel, forceNoDuplicates, runFinishCallback])`](#playsoundsoundkitid-channel-forcenoduplicates-runfinishcallback)
+  - [`SOUNDKIT`](#soundkit)
   - [`C_Sound.PlaySound(soundKitID [, channel, forceNoDuplicates, runFinishCallback])`](#c_soundplaysoundsoundkitid-channel-forcenoduplicates-runfinishcallback)
   - [`C_Sound.PlaySoundWithOptions(params)`](#c_soundplaysoundwithoptionsparams)
   - [`C_Sound.IsPlaying(soundHandle)`](#c_soundisplayingsoundhandle)
@@ -355,6 +385,9 @@ Conventions:
   - [`C_SwingTimer.EnableRangeCheck(swingType, enable)`](#c_swingtimerenablerangecheckswingtype-enable)
   - [`C_SwingTimer.IsTargetWithinSwingRange(swingType)`](#c_swingtimeristargetwithinswingrangeswingtype)
   - [`Enum.PlayerSwingType`](#enumplayerswingtype)
+- [Table Inspector](#table-inspector)
+  - [`/tinspect [expression]`](#tinspect-expression)
+  - [`DisplayTableInspectorWindow(table [, title [, callback]])`](#displaytableinspectorwindowtable--title--callback)
 - [Talent](#talent)
   - [`GetTalentSpellID(tabIndex, talentIndex[, isInspect, isPet, groupIndex, rank])`](#gettalentspellidtabindex-talentindex-isinspect-ispet-groupindex-rank)
   - [`GetTalentIDByIndex(tabIndex, talentIndex[, isInspect, isPet, groupIndex])`](#gettalentidbyindextabindex-talentindex-isinspect-ispet-groupindex)
@@ -367,6 +400,9 @@ Conventions:
   - [`Texture:SetMask(file)`](#texturesetmaskfile)
   - [`Texture:SetDesaturation(amount)` / `Texture:GetDesaturation()`](#texturesetdesaturationamount--texturegetdesaturation)
   - [`Texture:SetColorTexture(colorR, colorG, colorB [, a])`](#texturesetcolortexturecolorr-colorg-colorb--a)
+  - [`Texture:GetTextureFilePath()`](#texturegettexturefilepath)
+  - [`GetTextureInfo(texture)`](#gettextureinfotexture)
+  - [`TextureInfoGeneratorMixin`](#textureinfogeneratormixin)
 - [Time](#time)
   - [`GetServerTime()`](#getservertime)
   - [`GetTickTime()`](#getticktime)
@@ -389,6 +425,11 @@ Conventions:
   - [`GameTooltip:GetGameObject()`](#gametooltipgetgameobject)
   - [`OnTooltipSetGameObject` script](#ontooltipsetgameobject-script)
   - [`GameTooltip:SetUnitAuraByAuraInstanceID(unit, auraInstanceID[, filter])`](#gametooltipsetunitaurabyaurainstanceidunit-aurainstanceid-filter)
+  - [`GameTooltip:SetItemByID(itemID)`](#gametooltipsetitembyiditemid)
+  - [`GameTooltip:SetInventoryItemByID(itemID)`](#gametooltipsetinventoryitembyiditemid)
+  - [`GameTooltip:SetItemByGUID(itemGUID)`](#gametooltipsetitembyguiditemguid)
+  - [`GameTooltip:SetFrameStack([showHidden [, showRegions [, highlightIndexChanged]]])`](#gametooltipsetframestackshowhidden--showregions--highlightindexchanged)
+  - [`/fstack [showHidden [showRegions [showAnchors]]]`](#fstack-showhidden-showregions-showanchors)
 - [UI Color](#ui-color)
   - [`C_UIColor.GetColors()`](#c_uicolorgetcolors)
 - [Unit](#unit)
@@ -437,6 +478,9 @@ Conventions:
   - [`mixin="Name, ..."`](#mixinname-)
   - [`<KeyValues>`](#keyvalues)
   - [`<Scripts>` `method="Name"`](#scripts-methodname)
+  - [`parentArray="Name"`](#parentarrayname)
+  - [`<Anchor relativeKey="$parent.Key">`](#anchor-relativekeyparentkey)
+  - [`<Scripts>` `inherit="prepend"` / `inherit="append"`](#scripts-inheritprepend--inheritappend)
   - [`DoesTemplateExist(templateName)` / `C_XMLUtil.DoesTemplateExist(templateName)`](#doestemplateexisttemplatename--c_xmlutildoestemplateexisttemplatename)
   - [`C_XMLUtil.GetTemplateInfo(templateName)`](#c_xmlutilgettemplateinfotemplatename)
   - [`C_XMLUtil.GetTemplates()`](#c_xmlutilgettemplates)
@@ -446,6 +490,7 @@ Conventions:
 - [Behavioral extensions](#behavioral-extensions)
   - [`GetItemInfo` — auto cache warmup](#getiteminfo--auto-cache-warmup)
   - [`GameTooltip:SetSpellByID` — works for unknown spells](#gametooltipsetspellbyid--works-for-unknown-spells)
+  - [`GetCursorInfo` — spellID for a spell](#getcursorinfo--spellid-for-a-spell)
   - [Copy and paste keep every character](#copy-and-paste-keep-every-character)
 - [Argument shapes](#argument-shapes)
   - [`itemLocation`](#itemlocation)
@@ -869,6 +914,37 @@ happens when the game window is already in the foreground, or when the
 local f = CreateFrame("Frame")
 f:RegisterEvent("CHAT_MSG_WHISPER")
 f:SetScript("OnEvent", function() FlashClientIcon() end)
+```
+
+### `IsKeyDown(keyOrMouseName [, excludeCurrentBindingState])`
+
+Returns `true` when the key or mouse button is held and `false` when it is
+not. A name that is neither a key nor a mouse button returns nothing. A first
+argument that is not a string raises
+`Usage: IsKeyDown(keyOrMouseName [, excludeCurrentBindingState])`.
+
+- Keys: one character (`"A"`, `"1"`, `";"`), `LSHIFT`, `RSHIFT`, `LCTRL`,
+  `RCTRL`, `LALT`, `RALT`, `SPACE`, `ESCAPE`, `ENTER`, `BACKSPACE`, `TAB`,
+  `LEFT`, `UP`, `RIGHT`, `DOWN`, `INSERT`, `DELETE`, `HOME`, `END`, `PAGEUP`,
+  `PAGEDOWN`, `CAPSLOCK`, `NUMLOCK`, `PRINTSCREEN`, `NUMPAD0` to `NUMPAD9`,
+  `NUMPADPLUS`, `NUMPADMINUS`, `NUMPADMULTIPLY`, `NUMPADDIVIDE`,
+  `NUMPADDECIMAL`, `NUMPADEQUALS` and `F1` to `F19`. Case is ignored, except
+  in a single character and in the `F` of a function key. Letters are held as
+  capitals, so `IsKeyDown("a")` is always `false`.
+- `LMETA`, `RMETA`, `OEMCOMMA`, `OEMPERIOD` and `OEM1` to `OEM8` are always
+  `false`. Use the key's character instead, such as `IsKeyDown(",")`.
+- There is no `SHIFT`, `CTRL` or `ALT`. Use `IsShiftKeyDown()` and the
+  others for either side.
+- Mouse buttons: `LeftButton` or `Button1`, `RightButton` or `Button2`,
+  `MiddleButton` or `Button3`, and `Button4` to `Button31`. Case is ignored.
+
+While a key binding runs, the modifier keys of that binding read as not held,
+as they do for `IsShiftKeyDown()`. Set `excludeCurrentBindingState` to `true`
+to read them as they are.
+
+```lua
+if IsKeyDown("LALT") then print("left Alt") end
+IsKeyDown("SHIFT")   -- nothing: not a key name
 ```
 
 ---
@@ -1867,6 +1943,118 @@ Both raise the same errors as `SetCVar`: for a name that isn't a cvar, and
 for a read-only cvar. A cvar that only takes effect after a restart can't be
 set for the session, so both raise an error for one of those too.
 
+### `CVAR_UPDATE(cvarName, value)`
+
+Fires in the world when a cvar's value changes, however it changed: `SetCVar`,
+`C_CVar.SetCVar`, a `/console` command, an Interface Options control, or the
+game itself. `cvarName` is the cvar's name and `value` is its value when the
+event fires.
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterEvent("CVAR_UPDATE")
+f:SetScript("OnEvent", function(self, event, cvarName, value)
+    if cvarName == "cameraDistanceMax" then
+        print("Max camera distance is now", value)
+    end
+end)
+```
+
+- The event fires at the start of the next frame, not inside the call that
+  changed the cvar. A cvar that changes more than once in one frame fires
+  once, with the value it has then. One that changes and changes back within
+  a frame fires nothing.
+- Setting a cvar to the value it already has fires nothing, and so does
+  registering a cvar.
+- `cvarName` is spelled as the game spells the cvar, whatever case the call
+  that changed it used.
+- A cvar that `GetCVar` can't see never fires.
+- When `SetCVar`, `C_CVar.SetCVar` or `C_CVar.SetCVarBitfield` gets a
+  `scriptCVar` argument, `CVAR_UPDATE(scriptCVar, value)` also fires at once,
+  inside the call. The change fires again by the cvar's name at the start of
+  the next frame.
+
+### `CVarCallbackRegistry`
+
+A callback registry for cvar changes, in the world. Register a function for
+one cvar by the cvar's name:
+
+```lua
+CVarCallbackRegistry:RegisterCallback("cameraDistanceMax", function(owner, value)
+    print("Max camera distance is now", value)
+end, MyAddon)
+
+CVarCallbackRegistry:UnregisterCallback("cameraDistanceMax", MyAddon)
+```
+
+The function runs when `CVAR_UPDATE` fires for that cvar, and gets the owner
+and the new value. Without an owner, `RegisterCallback` makes one and returns
+it. `RegisterCallbackForAllCVarUpdates(func [, owner])` registers for every
+cvar; its function gets `(owner, cvarName, value)`. The registry is a
+`CallbackRegistryMixin`, so its other methods work too.
+
+| Method | Returns |
+|---|---|
+| `GetCVarValue(cvar)` | The value, as `GetCVar` returns it. |
+| `GetCVarValueBool(cvar)` | `false` for `"0"` and for a name that isn't a cvar, else `true`. |
+| `GetCVarNumberOrDefault(cvar)` | The value as a number, or the default as a number when the value isn't one. |
+| `GetCVarBitfieldIndex(cvar, index)` | One bit of the cvar, as `C_CVar.GetCVarBitfield` reads it. |
+| `GetCVarBitfieldDefault(cvar)` | The bits of the cvar's default as one number. Index 1 is the lowest bit. |
+
+`SetCVarBitfieldMask(cvar, mask)` sets all the bits of a cvar from one number,
+index 1 being the lowest bit.
+
+`SetCVarCachable(cvar)` makes the registry keep the value it reads, and
+update it when `CVAR_UPDATE` fires; `ClearCache(cvar)` drops the kept value.
+Only Blizzard's own code fills the cache: for an addon, `GetCVarValue` always
+reads the cvar.
+
+### `CreateCVarAccessor(cvar, variableType)`
+
+Returns an object that reads and writes one cvar as one Lua type:
+`"boolean"`, `"number"` or `"string"`. Any other type raises an error.
+
+```lua
+local autoLoot = CreateCVarAccessor("autoLootDefault", "boolean")
+autoLoot:GetValue()          -- true or false
+autoLoot:SetValue(true)      -- sets "1"
+autoLoot:GetDefaultValue()   -- the default, as a boolean
+autoLoot:SetValue("1")       -- error: SetValue requires 'boolean' type
+```
+
+| Type | `GetValue()` and `GetDefaultValue()` | `SetValue(value)` |
+|---|---|---|
+| `"boolean"` | `false` for `"0"`, `true` for any other value | `"1"` or `"0"` |
+| `"number"` | `tonumber` of the value | the number as text |
+| `"string"` | the value | the string |
+
+For a name that isn't a cvar, `GetValue` returns `nil` for the boolean and
+number types and `""` for the string type. `SetValue` raises an error for a
+value of another type. `CVarAccessorMixin` is the mixin behind the object.
+
+### CVar helper globals
+
+In the world:
+
+| Function | What it does |
+|---|---|
+| `SetCVarToDefault(name)` | Sets the cvar to its default. |
+| `GetCVarNumberOrDefault(name)` | Returns the value as a number, or the default as a number when the value isn't one. |
+| `GetCVarBitfield(name, index)` / `SetCVarBitfield(name, index, value [, scriptCVar])` | `C_CVar.GetCVarBitfield` and `C_CVar.SetCVarBitfield` as globals. |
+| `SetCVarTable(name, table)` | Stores a Lua table in the cvar, as text. |
+| `GetCVarTable(name)` | Returns the table `SetCVarTable` stored, or `{}` for an empty cvar. |
+| `GetCVarTableValue(name, key [, default])` | Returns one value of the stored table, or `default`. |
+| `SetCVarTableValue(name, key, value)` | Changes one value of the stored table. |
+
+The table goes through `C_EncodingUtil.SerializeCBOR` and `EncodeBase64`, so
+it can hold what `SerializeCBOR` can.
+
+```lua
+RegisterCVar("myAddonState", "")
+SetCVarTable("myAddonState", { scale = 1.2, locked = true })
+GetCVarTableValue("myAddonState", "scale")   -- 1.2
+```
+
 ---
 
 ## Duration
@@ -2138,9 +2326,10 @@ for the data when it finds nothing cached:
 - `C_Item.GetItemInfoInstant(item)` and `C_Item.DoesItemExistByID(item)`,
   for an item the server adds that the client does not ship
 
-Your carried items are also requested on login, and the event fires for
-each one that was not cached. A lookup that finds the data cached fires
-nothing. `success` is `false` if the server has no such item.
+Your carried items and the items in your bank are also requested on
+login, and the event fires for each one that was not cached. A lookup
+that finds the data cached fires nothing. `success` is `false` if the
+server has no such item.
 
 If an item is also requested with `C_Item.RequestLoadItemData(ByID)`
 while it loads, `ITEM_DATA_LOAD_RESULT` fires for it as well.
@@ -2918,6 +3107,69 @@ C_FriendList.IsIgnoredByGuid("0x000000000000ABCD")
 `guid` is a GUID string — the `"0x…"` form that `UnitGUID` returns. This
 is the exact key the ignore list uses, so it works for every ignored
 player.
+
+---
+
+## Glyphs
+
+A **glyphID** names one glyph, such as Glyph of Fireball, whichever socket
+it is in. `GetGlyphSocketInfo` returns the glyphID of the glyph in a socket,
+and the calls below take it.
+
+### `GetGlyphSocketInfo(socket [, talentGroup])` — glyphID
+
+Returns a fifth value after `enabled, glyphType, glyphSpellID, icon`: the
+`glyphID` of the glyph in the socket, or `nil` when the socket is empty.
+
+```lua
+local enabled, glyphType, glyphSpellID, icon, glyphID = GetGlyphSocketInfo(1)
+```
+
+### `C_GlyphInfo.GetGlyphInfoByID(glyphID)`
+
+Returns `name, glyphType, isKnown, icon, spellID, link` for a glyph, or
+nothing for an unknown glyphID or a glyph that no glyph item applies.
+
+| Value | Type | Description |
+|-------|------|-------------|
+| `name` | string | The glyph's name, such as `"Glyph of Fireball"` |
+| `glyphType` | number | `1` major, `2` minor, as `GetGlyphSocketInfo` returns it |
+| `isKnown` | boolean | Always `false`: glyphs are items, not learned |
+| `icon` | string | The icon texture path of the glyph's spell |
+| `spellID` | number | The spell the glyph gives you |
+| `link` | string | A glyph link, as `GetGlyphLink` makes it |
+
+The first call reads the spell data once, so it can take a moment.
+
+```lua
+local name, glyphType, _, icon, spellID, link = C_GlyphInfo.GetGlyphInfoByID(glyphID)
+```
+
+### `C_GlyphInfo.GetGlyphLink(glyphIndex, glyphID)`
+
+Returns a glyph link for `glyphID` in your socket `glyphIndex` (1 to 6).
+Returns `""` for an empty socket, an unknown glyph, or `glyphIndex` 7 to 9,
+and nothing for a higher index. A non-number argument raises a usage error.
+
+```lua
+local _, _, _, _, glyphID = GetGlyphSocketInfo(2)
+if glyphID then
+    ChatEdit_InsertLink(C_GlyphInfo.GetGlyphLink(2, glyphID))
+end
+```
+
+### `GetPendingGlyphInfo()`
+
+Returns the name of the glyph you are placing: after you use a glyph item,
+until you click a socket or cancel. Returns nothing when you are not placing
+a glyph.
+
+```lua
+local newGlyph = GetPendingGlyphInfo()
+if newGlyph then
+    print("Choose a socket for " .. newGlyph)
+end
+```
 
 ---
 
@@ -4076,6 +4328,52 @@ end)
 `CallErrorHandler(...)` sets the height to its caller before it calls the
 error handler, and clears it after. Use it as the `msgh` of `xpcall`.
 
+### `StringToBoolean(text [, default])` / `ValueToBoolean(value [, unused, default])`
+
+`StringToBoolean` reads a slash command argument as a boolean. Case is
+ignored.
+
+- `false`: text that starts with `0`, `n` or `f`, and `off` and `disabled`.
+- `true`: text that starts with a digit from `1` to `9`, `y` or `t`, and `on`
+  and `enabled`.
+- Any other text returns `default`.
+
+`ValueToBoolean` returns `false` for `nil`, a boolean as it is, `true` for a
+number that is not 0, `StringToBoolean(value, default)` for a string, and
+`default` for any other type. Its second argument is not used.
+
+```lua
+StringToBoolean("yes")        -- true
+StringToBoolean("Off")        -- false
+StringToBoolean("maybe", 1)   -- 1
+```
+
+### `KeyCommand`
+
+Runs a function when a key, or a combination of keys, goes down or comes up.
+A key command reads the keys only when `KeyCommand_Update` runs, so call that
+from an `OnUpdate` script.
+
+- `KeyCommand_Create(command, runOnUp, key)` returns a key command.
+  `command` is the function. `runOnUp` is `KeyCommand.RUN_ON_DOWN` (run when
+  the whole combination is down) or `KeyCommand.RUN_ON_UP` (run when it is
+  released). `key` is `KeyCommand_CreateKey(...)`, a list of key names: each
+  one is `SHIFT`, `CTRL`, `ALT` or a name that
+  [`IsKeyDown`](#iskeydownkeyormousename--excludecurrentbindingstate) knows.
+- `KeyCommand_Update(commands)` checks each key command in the table.
+
+A command that runs on down marks its keys as used. A command that runs on up
+does not run while one of its keys is marked, so releasing Ctrl after Ctrl-C
+does not also run a command on Ctrl.
+
+```lua
+local commands = {
+    KeyCommand_Create(function() print("Alt") end, KeyCommand.RUN_ON_DOWN, KeyCommand_CreateKey("LALT")),
+    KeyCommand_Create(function() print("Ctrl-C") end, KeyCommand.RUN_ON_DOWN, KeyCommand_CreateKey("CTRL", "C")),
+}
+frame:SetScript("OnUpdate", function() KeyCommand_Update(commands) end)
+```
+
 ---
 
 ## Macro
@@ -4180,6 +4478,17 @@ Creates an object from a single `mixin` (via `CreateFromMixins`), calls its
 ```lua
 local obj = CreateAndInitFromMixin(SomeMixin, arg1, arg2)
 -- local o = CreateFromMixins(SomeMixin); o:Init(arg1, arg2); return o
+```
+
+### `CreateSecureMixinCopy(mixin)`
+
+Returns a shallow copy of `mixin` whose metatable is locked:
+`getmetatable(copy)` returns `false`, and `setmetatable(copy, ...)` raises an
+error. Code that keeps a private copy of a mixin at load uses it, so that
+later changes to the shared mixin don't reach the copy.
+
+```lua
+local PrivateMixin = CreateSecureMixinCopy(SomeMixin)
 ```
 
 ---
@@ -4561,6 +4870,29 @@ SetCVar("nameplateShowFriendlyNpcs", "0")  -- friendly nameplates for players on
 SetCVar("nameplateShowEnemyMinions", "0")  -- no nameplates for enemy pets, guardians and totems
 ```
 
+### Class-coloured friendly names (`nameplateUseClassColorForFriendlyPlayerUnitNames`)
+
+When the `nameplateUseClassColorForFriendlyPlayerUnitNames` CVar is `1`,
+the name on a friendly player's nameplate shows in the player's class
+colour in place of white. It is `0` by default, is saved with your
+settings, and takes effect at once on the nameplates that show.
+
+- A friendly player is a player for whom `UnitIsFriend("player", unit)` is
+  true. A member of your party that you can attack, such as in a duel, is
+  not one.
+- When a player stops being friendly, for example at the start of a duel,
+  the name turns white again. It takes the class colour again when the
+  player is friendly again.
+- The yellow name of the nameplate under the mouse and the red flash when
+  the unit takes damage still show. The class colour comes back after
+  them.
+- The class colours are the ones that nameplates use for the health bars
+  of enemy players when class colours for nameplates are on.
+
+```lua
+SetCVar("nameplateUseClassColorForFriendlyPlayerUnitNames", "1")
+```
+
 ### Nameplate stacking (`nameplateStackingTypes`)
 
 `nameplateStackingTypes` is a bitfield CVar that selects which nameplates
@@ -4634,6 +4966,75 @@ A missing or non-number argument raises an error.
 -- enemy nameplates take the cursor only on their lower half
 local _, height = C_NamePlate.GetNamePlateSize()
 C_NamePlateManager.SetNamePlateHitTestInsets(1, 0, 0, height / 2, 0)
+```
+
+---
+
+## New Items
+
+Bag interfaces use these functions to show a glow on items that are new.
+
+An item becomes new when the server gives it to you. Items that you loot,
+create, buy, or get as a reward become new. Loot that goes onto a stack
+that you already have makes that stack new. These items do not become new:
+
+- Items that you take from mail or get in a trade.
+- Items that you move between bags, the bank, and your equipment.
+- The new stack that you make when you split a stack.
+- Currency tokens, such as emblems.
+
+The flag stays with the item when it moves to a different slot. The flag
+stays until `C_NewItems.RemoveNewItem` or `C_NewItems.ClearAll` clears it,
+or until you exit the game. It stays when you reload the UI, and when you
+log out and log in again. A maximum of 50 items get the flag. Items that
+you sold or destroyed and that still have the flag count in this number.
+
+### `C_NewItems.IsNewItem(containerIndex, slotIndex)`
+
+Returns `true` if the item in bag `containerIndex` slot `slotIndex` has the
+new flag. Otherwise it returns `false`. `containerIndex` is a bag number from
+[`Enum.BagIndex`](#enumbagindex). Slot numbers start at `1`, as in
+`C_Container.GetContainerItemInfo`. An empty slot, a slot that is not in the
+bag, and a number that names no bag return `false`.
+
+Both arguments are necessary and must be numbers. A negative slot is an
+error.
+
+```lua
+if C_NewItems.IsNewItem(0, 3) then
+    -- show the "new" glow on backpack slot 3
+end
+```
+
+### `C_NewItems.RemoveNewItem(containerIndex, slotIndex)`
+
+Clears the new flag of the item in that slot. The arguments are the same as
+for `C_NewItems.IsNewItem`. An empty slot or an item without the flag
+changes nothing. The item does not get the flag again when it moves to a
+different slot.
+
+### `C_NewItems.ClearAll()`
+
+Clears every new flag.
+
+### `BAG_NEW_ITEMS_UPDATED` event
+
+Fires each time an item gets the new flag, also when the item has the flag
+already. The event has no arguments. It does not fire when a flag is
+cleared.
+
+When the event fires, the item is in your bags and `C_NewItems.IsNewItem`
+returns `true` for it. The event fires before the `BAG_UPDATE_DELAYED` for
+the item. For an item in an empty slot, both come in the same frame. For
+items added to a stack, `BAG_UPDATE_DELAYED` can come one or more frames
+later.
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterEvent("BAG_NEW_ITEMS_UPDATED")
+f:SetScript("OnEvent", function()
+    MyBagFrame:UpdateNewItemGlows()
+end)
 ```
 
 ---
@@ -4845,6 +5246,68 @@ end
 Returns `nil` before you've entered the world. A `CancelShapeshiftForm()`
 shows up right away. `UPDATE_SHAPESHIFT_FORM` fires when the form changes.
 
+### `GetAverageItemLevel()`
+
+Returns `avgItemLevel, avgItemLevelEquipped, avgItemLevelPvp`.
+
+- `avgItemLevel` is the average item level of the best gear that you own
+  and can use: your equipped items, your bags, the bank and the bank
+  bags. The bank window does not have to be open.
+- `avgItemLevelEquipped` is the average item level of the items that you
+  wear.
+- `avgItemLevelPvp` is the same as `avgItemLevel`. Items have no separate
+  PvP item level.
+
+```lua
+local overall, equipped = GetAverageItemLevel()
+print(("Item level %d (equipped %d)"):format(overall, equipped))
+```
+
+An item counts only if you can use it. An item that is red in its tooltip
+does not count. Shirts, tabards, bags, quivers and ammo do not count.
+
+The function keeps the best item for each kind of slot. For rings,
+trinkets, one-hand weapons and two-hand weapons it also keeps the second
+best, because you can wear two of them. Each item counts in one slot
+only. An empty slot counts as item level 0.
+
+The average uses the better of two weapon choices:
+
+- One-hand: the main hand and the off hand, divided over 17 slots.
+- Two-hand: the best two-hand weapon, divided over 16 slots.
+
+The main hand and the off hand come from the weapons that you can hold
+together. If you can dual wield, the off hand can be a second one-hand
+weapon. With Titan's Grip, both hands can hold a two-hand weapon. If you
+cannot dual wield, the off hand is a shield or an off-hand item.
+
+If the data for an item is not loaded, the function requests it. Until
+all of it loads, the function returns the last result, or `0, 0, 0`
+before the first one. `PLAYER_AVG_ITEM_LEVEL_UPDATE` fires when the new
+result is ready.
+
+### `PLAYER_AVG_ITEM_LEVEL_UPDATE` event
+
+Payload: *(none)*
+
+Fires when the values that `GetAverageItemLevel` returns change. Your
+gear changes them when you equip, remove, buy, sell, loot or move an
+item. Your level, spells, skills and reputation change them when they
+change which items you can use or which weapons you can hold together.
+The event also fires when the data of a requested item loads, and once
+after login or `/reload` when the first result is ready (unless all of
+its values are 0). It fires at most once per frame, at the end of the
+frame.
+
+```lua
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")
+f:SetScript("OnEvent", function()
+    local overall, equipped = GetAverageItemLevel()
+    print(overall, equipped)
+end)
+```
+
 ---
 
 ## Quest Log
@@ -4957,6 +5420,39 @@ end
 Returns nothing — same as modern WoW. The completion event is the
 contract.
 
+### `C_QuestLog.IsQuestFlaggedCompleted(questID)`
+
+Returns `true` if you have completed the quest, else `false`. The answer
+comes at once, with no request or event to wait for. A quest counts as
+completed as soon as the server confirms your turn-in. Whether daily and
+repeatable quests you have turned in count is up to the server.
+
+The client gets your completed quests from the server shortly after you
+log in, after `PLAYER_LOGIN` has fired. Until they arrive, every quest
+returns `false`. When they arrive, `QUEST_QUERY_COMPLETE` fires, and from
+then on the stock `GetQuestsCompleted` returns the same quests. Code that
+runs at login should wait for `QUEST_QUERY_COMPLETE`.
+
+A missing or non-number `questID` raises a usage error.
+
+```lua
+if not C_QuestLog.IsQuestFlaggedCompleted(70) then
+    print("Hare Today, Gone Tomorrow is still to do")
+end
+```
+
+### `C_QuestLog.GetAllCompletedQuestIDs()`
+
+Returns an array of the questIDs of every quest you have completed, in
+ascending order. It follows the same rules as
+`C_QuestLog.IsQuestFlaggedCompleted`, and is empty until your completed
+quests arrive after login.
+
+```lua
+local done = C_QuestLog.GetAllCompletedQuestIDs()
+print(#done .. " quests completed")
+```
+
 ---
 
 ## Regions
@@ -4976,6 +5472,131 @@ label:SetShown(not compact)
 A protected frame obeys the same rules as `Show` and `Hide`: during combat,
 addon code cannot show or hide it, and the attempt raises
 `ADDON_ACTION_BLOCKED`.
+
+### `Region:GetSourceLocation()`
+
+Returns where a frame, texture or font string was made, as `"file:line"`:
+
+- made by a script (`CreateFrame`, `CreateTexture`, `CreateFontString`): the
+  script file and the line of the call;
+- defined in XML: the XML file and the line of the element's opening tag.
+
+```lua
+local f = CreateFrame("Frame")   -- line 12 of Interface\AddOns\MyAddon\Core.lua
+f:GetSourceLocation()             -- "Interface\AddOns\MyAddon\Core.lua:12"
+UIParent:GetSourceLocation()      -- "Interface\FrameXML\UIParent.xml:" and a line
+```
+
+The file is the nearest one in the call stack. A call from a `/run` line or
+other string code counts as the file that ran it, and a file named with
+[`AddSourceLocationExclude`](#addsourcelocationexcludefilename) counts as the
+file that called into it.
+
+- `CreateFrame` with a template: the frame, and the frames its template makes,
+  take the line of the call. The template's textures and font strings keep
+  their XML elements. `OnLoad` can already ask.
+- `CreateTexture` or `CreateFontString` with a template: the template's
+  element.
+- An XML object that inherits templates: its own element.
+- A texture or font string with no location of its own (one the game makes)
+  answers with its frame's. Anything else with no location returns
+  `"UnknownFile:0"`.
+
+The `enableSourceLocationLookup` cvar (default `1`) turns file names on. At
+`0` the file reads `UnknownFile` and the line stays, and an object made while
+it is `0` keeps `UnknownFile` after it is set back to `1`.
+
+### `GetSourceLocation()`
+
+Returns `"@file:line"` for the code that called the function that calls
+`GetSourceLocation()`: two calls up. The file keeps its leading `@`.
+
+```lua
+local function Where()
+    local location = GetSourceLocation()
+    return location
+end
+Where()   -- "@Interface\AddOns\MyAddon\Core.lua:" and the line of this call
+```
+
+A C function two calls up gives `"=[C]:-1"`. Past the top of the call stack
+it returns nothing.
+
+### `AddSourceLocationExclude(fileName)`
+
+Makes `Region:GetSourceLocation` skip every file whose path ends with
+`fileName`, case and all, so the objects a helper file makes report the code
+that called the helper.
+
+```lua
+-- In Interface\AddOns\MyAddon\Factory.lua:
+AddSourceLocationExclude("Factory.lua")
+```
+
+It raises the usage error for a `fileName` that isn't a string, and an empty
+one does nothing. The names last until the interface reloads. The library's
+`Pools.lua` excludes itself, so a frame from `CreateFramePool` reports the
+line that acquired it.
+
+### `Region:GetDebugName([preferParentKey])`
+
+Returns a name for a frame, texture or font string that the debug tools can
+print:
+
+- an object with a global name: that name;
+- an object that its parent's table holds under a key: the parent's debug
+  name, a dot and the key (`"CharacterFrame.TitleBg"`). A key that starts with
+  a capital letter wins over one that does not;
+- an object with a parent but no key: the parent's debug name, a dot and the
+  object's address in lowercase hex (`"UIParent.1a2b3c4d"`);
+- an object with no parent: its address alone.
+
+With `preferParentKey`, a named object that has a parent uses the parent and
+key form too, or `"ParentName, ObjectName"` when no key holds it. The choice
+applies at every level of the chain. A parent whose debug name is `""` makes
+the result `""`.
+
+```lua
+local f = CreateFrame("Frame", "MyFrame", UIParent)
+f.Icon = f:CreateTexture()
+f.Icon:GetDebugName()           -- "MyFrame.Icon"
+f.Child = CreateFrame("Frame", "MyChild", f)
+f.Child:GetDebugName()          -- "MyChild"
+f.Child:GetDebugName(true)      -- "UIParent, MyFrame.Child"
+```
+
+In the last call, `MyFrame` also takes the parent form: `UIParent` holds it
+under no key, so it reads `"UIParent, MyFrame"`.
+
+### `Region:IsForbidden()` / `CanAccessObject(object)`
+
+`IsForbidden` returns whether insecure code is kept from using the frame,
+texture or font string. No object is forbidden, so it returns `false`.
+`CanAccessObject(object)` returns whether the calling code may use the
+object: `issecure() or not object:IsForbidden()`.
+
+```lua
+if CanAccessObject(frame) then frame:Show() end
+```
+
+### `C_Widget.IsWidget(value)` / `IsFrameWidget(value)` / `IsRenderableWidget(value)`
+
+Each takes any value and returns `true` or `false`. They do not raise an
+error.
+
+| Function | `true` for |
+|---|---|
+| `IsWidget` | a frame, texture or font string |
+| `IsFrameWidget` | a frame of any type |
+| `IsRenderableWidget` | a texture or font string |
+
+Animations, animation groups, Font objects and plain tables give `false`.
+
+```lua
+C_Widget.IsWidget(UIParent)              -- true
+C_Widget.IsRenderableWidget(UIParent)    -- false
+C_Widget.IsWidget(GameFontNormal)        -- false
+```
 
 ---
 
@@ -5731,6 +6352,18 @@ It returns nothing when the sound can't start:
 | `forceNoDuplicates` | Pass `true` to not start the sound while it is already playing. Without it, a second copy plays over the first. |
 | `runFinishCallback` | Pass `true` to get [`SOUNDKIT_FINISHED`](#soundkit_finished-event) when this sound ends. |
 
+### `SOUNDKIT`
+
+A table of the modern client's sound kit names and their SoundKitIDs.
+`SOUNDKIT_ALLOW_DUPLICATES` is `false`.
+
+```lua
+PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
+```
+
+Some ids name sounds that do not exist here. `PlaySound` returns nothing for
+them.
+
 ### `C_Sound.PlaySound(soundKitID [, channel, forceNoDuplicates, runFinishCallback])`
 
 The same as [`PlaySound`](#playsoundsoundkitid-channel-forcenoduplicates-runfinishcallback).
@@ -5954,7 +6587,7 @@ local info = C_Spell.GetSpellInfo(133)      -- Fireball
 | Field | Type | Description |
 |-------|------|-------------|
 | `name` | string | Localized spell name |
-| `iconID` | string | Icon texture path — feed to `texture:SetTexture` |
+| `iconID` | string | Icon texture path — feed to `texture:SetTexture`. Attack, Auto Shot and Shoot show your weapon, as in [`C_Spell.GetSpellTexture`](#c_spellgetspelltexturespellidentifier) |
 | `originalIconID` | string | Same path as `iconID` |
 | `castTime` | number | Your cast time in milliseconds, with talents and haste; `0` for instant and passive spells |
 | `minRange` | number | Your minimum range in yards, `0` if not applicable |
@@ -6038,6 +6671,18 @@ C_Spell.GetSpellTexture(GetSpellLink(133))   -- by link
 
 The result is a texture path string, ready to hand straight to
 `texture:SetTexture(...)`.
+
+Some spells show your weapon, as in the spellbook:
+
+- **Attack** shows the icon of your main-hand weapon, or of your
+  shapeshift form's attack. With nothing in your main hand, or while you
+  are disarmed, it shows `Interface\Buttons\Spell-Reset`.
+- **Auto Shot** and **Shoot** show the icon of your bow, gun, crossbow or
+  wand. With a thrown weapon, no ranged weapon, or while your ranged
+  weapon is disarmed, they show their own icon.
+
+`C_Spell.GetSpellInfo` uses the same icon for `iconID` and
+`originalIconID`.
 
 A **numeric** identifier resolves any spell in the client's `Spell.dbc`,
 whether or not you know it. A **name** resolves only when the spell is in
@@ -6732,6 +7377,70 @@ your current target, so no other unit can be asked about.
 
 ---
 
+## Table Inspector
+
+### `/tinspect [expression]`
+
+`/tinspect` (or `/tableinspect`) opens a new table inspector window. With an
+expression, the window shows the table that the expression gives:
+
+```
+/tinspect ChatTypeInfo
+/tinspect PlayerFrame.healthbar
+```
+
+With no expression, or one that does not give a table, the window shows the
+frame under the cursor, or `UIParent` when there is none. The rest of the
+command runs as insecure code.
+
+The window lists the fields of the table, grouped by type: child frames,
+booleans, numbers, strings, tables, regions, functions and then other types.
+A frame, texture or font string that the table holds is in the child frames
+group. For a frame, the list also has its anchors at the top, and its child
+frames and regions.
+
+- To change a number, string or boolean, click its value, type the new value
+  and press Enter. For a boolean, `1` or `true` (in any case) sets `true`,
+  and any other text sets `false`.
+- To inspect a table, frame or region in the list, click its value. Shift-click
+  opens it in a new window.
+- The arrow buttons go back and forward through the tables that the window
+  showed. The button at the top left shows the frame's parent. The plus button
+  opens a copy of the window.
+- **Show** shows or hides the frame. **Highlight** puts a green box on the
+  frame. **Dynamic Updates** reads the fields again on every frame. Editing a
+  value turns it off.
+- The box to the right of the check boxes shows only the lines whose key or
+  value contains its text.
+- Drag the title to move the window. A title that does not fit shows in full
+  in a tooltip.
+
+The `/fstack` tooltip opens the window `TableAttributeDisplay` with Ctrl. To
+open it from code:
+
+```lua
+TableAttributeDisplay:InspectTable(MyAddonDB)
+TableAttributeDisplay:Show()
+```
+
+### `DisplayTableInspectorWindow(table [, title [, callback]])`
+
+Opens a new inspector window on `table` and returns the window. The title is
+`title`, or `"Table Attributes"` for a table and `"Frame Attributes - "` and the
+debug name for a frame. `callback` is called with no arguments each time the
+window shows a table.
+
+```lua
+local window = DisplayTableInspectorWindow(MyAddonDB, "MyAddon settings")
+window:SetDynamicUpdates(true)
+```
+
+The window's methods include `InspectTable(table [, title])`,
+`SetDynamicUpdates(enabled)`, `NavigateBackward()`, `NavigateForward()` and
+`OpenParentDisplay()`.
+
+---
+
 ## Talent
 
 `GetTalentInfo(tab, idx)` returns `(name, icon, tier, column,
@@ -6895,6 +7604,54 @@ bg:SetColorTexture(0, 0, 0, 0.5)   -- half-transparent black
 Each colour value can be a number or a string that holds a number. `a` must
 be a number. Any other value raises
 `Usage: self:SetColorTexture(color [, a])`.
+
+### `Texture:GetTextureFilePath()`
+
+Returns the path of the file the texture shows, the same path `GetTexture`
+returns. Returns `nil` when the texture shows no file: it was never set, or
+it is filled with a colour.
+
+```lua
+icon:SetTexture("Interface\\Icons\\INV_Misc_QuestionMark")
+icon:GetTextureFilePath()   -- "Interface\\Icons\\INV_Misc_QuestionMark"
+bg:SetColorTexture(0, 0, 0)
+bg:GetTextureFilePath()     -- nil
+```
+
+### `GetTextureInfo(texture)`
+
+Returns `assetName, assetType` and the eight texture coordinates that
+`GetTexCoord` returns. `assetName` is the texture's file path and
+`assetType` is `"File"`. For a texture with no file they are
+`"UnknownAsset"` and `"Unknown"`. Returns nothing for an object that is not
+a texture.
+
+```lua
+local name, kind, ulX, ulY = GetTextureInfo(icon)   -- path, "File", 0, 0
+```
+
+### `TextureInfoGeneratorMixin`
+
+Makes the texture lines of the [frame stack](#fstack-showhidden-showregions-showanchors).
+`FrameStackTooltip` has this mixin.
+
+- `generator:CheckFormatTextureInfo(object)` returns `text, assets` for the
+  textures under the cursor: a frame's textures, or the texture itself.
+  `text` has one line per texture, `"<debug name> : File: <path>"`, followed
+  by the texture coordinates when they are not the whole image. `assets`
+  holds `{ assetName, assetType }` for each line. It returns nothing when no
+  texture is under the cursor.
+- `generator:HandleTextureCommand(assets)` copies each file path in `assets`
+  to the clipboard in turn, so the last one stays there.
+- `generator:SetCheckIsMouseOverRegion(false)` makes `CheckFormatTextureInfo`
+  include textures that are not under the cursor.
+
+```lua
+local generator = CreateFromMixins(TextureInfoGeneratorMixin)
+generator:SetCheckIsMouseOverRegion(false)
+local text, assets = generator:CheckFormatTextureInfo(PlayerFrame)
+generator:HandleTextureCommand(assets)
+```
 
 ---
 
@@ -7236,6 +7993,172 @@ button:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
     GameTooltip:SetUnitAuraByAuraInstanceID(self.unit, self.auraInstanceID)
 end)
+```
+
+### `GameTooltip:SetItemByID(itemID)`
+
+Fills the tooltip with the item that has `itemID`. The item has no enchant,
+gems or random suffix. If the client has not received the item's data yet,
+the tooltip shows "Retrieving item information" and fills itself when the
+data arrives.
+
+Returns `true` when the tooltip shows something that changes over time,
+such as a lock, else `false`. A non-number `itemID` raises a usage error.
+
+```lua
+GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+GameTooltip:SetItemByID(6948) -- Hearthstone
+```
+
+### `GameTooltip:SetInventoryItemByID(itemID)`
+
+Fills the tooltip with the first item that has `itemID` in your
+inventory, including its cooldown and charges. It searches your backpack,
+then each bag, then your keyring, then the items you wear. Items in the
+bank and broken items are not searched.
+
+Returns `true` when the tooltip shows something that changes over time,
+such as a running cooldown, else `false`. If you do not carry the item, it
+returns `nil` and does not change the tooltip. A non-number `itemID` raises
+a usage error.
+
+```lua
+GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+if GameTooltip:SetInventoryItemByID(6948) == nil then
+    GameTooltip:SetItemByID(6948)
+end
+```
+
+### `GameTooltip:SetItemByGUID(itemGUID)`
+
+Fills the tooltip with the item that has `itemGUID` (the `"0x…"` string
+that [`C_Item.GetItemGUID`](#c_itemgetitemguiditemlocation) returns),
+including its enchants, gems, random suffix, cooldown and charges. The
+item must be one the client knows: an item in your inventory or bank
+(when the bank is open), or an item in a trade window.
+
+Returns `true` when the tooltip shows the item. When no known item has
+the GUID, it hides the tooltip and returns `false`. A non-string
+`itemGUID` raises a usage error.
+
+```lua
+local guid = C_Item.GetItemGUID({equipmentSlotIndex = 16})
+GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+GameTooltip:SetItemByGUID(guid)
+```
+
+### `GameTooltip:SetFrameStack([showHidden [, showRegions [, highlightIndexChanged]]])`
+
+Fills the tooltip with every frame under the cursor, shows it, and returns the
+highlighted frame or region. `/fstack` calls it to fill its tooltip.
+
+- The first line is `DEBUG_FRAMESTACK` and the cursor position in UI units.
+- The frames are grouped by strata from the top (one line per strata, such as
+  `DIALOG`), then sorted by level from the top. Each line is the level in angle
+  brackets and the frame's [debug name](#regiongetdebugnamepreferparentkey):
+  `"    <5> MyFrame"`.
+- Shown frames are blue (`FRAMESTACK_FRAME_COLOR`). Frames that are not shown
+  are grey (`FRAMESTACK_HIDDEN_COLOR`) and are listed only with `showHidden`.
+  A frame that has never been shown has no position yet, so it is not listed.
+- With `showRegions`, each frame's textures and font strings under the cursor
+  follow the frame, indented four more spaces, in cyan
+  (`FRAMESTACK_REGION_COLOR`). A frame that is not under the cursor but has a
+  region that is gets a grey line of its own.
+- Frames whose names start with `FrameStack` are left out, so the frame stack
+  tooltip does not list itself.
+
+One entry is highlighted: its line starts with `-->`. After the list come the
+highlighted entry's anchors and source:
+
+```
+ANCHORS
+   <1> TOPLEFT MyFrame TOPLEFT 0.00 0.00
+   <2> BOTTOMRIGHT MyFrame BOTTOMRIGHT 0.00 0.00
+SOURCE
+   Interface\AddOns\MyAddon\Core.lua:42
+```
+
+Each anchor line has the point, the relative object's debug name (empty for
+the screen), the relative point and the offsets in UI units. A point with no
+relative object is written as `"   <%d> %s %.2f %f.2"`, so its y offset
+ends in `.2` after six decimals. The source is
+[`GetSourceLocation`](#regiongetsourcelocation)'s text.
+
+Only frames and regions smaller than the screen can be highlighted, and
+`UIParent` and `WorldFrame` cannot. The highlight stays on the same position
+in the list between calls. `highlightIndexChanged` moves it that many entries
+down the list (negative: up). Past the last entry it wraps to the first, and
+above the first it wraps to the last.
+
+The return value is the highlighted frame or region, or nothing when no entry
+can be highlighted. The tooltip's `OnTooltipSetFrameStack` script runs before
+the tooltip shows, with the highlighted object (or `nil`) as its second
+argument:
+
+```lua
+FrameStackTooltip:HookScript("OnTooltipSetFrameStack", function(self, highlightFrame)
+    -- highlightFrame is the object marked "-->"
+end)
+local highlight = FrameStackTooltip:SetFrameStack(false, true, 1)
+```
+
+### `/fstack [showHidden [showRegions [showAnchors]]]`
+
+`/fstack` (or `/framestack`) opens the frame stack tooltip, and closes it when
+it is open. The tooltip lists what is under the cursor, as
+[`GameTooltip:SetFrameStack`](#gametooltipsetframestackshowhidden--showregions--highlightindexchanged)
+fills it, 10 times a second. It goes to the corner of the screen away from the
+cursor.
+
+- The highlighted frame or region gets a green box. Each of its anchors gets
+  a yellow box on the object it is anchored to, with a small red square at
+  the anchor point.
+- Left Alt moves the highlight one entry down the list, Right Alt one entry
+  up. The new highlight goes into the global `fsobj`, and the tooltip ends
+  with a `fsobj = <debug name>` line.
+- Shift turns the texture lines on and off. They come after the list: each
+  texture of the highlighted object that is under the cursor, with its file
+  path (`UnknownAsset` for a colour fill) and its texture coordinates when
+  they are not the whole image. See
+  [`TextureInfoGeneratorMixin`](#textureinfogeneratormixin).
+- Ctrl-C copies the file path from the texture lines to the clipboard. With
+  several textures, the last one is copied.
+- Ctrl, pressed and released alone, opens the
+  [table inspector](#tinspect-expression) window `TableAttributeDisplay` on
+  the highlighted object.
+
+Each argument is read with
+[`StringToBoolean`](#stringtobooleantext--default--valuetobooleanvalue--unused-default):
+list hidden frames (default off), list textures and font strings (default
+on), and show the anchor boxes (default on). Opening the tooltip turns
+`fstack_enabled` on. That change fires `FRAMESTACK_VISIBILITY_UPDATED`, and
+on the next frame the tooltip opens again with the settings in the cvars
+below. So the cvars, not the arguments, decide what the tooltip shows.
+
+| Cvar | Default | What it does |
+|---|---|---|
+| `fstack_enabled` | `0` | `1` while the frame stack is open. Setting it opens or closes the frame stack. |
+| `fstack_showhidden` | `0` | Lists hidden frames. |
+| `fstack_showregions` | `1` | Lists textures and font strings. |
+| `fstack_showanchors` | `1` | Shows the anchor boxes. |
+| `fstack_showhighlight` | `1` | Shows the highlight box and the anchor boxes. |
+
+`FRAMESTACK_VISIBILITY_UPDATED` (no payload) fires at the start of the next
+frame after one or more of these cvars change.
+
+The tooltip is `FrameStackTooltip`, from the Blizzard_DebugTools addon, which
+`/fstack` loads. `FrameStackTooltip_Toggle(showHidden, showRegions,
+showAnchors)` opens or closes it as `/fstack` does, and
+`FrameStackTooltip_ToggleDefaults()` does the same with the cvar settings.
+`FrameStackTooltip` is a callback registry with the events
+`FrameStackOnHighlightFrameChanged` (with the new `fsobj`),
+`FrameStackOnShow`, `FrameStackOnHide` and `FrameStackOnTooltipCleared`:
+
+```lua
+UIParentLoadAddOn("Blizzard_DebugTools")
+FrameStackTooltip:RegisterCallback("FrameStackOnHighlightFrameChanged", function(owner, object)
+    print("fsobj:", object and object:GetDebugName())
+end, MyAddon)
 ```
 
 ---
@@ -8179,7 +9102,9 @@ Frames and actors take three more things in XML: a `mixin` attribute,
 `<KeyValues>` and `method` script handlers. Frames include every frame
 type, whether it comes from an XML file or from `CreateFrame` with a
 template. All three work through `inherits`, and a template's settings
-apply to every frame made from it.
+apply to every frame made from it. Frames, textures and font strings also
+take a `parentArray` attribute and anchors with `relativeKey`, and a frame's
+script handlers take `inherit`.
 
 ### `mixin="Name, ..."`
 
@@ -8226,6 +9151,93 @@ loads, or the handler stays empty and a warning goes to the XML log.
     </Scripts>
 </Frame>
 ```
+
+### `parentArray="Name"`
+
+On a frame, texture or font string. The object is added to the end of its
+parent's `Name` table, in the order the objects load. The children an XML
+frame defines are in the table when its `OnLoad` runs. The first object makes
+the table, and a `Name` field that holds something other than a table is
+replaced. On a template, every object made from it is added, also by
+`CreateFrame` and `CreateTexture` with the template. An object with no parent
+is not added.
+
+```xml
+<Frame name="MyList">
+    <Frames>
+        <Button parentArray="Buttons"/>
+        <Button parentArray="Buttons"/>
+    </Frames>
+</Frame>
+```
+
+`MyList.Buttons[1]` and `MyList.Buttons[2]` are the two buttons.
+
+### `<Anchor relativeKey="$parent.Key">`
+
+On an `<Anchor>` of a frame, texture or font string, in place of
+`relativeTo`. The anchor is relative to the object at the key path, so the
+objects need no global names:
+
+```xml
+<Frame name="MyFrame">
+    <Layers>
+        <Layer level="ARTWORK">
+            <Texture parentKey="Icon">
+                <Size x="16" y="16"/>
+                <Anchors>
+                    <Anchor point="LEFT"/>
+                </Anchors>
+            </Texture>
+            <FontString parentKey="Label" inherits="GameFontNormal">
+                <Anchors>
+                    <Anchor point="LEFT" relativeKey="$parent.Icon" relativePoint="RIGHT" x="4"/>
+                </Anchors>
+            </FontString>
+        </Layer>
+    </Layers>
+</Frame>
+```
+
+The path starts at the object that has the anchor, and its parts are
+separated by dots. `$parent` (in any case) goes to the parent. Any other
+part goes to the object at that key of the current object's table, so
+`"$parent.Child.Icon"` is the parent's `Child`, then that object's `Icon`.
+
+The path is read while the object loads. A key that is set later is not
+found: an object that loads after this one in the XML, or a frame in
+`<Frames>` when the anchor is on a texture or font string (the layers load
+first). Where a part finds no object, the path stops at the object before
+it. These go to the XML log, and the anchor stays on the parent:
+
+- the path stops at the object itself (`... anchored to itself`);
+- `$parent` has no parent (`Couldn't find relative key`);
+- the object is not a frame, texture or font string (`Attempt to anchor to
+  non-region`);
+- the anchor also has `relativeTo` (`has relativeTo AND relativeKey`). The
+  `relativeTo` anchor is kept.
+
+### `<Scripts>` `inherit="prepend"` / `inherit="append"`
+
+On a frame's script handler. The handler adds to the one that the frame's
+templates set, and does not replace it. With `prepend`, the template's
+handler runs first. With `append`, this handler runs first. Both get the
+same arguments.
+
+```xml
+<Button name="MyButton" inherits="MyButtonTemplate">
+    <Scripts>
+        <OnEnter inherit="prepend">self.Highlight:Show();</OnEnter>
+        <OnClick inherit="append" method="OnClick"/>
+    </Scripts>
+</Button>
+```
+
+The handler can be a body, `function` or `method`. An element with
+`inherit` and no handler keeps the template's handler. When a frame has
+more than one template, the handler that its last template sets is the one
+added to. A template's own `inherit` handlers join first, so a chain of
+templates adds up in order.
 
 The functions below look up the virtual frame templates
 (`<Frame virtual="true">` and others) that `inherits=` and the template
@@ -8346,6 +9358,21 @@ player-specific lines such as the cooldown remaining.
 GameTooltip:SetOwner(UIParent, "ANCHOR_PRELOAD")
 GameTooltip:SetSpellByID(2657)  -- Smelt Copper — populates even on a non-miner
 GameTooltip:Show()
+```
+
+### `GetCursorInfo` — spellID for a spell
+
+When the cursor holds a spell, `GetCursorInfo` returns two more values
+after `"spell", spellIndex, bookType`: the `spellID`, then `baseSpellID`,
+which is always `nil` because no spell overrides another. A companion
+(`"companion", index, "CRITTER"` or `"MOUNT"`) and every other cursor
+type return the same values as before.
+
+```lua
+local kind, index, bookType, spellID = GetCursorInfo()
+if kind == "spell" then
+    print("dragging " .. GetSpellInfo(spellID))
+end
 ```
 
 ### Copy and paste keep every character

@@ -3,7 +3,7 @@
 
   "extension": {
     "id": "wxl-wrathclassicapi",
-    "version": "1.12.0",
+    "version": "1.13.0",
     "abi": "1.1",
     "entry": "wxl-wrathclassicapi.dll",
 
