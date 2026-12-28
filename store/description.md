@@ -1,20 +1,36 @@
-Adds a set of convenience Lua functions to the 3.3.5a (WotLK) client, available to any addon with **no companion addon to install**. Functions register directly into the in-game Lua state as global functions and `C_*` namespaces.
+Addons written for Wrath Classic and retail call functions that the 3.3.5a client never had. WrathClassicAPI adds **550+ of those functions and 50+ events**, so those addons run with little or no change. Install it once and every addon can use it. No companion addon is needed.
 
-**Requires WarcraftXL (wxl-core).** Installs through WarcraftXL's hook registry, so it runs alongside other extensions that detour the same engine functions.
+## Highlights
 
-* * *
+- **Retail-like `/reload`.** New addon folders and new files load, and changes to `##` TOC lines apply. No restart.
+- **Modern TOC files.** Addons that ship one folder for many game versions load as they do on newer clients.
+- **Soft targeting.** Interact with the nearest NPC, corpse, chest or node with one key. Spells with no target go to the best enemy or friend in front of you.
+- **Nameplates.** `C_NamePlate`, `NAME_PLATE_UNIT_ADDED` and `nameplateN` tokens for every unit function. Plates can stack, and friendly names can show in class colours.
+- **Action bars.** `C_ActionBar`, with range and usable events for each slot, and key bindings that act when the key goes down.
+- **Unit auras.** `C_UnitAuras` gives each aura as an `AuraData` table, and `UNIT_AURA_DELTA` lists what changed.
+- **Cooldowns and status bars.** The modern cooldown sweep, edge and countdown numbers. Status bars that fill smoothly or from a duration.
+- **Model scenes.** 3D creatures, players in their gear, mounts and spell visuals, with a camera you place.
+- **Loss of control and text to speech.** `C_LossOfControl` reports each stun, fear and silence on you. `C_VoiceChat.SpeakText` reads text aloud.
+- **Developer tools.** `/fstack` shows the frame under the mouse, and `/tinspect` opens any table.
+- **Copy and paste** keeps every character: Cyrillic, Chinese, Korean, accents and symbols.
 
-Highlights
-----------
+## Settings
 
-- **Retail-like `/reload`** — the addon environment is re-read in place: new addon folders load, new files and `##` TOC directive edits take effect, and deleted addons drop off the list. No client restart needed.
-- **Modern API backports** — `C_Item`, `C_Spell`, `C_UnitAuras`, `C_QuestLog`, `C_GossipInfo`, `C_Reputation`, `C_Timer`, `CombatLogGetCurrentEventInfo`, `Mixin`, and more, so addons written against later API versions run on 3.3.5a.
-- **Backported events** — `BAG_UPDATE_DELAYED`, `QUEST_TURNED_IN` (with the XP and money actually granted), `QUEST_REMOVED`, `FACTION_STANDING_CHANGED`.
-- **Engine improvements** — `GetItemInfo` on an uncached item now queries the server, so later calls return data and `GET_ITEM_INFO_RECEIVED` fires; `GameTooltip:SetSpellByID` works for any spell, not just spellbook entries.
+Changes to how the game looks or plays, such as soft targeting, nameplate stacking and class-coloured names, are off until you turn them on. Every setting is on one page: **Interface Options → AddOns → WrathClassicAPI**.
 
-* * *
+## For addon authors
 
-More detail
------------
+Call the modern API as you would on a newer client:
 
-Full per-function reference — every global and `C_*` call, with signatures and examples, one page per system: [docs/api](https://github.com/brues-code/wxl-wrathclassicapi/blob/main/docs/api/README.md).
+```lua
+C_Timer.After(2, function() print("two seconds later") end)
+
+local aura = C_UnitAuras.GetAuraDataByIndex("player", 1, "HELPFUL")
+if aura then print(aura.name, aura.expirationTime - GetTime()) end
+```
+
+To check for the library, test `WRATH_CLASSIC_API_VERSION`.
+
+## Documentation
+
+Every function, event and cvar, one page per system, with examples: [docs/api](https://github.com/brues-code/wxl-wrathclassicapi/blob/main/docs/api/README.md). It is updated with every release.

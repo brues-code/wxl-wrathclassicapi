@@ -18,8 +18,8 @@
   "listing": {
     "title": "WrathClassicAPI",
     "description": "store/description.md",
-    "tagline": "Modern C_* Lua APIs and retail-style /reload.",
-    "categories": ["interface", "gameplay"],
+    "tagline": "The modern WoW API on 3.3.5a: 550+ functions, a /reload that picks up new addons, and the Interact Key.",
+    "categories": ["interface", "compatibility", "framework", "quality-of-life"],
     "accent": "#4a7fc8"
   },
 
